@@ -1,0 +1,35 @@
+---
+/** OP-12: returns calculator and a comparables table (facts F1, F3, F4, E2). */
+import type { Offer, SectionOf } from '../../lib/schema';
+import Section from './Section.astro';
+import Calculator from './Calculator.astro';
+interface Props { section: SectionOf<'returns'>; offer: Offer }
+const { section: s, offer } = Astro.props;
+const comps = offer.facts.E2.value ?? [];
+const hasExtra = comps.some((c) => c.extra);
+---
+<Section section={s}>
+  <Calculator offer={offer} section={s} />
+  {comps.length > 0 && (
+    <>
+      <h3 class="ch">{s.comparablesHeading}</h3>
+      <table class="data stack">
+        <thead><tr><th scope="col">Company</th><th scope="col">Stage</th><th scope="col" class="num">Value</th>{hasExtra && <th scope="col" class="num">ARR</th>}</tr></thead>
+        <tbody>
+          {comps.map((c) => (
+            <tr>
+              <td data-label="Company">{c.highlight ? <b>{c.company}</b> : c.company}</td>
+              <td data-label="Stage">{c.stage}</td>
+              <td data-label="Value" class="num">{c.value}</td>
+              {hasExtra && <td data-label="ARR" class="num">{c.extra}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {s.comparablesCaption && <p class="cap" style="margin-top:10px">{s.comparablesCaption}</p>}
+    </>
+  )}
+</Section>
+<style>
+  .ch { margin-top: 44px; }
+</style>

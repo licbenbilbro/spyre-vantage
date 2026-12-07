@@ -1,0 +1,47 @@
+---
+/** OP-6: Sources (collapsed) and Important information (open). Disclaimer from the site.yaml template (CS-5). */
+import type { Offer } from '../../lib/schema';
+import { getSite, fill } from '../../lib/site';
+import { inline } from '../../lib/inline';
+interface Props { offer: Offer }
+const { offer } = Astro.props;
+const site = getSite();
+const d = offer.content!.disclaimer;
+const g4 = offer.facts.G4.value ?? {};
+const sources = offer.facts.G5.value ?? [];
+const text = fill(site.offerDisclaimer, {
+  provider: d.provider,
+  shortName: d.shortName,
+  vehicle: d.vehicle,
+  extraOffer: d.extraOffer ? `, ${d.extraOffer}` : '',
+  extraRisk: d.extraRisk ? ` ${d.extraRisk}` : '',
+  forwardLooking: d.forwardLooking,
+  compensation: d.compensation,
+  company: offer.facts.A1.value ?? '',
+  infoFrom: d.infoFrom,
+  brokerDealer: g4.brokerDealer ?? site.company.brokerDealer,
+  manager: g4.manager ?? site.company.managerEntity,
+}).replace(/\s+/g, ' ');
+---
+<section class="band fine" aria-label="Sources and important information">
+  <div class="wrap">
+    <details class="more src" data-panel="sources" data-section="sources">
+      <summary>Sources</summary>
+      <div>
+        <ol>{sources.map((s) => <li id={`src-${s.id}`}>{s.url ? <a href={s.url} rel="noopener noreferrer" data-source={s.id}>{s.text}</a> : s.text}</li>)}</ol>
+      </div>
+    </details>
+    <details class="more" open>
+      <summary>Important information</summary>
+      <div><p set:html={inline(text)} /><p class="ver">Legal text version {site.legalVersion}</p></div>
+    </details>
+  </div>
+</section>
+<style>
+  .fine { font-size: 13.5px; color: var(--mute); }
+  .fine p { max-width: none; }
+  ol { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  a { color: var(--gold); }
+  .ver { font-size: 12px; }
+</style>

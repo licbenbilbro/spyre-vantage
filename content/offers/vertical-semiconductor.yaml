@@ -1,0 +1,24 @@
+# Vertical Semiconductor: home card only (page: false) until materials arrive.
+# draft: true because A8 Last updated is not known yet.
+slug: vertical-semiconductor
+draft: true
+page: false
+sortOrder: 5
+facts:
+  A1: { value: "Vertical Semiconductor", source: provided, ref: "Home page prototype" }
+  A3: { value: "Semiconductors · AI infrastructure", source: drafted, ref: "Home page prototype" }
+  A4: { value: closing_soon, source: provided, ref: "Home page prototype" }
+  A5:
+    value: "An MIT spinout whose vertical GaN power chips push more power into each AI data-center rack and waste less of it as heat."
+    source: drafted
+    ref: "Home page prototype"
+  A6:
+    value:
+      - { label: "Stage", value: "Series A" }
+      - { label: "Round size", value: "$120M" }
+      - { label: "CHIPS Act anchor", value: "$73M" }
+    source: provided
+    ref: "Home page prototype"
+  A7: { value: "Vertical power chips on a gold rail", source: drafted }
+  A8: { source: missing, note: "Date the card facts were last checked" }
+  H3: { value: members, source: provided, ref: "Home page prototype" }

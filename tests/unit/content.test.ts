@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { join } from 'node:path';
+import { loadOfferFile, loadOffers, loadSite, ROOT } from '../../src/lib/load';
+import { assess } from '../../src/lib/readiness';
+import { FACTS } from '../../src/lib/facts';
+
+describe('content', () => {
+  const offers = loadOffers();
+
+  it('every offer file and site.yaml validate against the schema', () => {
+    expect(offers.length).toBeGreaterThanOrEqual(5);
+    expect(() => loadSite()).not.toThrow();
+  });
+
+  it('the fact registry has all 55 facts', () => {
+    expect(FACTS).toHaveLength(55);
+  });
+
+  it('no published offer has blockers (same rule as the build)', () => {
+    for (const { offer } of offers.filter((o) => !o.offer.draft)) {
+      expect(assess(offer).blockers, offer.slug).toEqual([]);
+    }
+  });
+});
+
+describe('Adventris readiness matches the Offer Publishing Form', () => {
+  const adv = loadOffers().find((o) => o.offer.slug === 'adventris')!.offer;
+  const r = assess(adv);
+
+  it('counts 38 provided / 0 researched / 5 drafted / 9 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 38, researched: 0, drafted: 5, missing: 9, na: 3 });
+  });
+
+  it('lists the Required facts still missing', () => {
+    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['A2', 'B3', 'B6', 'B13', 'C6', 'H1']);
+  });
+
+  it('stays a draft until those are supplied', () => {
+    expect(adv.draft).toBe(true);
+    expect(r.blockers.length).toBeGreaterThan(0);
+  });
+});
+
+describe('a published offer with missing facts', () => {
+  const bad = loadOfferFile(join(ROOT, 'tests/fixtures/broken/published-missing.yaml'));
+  const r = assess(bad);
+  it('is blocked, naming the missing fact and the placeholder', () => {
+    expect(r.blockers.join('\n')).toMatch(/A2|A4|A8/);
+    expect(r.blockers.join('\n')).toMatch(/A3/);
+  });
+});

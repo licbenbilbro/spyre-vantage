@@ -1,0 +1,343 @@
+# Adventris Series A SPV. Migrated from the prototype page (reference/adventris.html) and the
+# Adventris report tab of the Offer Publishing Form. Facts tagged "provided" came from the
+# Adventris Series A SPV memo, v16 (Nov 23, 2026). The memo itself is not in this repo yet:
+# re-check every provided figure against it before publishing (see docs/PRD.md, Build status).
+#
+# draft: true because Required facts are still missing (npm run report adventris).
+slug: adventris
+draft: true
+page: true
+sortOrder: 2
+publishedAt: "2026-11-23"
+badge: auto
+tags:
+  sector: biotech
+  stage: series-a
+  dealType: primary-spv
+  ticketSize: 500k-plus
+  geography: us
+  riskLevel: very_high
+
+facts:
+  # A. Listing and home card
+  A1: { value: "Adventris", source: provided, ref: "SPV memo v16", note: "Legal name: Adventris Pharmaceuticals" }
+  A2: { source: missing, note: "Not on the page" }
+  A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
+  A4: { value: open, source: drafted, ref: "Assumed; confirm" }
+  A5:
+    value: "An off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all."
+    source: drafted
+    ref: "From the memo"
+  A6:
+    value:
+      - { label: "Stage", value: "Series A" }
+      - { label: "Post-money", value: "$141M" }
+      - { label: "Minimum", value: "$500K" }
+    source: provided
+    ref: "SPV memo v16"
+  A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
+  A8: { value: "2026-11-23", source: provided, ref: "Memo date" }
+
+  # B. Deal terms and structure
+  B1: { value: "Series A SPV", source: provided, ref: "SPV memo v16" }
+  B2:
+    value: "$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company"
+    source: provided
+    ref: "SPV memo v16"
+    note: "Lead investors unnamed"
+  B3: { source: missing, note: "Share class not stated" }
+  B4: { value: 1.0737, source: provided, ref: "SPV memo v16" }
+  B5: { value: { usd: 141000000, basis: post, display: "$51M pre-money / $141M post-money" }, source: provided, ref: "SPV memo v16" }
+  B6: { source: missing, note: "No prior priced round given; ~$12.5M raised to date. Comparables used instead" }
+  B7: { value: { display: "$10M SPV allocation", usd: 10000000 }, source: provided, ref: "SPV memo v16" }
+  B8:
+    value:
+      - { name: "Spyre investors", detail: "Through the SPV", kind: investors }
+      - { name: "Adventris Series A SPV", detail: "Pacific Bridge NY / SPYRE Vantage Club", kind: layer }
+      - { name: "Adventris Pharmaceuticals", detail: "Series A shares", kind: company }
+    source: provided
+    ref: "SPV memo v16"
+    note: "One SPV"
+  B9: { value: "Pacific Bridge NY / SPYRE Vantage Club", source: provided, ref: "SPV memo v16" }
+  B10: { value: "1% management fee, capped at 5 years / 20% carry with a 10% hurdle", source: provided, ref: "SPV memo v16" }
+  B11: { value: { usd: 500000, display: "$500K" }, source: provided, ref: "SPV memo v16" }
+  B12: { value: "Single call, upfront", source: provided, ref: "SPV memo v16", note: "Wire date not given" }
+  B13: { source: missing, note: "Not given" }
+  B14: { source: na, note: "Primary round" }
+  B15: { value: "Accredited investors", source: provided, ref: "Memo disclaimer" }
+  B16: { value: "SPYRE Vantage Club co-sponsors; fees and carry go to the sponsor", source: provided, ref: "Memo disclaimer" }
+  B17: { source: missing, note: "Memo only; PPM and subscription documents not linked" }
+
+  # C. The company
+  C1: { value: "Founded 2022. Y Combinator W23", source: provided, ref: "SPV memo v16", note: "Headquarters not given" }
+  C2: { value: "An mRNA vaccine that trains the body to find and kill KRAS-mutant cells", source: provided, ref: "SPV memo v16" }
+  C3: { value: "ADV8121, preclinical", source: provided, ref: "SPV memo v16" }
+  C4: { value: "About 80% of pancreatic cancer patients relapse after surgery", source: provided, ref: "SPV memo v16" }
+  C5: { value: "Three steps: deliver, train, clear", source: drafted, ref: "From the memo" }
+  C6: { source: missing, note: "Not covered on the page" }
+  C7: { value: "Exclusive Johns Hopkins licence", source: provided, ref: "SPV memo v16" }
+  C8:
+    value:
+      - { monogram: "JH", name: "Jenny Herbach", role: "CEO", bio: "Drove strategy at Amunix through its $1B+ sale to Sanofi." }
+      - { monogram: "EJ", name: "Elizabeth Jaffee", role: "Co-founder", bio: "Co-led the National Cancer Moonshot expert panel." }
+      - { monogram: "MY", name: "Mark Yarchoan", role: "Chief Scientific Officer", bio: "Wrote the NEJM editorial on Moderna’s Phase 3 cancer-vaccine result." }
+      - { monogram: "AA", name: "Andrew Allen", role: "Chairman · acting CMO", bio: "Supported a $2.9B acquisition." }
+      - { monogram: "EJ", name: "Erin Jones", role: "Chief Operating Officer", bio: "Has taken multiple oncology drugs through global approval." }
+      - { monogram: "A", name: "Advisors", role: "Catherine Wu · Rekha Hemrajani", bio: "Wu is a cancer-vaccine pioneer; Hemrajani worked on Onyx’s $10.4B sale to Amgen." }
+    source: provided
+    ref: "SPV memo v16"
+  C9: { value: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures; advisors Wu and Hemrajani", source: provided, ref: "SPV memo v16" }
+
+  # D. Evidence and traction
+  D1: { source: na, note: "Pre-revenue" }
+  D2: { value: "60+ patients; 11 of 12 responded; ~30× stronger in animals", source: provided, ref: "SPV memo v16" }
+  D3: { value: { summary: "~$12.5M raised before this round" }, source: provided, ref: "SPV memo v16" }
+  D4: { source: missing, note: "Not given" }
+  D5: { source: na, note: "Pre-revenue" }
+
+  # E. Market and comparables
+  E1: { value: "KRAS drives ~90% of pancreatic, ~45% of colorectal and ~30% of lung adenocarcinomas", source: provided, ref: "SPV memo v16" }
+  E2:
+    value:
+      - { company: "Orbital Therapeutics", stage: "RNA immunotherapy, preclinical", value: "$1.5B · Bristol Myers (2025)" }
+      - { company: "Capstan Therapeutics", stage: "mRNA immunotherapy, Phase 1", value: "Up to $2.1B · AbbVie (2025)" }
+      - { company: "Mirati Therapeutics", stage: "KRAS drug, approved", value: "Up to $5.8B · Bristol Myers (2024)" }
+      - { company: "Revolution Medicines", stage: "KRAS drug, approved", value: "~$35B market value (Nov 2026)" }
+    source: provided
+    ref: "SPV memo v16"
+  E3: { value: "Moderna/Merck, Revolution Medicines, Elicio", source: provided, ref: "SPV memo v16" }
+
+  # F. Liquidity and returns
+  F1: { value: "Sale as early as 2030; IPO as a parallel path", source: provided, ref: "SPV memo v16" }
+  F2:
+    value:
+      - { date: "Q4 2026", title: "Series A first close", detail: "Funds final preclinical work." }
+      - { date: "2H 2027", title: "FDA clearance, first patient dosed", detail: "Releases the second funding tranche." }
+      - { date: "2Q 2028", title: "Phase I results", detail: "Releases the final tranche." }
+      - { date: "2029", title: "Early randomized Phase IIb signal", detail: "Key value inflection.", key: true }
+      - { date: "2H 2030", title: "Mature randomized data", detail: "Proof of concept and first exit window.", key: true }
+    source: provided
+    ref: "SPV memo v16"
+  F3:
+    value:
+      - { label: "Sale · $1.5B", exitUsd: 1500000000 }
+      - { label: "Sale · $2B", exitUsd: 2000000000 }
+      - { label: "IPO · $20B", exitUsd: 20000000000 }
+    source: provided
+    ref: "SPV memo v16"
+  F4: { value: 0.3, source: provided, ref: "SPV memo v16" }
+  F5: { source: missing, note: "Not given" }
+
+  # G. Risks and compliance
+  G1:
+    value:
+      - title: "ADV8121 has not yet been tested in people"
+        risk: "Animal results may not translate. Elicio’s KRAS vaccine missed its Phase II goal in June 2026."
+        mitigant: "ADV8121 is engineered to overcome the weak immune responses of earlier vaccines, and its randomized trial measures relapse directly."
+      - title: "More capital may be needed"
+        risk: "The randomized trial may need more money than this round provides."
+        mitigant: "Funding is released in milestone-based tranches, with a partnership or sale targeted before late-stage spending."
+      - title: "Execution"
+        risk: "A multi-component, frozen product, and a permanent chief medical officer is yet to be hired."
+        mitigant: "Established mRNA manufacturing partners, an experienced COO and an acting CMO."
+      - title: "Competition"
+        risk: "Revolution’s KRAS pill is in a Phase 3 trial after surgery, and personalized vaccines are advancing."
+        mitigant: "Adventris’ randomized trial starts before surgery, and KRAS pills could be combined with the vaccine."
+      - title: "Patents and exit"
+        risk: "Key patents are pending, and no buyer is committed."
+        mitigant: "Overlapping patent families, IP diligence before closing, and a strategic investor in the round."
+    source: provided
+    ref: "SPV memo v16"
+    note: "Five risks with mitigants"
+  G2: { value: "FDA clearance milestone; no investment restrictions identified", source: provided, ref: "SPV memo v16" }
+  G3: { value: "Confidential; no distribution without the sponsor’s consent", source: provided, ref: "Memo disclaimer" }
+  G4:
+    value: { sponsor: "Pacific Bridge NY and SPYRE Vantage Club" }
+    source: provided
+    ref: "Memo disclaimer"
+    note: "Broker-dealer and manager entity not named"
+  G5:
+    value:
+      - { id: s1, text: "Y Combinator, Adventris launch post, Jan 31, 2023; Caplight, Adventris funding history." }
+      - { id: s2, text: "Yarchoan M, “Cancer Vaccines — From Treatment to Prevention,” NEJM editorial, Nov 11, 2026." }
+      - { id: s3, text: "Journal of Gastrointestinal Oncology, BC Cancer cohort: 81% relapsed after surgery and chemotherapy." }
+      - { id: s4, text: "Mondal K et al., KRAS review, PubMed Central PMC11274496 (lung figure is for lung adenocarcinoma)." }
+      - { id: s5, text: "AJMC, “Moderna, Merck mRNA Cancer Vaccine Succeeds in Late-Stage Trial,” Aug 19, 2026; CBS News, Aug 19, 2026." }
+      - { id: s6, text: "Long GV et al., NEJM, Nov 11, 2026 (median 64 days to first dose)." }
+      - { id: s7, text: "U.S. FDA, “FDA approves daraxonrasib for metastatic pancreatic adenocarcinoma,” Aug 26, 2026." }
+      - { id: s8, text: "American Cancer Society, Survival Rates for Pancreatic Cancer (distant stage)." }
+      - { id: s9, text: "Adventris Corporate Overview (non-confidential), Jan and Nov 2026: predecessor trials, ~30× animal data, team and catalyst dates (company targets)." }
+      - { id: s10, text: "Huff AL, Haldar SD et al., Nature Communications, Feb 10, 2026." }
+      - { id: s11, text: "Goodwin, Orbital Therapeutics acquisition by Bristol Myers Squibb, Oct 16, 2025." }
+      - { id: s12, text: "AbbVie, “AbbVie to Acquire Capstan Therapeutics,” Jun 30, 2025." }
+      - { id: s13, text: "Bristol Myers Squibb, Mirati acquisition announcement, Oct 8, 2023; completed January 2024." }
+      - { id: s14, text: "Yahoo Finance, RVMD close of $162.69, Nov 17, 2026; Google Finance, ~214M shares outstanding." }
+      - { id: s15, text: "Elicio Therapeutics, AMPLIFY-7P Phase 2 results, Jun 15, 2026." }
+      - { id: s16, text: "Revolution Medicines, “First Patient Randomized in the RASolute 304 Clinical Trial,” Dec 18, 2025." }
+      - { id: s17, text: "Return math: exit value ÷ $141M post-money, reduced by assumed dilution; before SPV fees and carry." }
+    source: provided
+    ref: "SPV memo v16"
+    note: "Memo footnotes"
+
+  # H. Page operations
+  H1: { source: missing, note: "Investor-relations email is a placeholder" }
+  H2: { value: ["Under $500K", "$501K – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Chat instruction", note: "Four bands set by Spyre" }
+  H3: { value: members, source: provided, ref: "Page settings", note: "Shared with the Spyre organization" }
+
+content:
+  hero:
+    dealLabel: "Series A SPV · Biotech"
+    headline: "A vaccine designed to stop cancer before it comes back"
+    lede: "Adventris (Y Combinator W23) is building an off-the-shelf mRNA vaccine that teaches the immune system to find and destroy cells carrying KRAS mutations, the genetic driver behind most pancreatic cancers. It starts with preventing relapse after surgery. The long-term aim is an annual vaccine that stops these cancers from forming in the first place."
+    illustrationLabel: "Illustration: trained immune cells locking onto KRAS-mutant cells among healthy cells"
+    termStrip:
+      - { value: "$90M", label: "Series A round" }
+      - { value: "$141M", label: "Post-money valuation" }
+      - { value: "$10M", label: "SPV allocation" }
+      - { value: "$500K", label: "Minimum investment" }
+
+  mobileBar: { title: "Adventris Series A" }
+
+  interest:
+    offerLabel: "Adventris Series A SPV"
+    heading: "Interested in Adventris?"
+    text: "Tell us roughly how much you're considering and what you'd like to know. A member of the Spyre team will follow up with the offering documents. It's non-binding."
+
+  sections:
+    - type: problem
+      id: problem
+      nav: "The problem"
+      kicker: "The problem"
+      heading: "Surgery removes the tumor, but most pancreatic cancers come back"
+      bigStat: { value: "8 in 10", caption: "Pancreatic cancer patients who relapse despite surgery and chemotherapy (about 80%).", filled: 8 }
+      paragraphs:
+        - "The best-known new cancer treatments still act *after* cancer has formed. Moderna and Merck's vaccine must be custom-made from each patient's tumor. Revolution Medicines' KRAS pill, approved in August 2026, treats pancreatic cancer that has already spread. It extends life but does not cure it."
+        - "That leaves two gaps. The near-term one is relapse after surgery. The bigger one is that nothing on the market today stops cancer from forming at all."
+      readMore:
+        - summary: "Read more: why KRAS matters"
+          paragraphs:
+            - "KRAS is a gene that, when mutated, keeps a cell's \"grow\" signal switched on. It is one of the most common cancer drivers. Because the mutation exists only in abnormal cells, it is a clean target: the immune system can be trained to attack it without harming healthy tissue."
+          bars:
+            - { label: "Pancreatic cancers", value: "~90%", pct: 90 }
+            - { label: "Colorectal cancers", value: "~45%", pct: 45 }
+            - { label: "Lung adenocarcinoma (most common lung cancer)", value: "~30%", pct: 30 }
+          caption: "Share of cancers driven by KRAS mutations."
+      journey:
+        ariaLabel: "Where each treatment acts along the course of the disease"
+        stages: ["Healthy", "Pre-cancer", "Cancer forms", "Surgery", "Spread"]
+        rows:
+          - { label: "Revolution Medicines", sub: "KRAS pill, approved Aug 2026", from: 5, to: 5, style: other, text: "Treats spread" }
+          - { label: "Moderna / Merck", sub: "Personalized vaccine, Phase 3 success", from: 4, to: 4, style: other, text: "After surgery" }
+          - { label: "Adventris ADV8121", sub: "First goal: stop relapse", from: 3, to: 4, style: company, text: "Around surgery" }
+          - { label: "Adventris vision", sub: "Annual vaccine for adults", from: 1, to: 2, style: vision, text: "Prevention" }
+        caption: "Where each approach acts. Adventris' randomized trial begins vaccinating before surgery."
+
+    - type: howItWorks
+      id: approach
+      nav: "How it works"
+      kicker: "How it works"
+      band: cream
+      heading: "One ready-made vaccine, rather than one made for each patient"
+      lede: "ADV8121 uses the same mRNA approach behind COVID-19 vaccines. Here it trains the immune system to recognize KRAS-mutant cells."
+      steps:
+        - { icon: wave, title: "1. Deliver instructions", text: "A shot carries mRNA with instructions describing the KRAS mutations found in cancer cells." }
+        - { icon: burst, title: "2. Train the immune system", text: "The body learns the mutation's \"fingerprint\" and builds immune cells that hunt for it." }
+        - { icon: target, title: "3. Clear mutant cells", text: "Trained cells destroy KRAS-mutant cells left behind after surgery, before they can grow into a relapse." }
+      contrast:
+        - { caption: "Personalized vaccines (e.g. Moderna)", value: "~64 days", note: "Median wait for the first dose in the trial while it's made from the patient's tumor" }
+        - { caption: "ADV8121", value: "On demand", note: "Off-the-shelf: the same product for every patient with the mutation", highlight: true }
+      readMore:
+        - summary: "Read more: why Moderna's result matters for Adventris"
+          paragraphs:
+            - "In August 2026, Moderna and Merck's personalized vaccine became the first mRNA cancer vaccine to succeed in a Phase 3 trial, and Moderna's shares more than doubled in a day. The result supports the principles ADV8121 is built on: treat early, target mutations found only in cancer cells, and pair a strong immune response with immunotherapy."
+            - "The drawback is time and cost: each dose is custom-made. Adventris' advantage is a single product that is ready when the patient is."
+
+    - type: evidence
+      id: proof
+      nav: "Evidence"
+      kicker: "Evidence so far"
+      heading: "The earlier version has been tested in people; the new one is stronger in the lab"
+      cards:
+        - { kind: number, number: "60+", title: "Patients treated", text: "Adventris holds an exclusive license to a first-generation KRAS vaccine from Johns Hopkins, tested across several trials." }
+        - { kind: dots, filled: 11, total: 12, title: "11 of 12 responded", text: "In the key trial after surgery, the vaccine was safe and triggered a KRAS immune response in 11 of 12 patients. Stronger responders stayed cancer-free longer." }
+        - kind: bars
+          ariaLabel: "About 30 times stronger immune response"
+          bars:
+            - { label: "1st gen", height: 4 }
+            - { label: "ADV8121", height: 100, highlight: true }
+          title: "~30× stronger"
+          text: "ADV8121's immune response in animal studies compared with first-generation KRAS vaccines."
+      readMore:
+        - summary: "Read more: what this evidence does and doesn't show"
+          paragraphs:
+            - "The 12-patient trial was too small to prove the vaccine prevents relapse. ADV8121, the improved design, has not yet been given to people, and animal results do not always carry over. A competitor's KRAS vaccine (Elicio) missed its Phase II goal in June 2026. Adventris' randomized trial is designed to measure relapse directly. It is the key test."
+
+    - type: team
+      id: team
+      nav: "Team"
+      kicker: "Team and backers"
+      band: cream
+      heading: "Leaders who have built and sold billion-dollar biotechs"
+      lede: "The round is co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company. Earlier investors include Y Combinator, Refactor Capital and Johns Hopkins Technology Ventures (~$12.5M raised to date)."
+
+    - type: returns
+      id: returns
+      nav: "Returns"
+      kicker: "Potential returns"
+      heading: "A sale as early as 2030, with an IPO as a parallel path"
+      lede: "One of the round's co-leads is the venture arm of an acquisitive global pharma company. That puts a natural buyer close to the program, though no one has committed to buy. Try the scenarios below."
+      calculator:
+        mode: gross
+        entryLabel: "$141M post-money"
+        sliderMinUsd: 500000000
+        sliderMaxUsd: 25000000000
+        dilutionMax: 0.6
+        dilutionStep: 0.05
+        defaultPreset: 1
+        investment: { default: 500000, step: 50000 }
+        feeNote: "SPV fees (1% a year for up to 5 years), 20% carry above a 10% hurdle"
+        extraNote: "IPOs bring extra dilution and lock-ups, and few biotechs reach $20B."
+      comparablesHeading: "What comparable companies were worth"
+
+    - type: milestones
+      id: timeline
+      nav: "Timeline"
+      kicker: "Milestones"
+      band: cream
+      heading: "Funding is released in stages as the science proves out"
+      caption: "Dates are company targets. The highlighted milestones are the main value inflection points."
+
+    - type: risks
+      id: risks
+      nav: "Risks"
+      kicker: "Key risks"
+      heading: "What could go wrong, and how each risk is being managed"
+      lede: "This is an early-stage biotech investment. It is illiquid, and investors could lose their entire investment."
+
+    - type: terms
+      id: terms
+      nav: "Terms"
+      kicker: "Deal terms"
+      band: cream
+      heading: "The SPV at a glance"
+      showOwnership: false
+      rows:
+        - { term: "Company", detail: "Adventris Pharmaceuticals. Founded 2022. Y Combinator W23.", facts: [A1, C1] }
+        - { term: "Round", detail: "$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company", facts: [B2] }
+        - { term: "Valuation", detail: "$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)", facts: [B4, B5] }
+        - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)", facts: [C9, D3] }
+        - { term: "Sponsor / manager", detail: "Pacific Bridge NY / SPYRE Vantage Club", facts: [B9] }
+        - { term: "SPV allocation", detail: "$10M", facts: [B7] }
+        - { term: "Minimum investment", detail: "$500K", facts: [B11] }
+        - { term: "Fees and carry", detail: "1% management fee, capped at 5 years / 20% carry with a 10% hurdle", facts: [B10] }
+        - { term: "Capital calls", detail: "Single call, upfront", facts: [B12] }
+
+  disclaimer:
+    provider: "Pacific Bridge NY and SPYRE Vantage Club"
+    shortName: "the Sponsor"
+    vehicle: "the SPV"
+    forwardLooking: "illustrative exit values and returns, development timelines and company targets"
+    compensation: "The Sponsor will receive management fees and carried interest."
+    infoFrom: "company materials and public sources"
+
+  footerNote: "CONFIDENTIAL · Pacific Bridge NY / SPYRE Vantage Club"

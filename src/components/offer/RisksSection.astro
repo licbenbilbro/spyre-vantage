@@ -1,0 +1,28 @@
+---
+/** OP-15: one-line warning lede, then expandable risks, each with a labelled Mitigant (G1). */
+import type { Offer, SectionOf } from '../../lib/schema';
+import Section from './Section.astro';
+interface Props { section: SectionOf<'risks'>; offer: Offer }
+const { section: s, offer } = Astro.props;
+const risks = offer.facts.G1.value ?? [];
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+---
+<Section section={s}>
+  <div class="risks">
+    {risks.map((r) => (
+      <div class="risk">
+        <details class="more" data-panel={`risk-${slug(r.title)}`} data-section={s.id}>
+          <summary>{r.title}</summary>
+          <div><p>{r.risk}</p>{r.mitigant && <p class="mit"><b>Mitigant:</b> {r.mitigant}</p>}</div>
+        </details>
+      </div>
+    ))}
+  </div>
+</Section>
+<style>
+  .risk { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 20px; margin-top: 12px; }
+  .risk details { border: 0; margin: 0; }
+  .risk summary { color: var(--ink); font-size: 17px; }
+  .risk summary::before { color: var(--gold); }
+  .mit { border-left: 3px solid var(--gold); padding-left: 12px; margin-top: 8px; }
+</style>

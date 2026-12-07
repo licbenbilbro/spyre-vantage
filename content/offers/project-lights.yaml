@@ -1,0 +1,24 @@
+# Project Lights: home card only (page: false) until materials arrive.
+# draft: true because A8 Last updated is not known yet.
+slug: project-lights
+draft: true
+page: false
+sortOrder: 4
+facts:
+  A1: { value: "Project Lights", source: provided, ref: "Home page prototype", note: "Code name" }
+  A3: { value: "Medical technology", source: drafted, ref: "Home page prototype" }
+  A4: { value: open, source: provided, ref: "Home page prototype" }
+  A5:
+    value: "An FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses. $11M revenue run rate, growing 70% a year."
+    source: drafted
+    ref: "Home page prototype"
+  A6:
+    value:
+      - { label: "Stage", value: "Growth" }
+      - { label: "Round size", value: "$30M–$40M" }
+      - { label: "Pre-money", value: "$52.5M" }
+    source: provided
+    ref: "Home page prototype"
+  A7: { value: "Glowing tissue lit by a surgical probe", source: drafted }
+  A8: { source: missing, note: "Date the card facts were last checked" }
+  H3: { value: members, source: provided, ref: "Home page prototype" }

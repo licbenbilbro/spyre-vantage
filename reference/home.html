@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantage Club Offerings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: Spyre's own member page: quiet, confident, black-and-gold private-bank restraint.
+   IDEA: the member mockup's header, cream welcome band and cards, with offers as two-up feature cards.
+   PICTURE: one small cover per offer, drawn in the brand's charcoal, cream and gold (cells, glowing tissue, vertical chips).
+   COLOUR and TYPE: black bars, warm cream band, white body, gold for labels and accents; Inter bold headlines, as in the mockup.
+   LAYOUT: black nav bar, cream welcome with subhead ending in the Vantage Point link, 2-up offer grid, cream reports band, black footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141210);--ink:light-dark(#0d0d0d,#f4ede4);--mute:light-dark(#5b5650,#b8ada0);
+--cream:light-dark(#fdf6ee,#1c1814);--line:light-dark(#e9dfd1,#332c25);--card:light-dark(#ffffff,#181512);
+--gold:light-dark(#9a6b2c,#d9b47a);--goldl:#d9b47a;--black:#0a0a0a;--peach:light-dark(#f7e6d0,#3a2c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:clamp(40px,5vw,72px) max(5vw,16px)}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+a:focus-visible,button:focus-visible{outline:3px solid var(--goldl);outline-offset:2px}
+/* header bar */
+.bar{background:var(--black);color:#fff;padding:0 max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:72px}
+.brand{display:flex;align-items:center;gap:16px;margin-right:auto;text-decoration:none}
+.brand .mark{width:30px;height:25px;display:block;flex:none}.brand .word{font-weight:700;font-size:18px;letter-spacing:.12em;color:#fff;margin-left:-6px}
+.brand span{border-left:1px solid #ffffff40;padding-left:16px;font-size:12.5px;letter-spacing:.2em;color:var(--goldl);font-weight:500}
+.bar nav{display:flex;gap:4px 28px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-size:14.5px;color:#e8e2da;min-height:44px;display:flex;align-items:center}
+.bar nav a[aria-current]{color:#fff;box-shadow:inset 0 -2px var(--goldl)}
+/* welcome */
+.welcome{background:var(--cream);border-bottom:1px solid var(--line)}
+.welcome h1{font-size:clamp(34px,4.6vw,50px);max-width:17ch;margin-top:14px}
+.sub{font-size:18px;color:var(--mute);margin-top:18px;max-width:58ch}
+.vp{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:5px;white-space:nowrap}
+.vp::after{content:" ↓";display:inline-block;color:var(--gold);transition:transform .2s}
+.vp[aria-expanded=true]::after{transform:rotate(180deg)}
+.ben{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .3s,margin .3s,padding .3s;border-top:1px solid transparent}
+.ben.open{max-height:600px;opacity:1;margin-top:32px;padding-top:24px;border-top-color:var(--line)}
+.ben .n{font-size:13px;color:var(--gold)}
+.ben b{display:block;font-size:17px;margin:6px 0 6px}.ben p{font-size:14.5px;color:var(--mute);margin:0}
+/* offerings */
+.head{display:flex;justify-content:space-between;align-items:end;gap:10px 24px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(26px,3vw,34px)}
+.meta,.key{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.cov{position:relative;aspect-ratio:2.4;background:#151310;border-bottom:1px solid var(--line)}
+.cov svg{position:absolute;inset:0;width:100%;height:100%}
+a.cov{display:block;overflow:hidden}a.cov svg{transition:transform .35s ease}a.cov:hover svg{transform:scale(1.03)}@media(prefers-reduced-motion:reduce){a.cov svg{transition:none}a.cov:hover svg{transform:none}}
+.new{position:absolute;top:14px;left:14px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:4px 10px;background:var(--goldl);color:#0a0a0a}
+.body{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:12.5px;font-weight:500;padding:3px 11px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.soon{border-color:#e7c79c;background:var(--peach)}.pill.soon i{background:var(--gold)}
+.pill.over{border-color:var(--line);color:var(--mute)}
+.pill.review{border-color:var(--line);background:var(--cream);color:var(--mute)}.pill.review i{background:var(--mute)}
+.card h3{font-size:24px;margin:10px 0 8px}
+.pitch{color:var(--mute);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:6px 0 18px}
+.figs span{display:block;font-size:12.5px;color:var(--mute)}
+.figs b{display:block;font-size:16px;white-space:nowrap}
+.go{margin-top:auto}
+.go a{font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;border-bottom:1.5px solid var(--ink)}
+.go small{font-size:14px;color:var(--mute);min-height:44px;display:inline-flex;align-items:center}
+/* reports */
+.rep{background:var(--cream);border-top:1px solid var(--line)}
+.rep .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rep h3{font-size:22px}.rep p{color:var(--mute);margin:4px 0 0}
+.btn{font-weight:600;font-size:15px;text-decoration:none;padding:12px 22px;background:var(--black);color:#fff;min-height:44px;display:inline-flex;align-items:center;border:1px solid #ffffff22}
+footer{background:var(--black);color:#bdb5aa;padding:36px max(5vw,16px) 40px;font-size:13.5px}
+.flogo{display:flex;align-items:center;gap:8px;margin-bottom:14px}.flogo svg{width:24px;height:20px;display:block}.flogo b{color:#fff;font-weight:700;letter-spacing:.12em;font-size:15px}
+footer p{max-width:78ch;margin-bottom:16px}
+footer a{color:#e8d3b0}
+@media(max-width:900px){.ben{grid-template-columns:repeat(2,minmax(0,1fr))}.ben.open{max-height:900px}}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.bar nav a:not([aria-current]){display:none}}
+@media(max-width:520px){.ben{grid-template-columns:minmax(0,1fr)}.ben.open{max-height:1400px}.figs b{font-size:15px}.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){.ben,.vp::after{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 34 28"><path d="M17 1 C15 10 9 18 3 27 C9 24 13 22 15.5 22 Z" fill="#d9b47a"/><path d="M17 1 C19 10 25 18 31 27 C25 24 21 22 18.5 22 Z" fill="#b8894a"/></symbol>
+</defs></svg>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" aria-label="Spyre Vantage Club" href="#"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg><b class="word">SPYRE</b><span>VANTAGE CLUB</span></a>
+  <nav><a href="#offerings" aria-current="page">Offerings</a><a href="#">My investments</a><a href="#reports">Reports</a><a href="#">Account</a></nav>
+</div></header>
+
+<main>
+<section class="band welcome"><div class="wrap">
+  <div class="eyebrow">Welcome back, [Member name]</div>
+  <h1>Vetted private opportunities, direct from the source.</h1>
+  <p class="sub">Every deal we share has been reviewed by independent experts, comes straight from the company or its lead investor, and is structured so members can actually get in. <button class="vp" id="vp" aria-expanded="false" aria-controls="ben">Your Vantage Point</button></p>
+  <div class="ben" id="ben" role="region" aria-label="Membership benefits"></div>
+</div></section>
+
+<section class="band" id="offerings"><div class="wrap">
+  <div class="head">
+    <div><h2>Current offerings</h2><div class="meta" id="count"></div></div>
+    <div class="key">Status key: Open · Closing soon · Oversubscribed</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band rep" id="reports"><div class="wrap">
+  <div><h3>Already invested?</h3><p>Your quarterly company updates and position summaries are in Reports.</p></div>
+  <a class="btn" href="#">View reports</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span class="flogo"><svg aria-hidden="true"><use href="#logo"/></svg><b>SPYRE</b></span>
+  <p>Opportunities shown are available only to members who are accredited investors and are offered solely through the relevant offering documents. Nothing on this page is an offer to sell, or a solicitation of an offer to buy, any security. Private investments are speculative and illiquid, and you could lose your entire investment. Securities offered through [Broker-dealer], member FINRA/SIPC. Vehicles managed by [Manager entity].</p>
+  <div>© 2026 Spyre, LLC · <a href="#">Privacy</a> · <a href="#">Terms</a></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const G='#d9b47a',G2='#b8894a',C='#efe6d8',D='#2a251f',D2='#3a332b';
+
+/* benefits */
+const ben=[['Independently vetted','Outside sector experts review and verify every opportunity before it reaches you.'],
+['Direct from the source','Allocations come from the company or its lead investor, with their approval. One vehicle, one set of fees.'],
+['A seat you can count on','First look at new deals, pro-rata rights in follow-on rounds, and lower minimums through pooled investment.'],
+['Quarterly reporting','Clear quarterly updates on how each company is progressing and where your investment stands.']];
+$('ben').innerHTML=ben.map(([t,d],i)=>`<div><span class="n">0${i+1}</span><b>${t}</b><p>${d}</p></div>`).join('');
+$('vp').addEventListener('click',e=>{const o=e.currentTarget.getAttribute('aria-expanded')!=='true';e.currentTarget.setAttribute('aria-expanded',o);$('ben').classList.toggle('open',o)});
+
+/* cover pictures, in brand charcoal / cream / gold */
+const cov={
+adv:()=>{const H=[[60,40,22],[120,74,28],[190,32,20],[255,86,26],[335,42,24],[405,92,28],[465,40,20],[80,140,24],[170,128,20],[295,150,24],[375,160,20],[455,150,24],[28,95,16],[232,160,16]];
+ let s=H.map(([x,y,r])=>`<circle cx="${x+2}" cy="${y+4}" r="${r}" fill="#000" opacity=".4"/><circle cx="${x}" cy="${y}" r="${r}" fill="${D2}"/><circle cx="${x-r*.25}" cy="${y-r*.2}" r="${r*.33}" fill="#4d443a"/>`).join('');
+ s+=[[212,100,26],[342,104,20]].map(([x,y,r])=>{let sp='';for(let a=0;a<12;a++){const t=a*Math.PI/6;sp+=`<line x1="${x+Math.cos(t)*r}" y1="${y+Math.sin(t)*r}" x2="${x+Math.cos(t)*(r+6)}" y2="${y+Math.sin(t)*(r+6)}" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`}return sp+`<circle cx="${x}" cy="${y}" r="${r}" fill="${G2}"/><circle cx="${x-r*.25}" cy="${y-r*.2}" r="${r*.3}" fill="${G}"/>`}).join('');
+ s+=[[176,116,13],[314,122,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${C}"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="#cbbfae"/>`).join('');return s},
+lights:()=>{let s='<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".95"/><stop offset=".45" stop-color="#d9b47a" stop-opacity=".5"/><stop offset="1" stop-color="#d9b47a" stop-opacity="0"/></radialGradient></defs>';
+ for(let i=0;i<5;i++)s+=`<path d="M0 ${70+i*26} C120 ${50+i*26} 220 ${95+i*26} 330 ${70+i*26} S470 ${55+i*26} 500 ${72+i*26} V230 H0Z" fill="${['#3a332b','#332d26','#2c2721','#25211c','#1e1b17'][i]}"/>`;
+ s+='<ellipse cx="300" cy="118" rx="95" ry="56" fill="url(#gl)"/><path d="M262 112c10-22 52-28 70-8 14 16 4 36-22 38-30 2-56-10-48-30z" fill="#ffe2a8"/>';
+ s+=`<path d="M80 18 L180 96" stroke="${C}" stroke-width="5" stroke-linecap="round"/><path d="M176 92 l14 10" stroke="${C}" stroke-width="9" stroke-linecap="round"/>`;return s},
+vert:()=>{let s=`<rect x="0" y="170" width="500" height="60" fill="#1e1b17"/>`;
+ for(let i=0;i<9;i++){const x=95+i*36,h=60+((i*37)%5)*12;s+=`<rect x="${x+4}" y="${174-h}" width="22" height="${h}" rx="3" fill="#000" opacity=".45"/><rect x="${x}" y="${170-h}" width="22" height="${h}" rx="3" fill="${i%2?D2:'#4a4137'}"/><rect x="${x}" y="${170-h}" width="6" height="${h}" rx="3" fill="#6b5f50"/>`}
+ s+=`<path d="M60 64v-28M60 36l-8 10M60 36l8 10M440 64v-28M440 36l-8 10M440 36l8 10" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="196" width="420" height="5" rx="2.5" fill="${G}"/>`;return s},
+moon:()=>{let s='<defs><radialGradient id="mg2" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9bf"/><stop offset="1" stop-color="#b8894a"/></radialGradient></defs>';
+ const st=[[40,30],[90,150],[140,60],[200,20],[230,170],[300,40],[330,180],[420,30],[460,120],[60,90],[380,160],[480,60],[170,120]];
+ s+=st.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.4:2.2}" fill="${C}" opacity="${i%2?.5:.85}"/>`).join('');
+ s+=`<ellipse cx="250" cy="104" rx="150" ry="42" fill="none" stroke="${G}" stroke-width="1.5" opacity=".5"/>`;
+ s+='<circle cx="250" cy="104" r="62" fill="url(#mg2)"/><circle cx="276" cy="90" r="58" fill="#151310"/>';
+ s+=`<path d="M100 104 A150 42 0 0 0 400 104" fill="none" stroke="${G}" stroke-width="2"/><circle cx="378" cy="124" r="7" fill="${C}"/>`;return s},
+etch:()=>{let s='<defs><radialGradient id="eg"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".8"/><stop offset="1" stop-color="#d9b47a" stop-opacity="0"/></radialGradient></defs>';
+ for(let i=0;i<7;i++){const y=22+i*26;s+=`<path d="M0 ${y}H150L${170+i*4} ${y+8}H${200}" stroke="#3a332b" stroke-width="3" fill="none"/><path d="M500 ${y+6}H350L${330-i*4} ${y+14}H300" stroke="#3a332b" stroke-width="3" fill="none"/>`}
+ s+='<path d="M0 74H150L170 82H200M500 132H350L330 140H300" stroke="#d9b47a" stroke-width="3" fill="none"/>';
+ s+='<ellipse cx="250" cy="104" rx="120" ry="90" fill="url(#eg)" opacity=".5"/>';
+ s+='<rect x="194" y="52" width="112" height="112" rx="8" fill="#000" opacity=".45"/><rect x="190" y="46" width="112" height="112" rx="8" fill="#b8894a"/><rect x="204" y="60" width="84" height="84" rx="4" fill="#d9b47a"/><rect x="204" y="60" width="84" height="10" fill="#fff" opacity=".2"/>';
+ s+='<path d="M220 86h30v20h22M220 118h18v-12M260 128h12" stroke="#8a6630" stroke-width="2.5" fill="none" stroke-linecap="round"/>';return s}};
+
+/* offers */
+const offers=[
+{id:'etch',neu:1,st:['soon','Closing soon'],sec:'Semiconductors · AI inference',name:'Etched',
+ pitch:'Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time investor\u2019s pro-rata rights.',
+ figs:[['Pre-money','$40B'],['Allocation','Up to $100M'],['Window','Dec 25']],href:'https://claude.ai/artifact/9CtHsyAmMrqBYVJJbUYYes'},
+{id:'adv',neu:1,st:['','Open'],sec:'Biotech · Cancer vaccines',name:'Adventris',
+ pitch:'An off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all.',
+ figs:[['Stage','Series A'],['Post-money','$141M'],['Minimum','$500K']],href:'https://claude.ai/artifact/JUKgiysGn2PUcekRzV52zY'},
+{id:'moon',st:['review','Pending legal review'],sec:'AI · Pre-IPO secondary',name:'Moonshot AI',
+ pitch:'Maker of Kimi, the largest open-weight AI model released to date. A ~$2.4M block of preferred shares at $39B, 22% below its final private round, ahead of a planned Hong Kong IPO.',
+ figs:[['Valuation','$39B'],['Discount','22%'],['Fee / carry','0% / 5%']],href:'https://claude.ai/artifact/XTxeeWigex37pQcJoECWjm'},
+{id:'lights',st:['','Open'],sec:'Medical technology',name:'Project Lights',
+ pitch:'An FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses. $11M revenue run rate, growing 70% a year.',
+ figs:[['Stage','Growth'],['Round size','$30M–$40M'],['Pre-money','$52.5M']]},
+{id:'vert',st:['soon','Closing soon'],sec:'Semiconductors · AI infrastructure',name:'Vertical Semiconductor',
+ pitch:'An MIT spinout whose vertical GaN power chips push more power into each AI data-center rack and waste less of it as heat.',
+ figs:[['Stage','Series A'],['Round size','$120M'],['CHIPS Act anchor','$73M']]}];
+{const o=offers.filter(x=>x.st[0]!=='review').length,r=offers.length-o;$('count').textContent=o+' open opportunities'+(r?' · '+r+' in review':'')+' · Updated [date]'}
+$('grid').innerHTML=offers.map(o=>`<article class="card">
+ ${o.href?`<a class="cov" href="${o.href}" tabindex="-1" aria-hidden="true">`:'<div class="cov">'}<svg viewBox="0 0 500 208" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cov[o.id]()}</svg>${o.neu?'<span class="new">New</span>':''}${o.href?'</a>':'</div>'}
+ <div class="body"><div class="row"><span class="eyebrow">${o.sec}</span><span class="pill ${o.st[0]}"><i></i>${o.st[1]}</span></div>
+ <h3>${o.name}</h3><p class="pitch">${o.pitch}</p>
+ <div class="figs">${o.figs.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+ <div class="go">${o.href?`<a href="${o.href}">View offer <span aria-hidden="true">→</span></a>`:'<small>Offer page coming soon</small>'}</div></div></article>`).join('');
+}
+</script>
+</body>
+</html>

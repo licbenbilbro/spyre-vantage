@@ -1,0 +1,32 @@
+# Spyre Vantage Club offer site
+
+A members-only site where Spyre presents private investment offers to family-office investors. The specification and the running build status are in `docs/PRD.md`; read its "Build status" section first and update it at the end of each working session.
+
+## Commands
+
+- `npm run dev`: local dev server. `npm run build`: type check and static build (staff view). `npm run build:member`: member view in `dist-member/`.
+- `npm run report [slug] [--all] [--strict]`: the readiness report (55 facts by source). `--strict` exits 1 if a published offer has blockers.
+- `npm test`: unit tests. `npm run test:e2e`: Playwright and axe against the built site (build first).
+- `npm run compare [slug]`: screenshot the build beside `reference/{slug}.html` into `compare-output/` (needs `npm run preview` running).
+- `npm run covers`: regenerate cover SVGs in `src/covers/` from the prototypes.
+
+## How content works
+
+- One YAML file per offer in `content/offers/` (files starting with `_` are ignored). Site-wide copy, legal templates and nav are in `content/site.yaml`.
+- Every offer carries the 55 facts A1–H3 defined in `src/lib/facts.ts`. Each fact is `{ value, source, ref, note }`, and `source` is one of provided, researched, drafted, missing, na. An absent fact counts as missing.
+- `draft: true` hides an offer from members. The build **fails** if a non-draft offer has a missing Required fact, a placeholder such as `[TBD]`, a researched fact whose `ref` is not a G5 source id, or (for full pages) missing disclaimer entities. `page: false` means a home card only, which checks only the card facts (A1, A3–A8).
+- Page copy lives under `content:`: the hero, the mobile bar, the interest band, `sections` (types: problem, howItWorks, evidence, factsGrid, valuation, team, returns, milestones, eligibility, risks, terms) and the disclaimer slots. Copy supports `**bold**`, `*em*` and `[text](url)`.
+
+## Section to facts
+
+- Hero term strip: B1, B5, B7, B11. Updated date: A8. Status pill: A4.
+- Team: C8. Valuation: D3. Comparables (returns): E2. Calculator presets and dilution: F3, F4. Milestones: F2. Risks: G1. Terms table: rows reference facts via `facts:`. Sources: G5. Disclaimer entities: G4 (falling back to site.yaml). Interest bands: H2. Visibility: H3. IR contact: H1.
+
+## Rules
+
+- Never invent figures. Use only what is in the deal materials, tag each fact's source honestly, and leave unknowns `missing` so the report shows them.
+- **Legal text** (site.yaml disclaimers, interest notice, privacy and terms) changes only with Spyre's sign-off and counsel's approval. Bump `legalVersion` whenever it changes.
+- Use the design tokens in `src/styles/tokens.css` (--bg --ink --mute --cream --line --card --gold --gold-light --gold-deep --black --peach --charcoal). Body text must meet 4.5:1 contrast.
+- Keep every page noindex. Never commit `.env` files, member data or real email addresses.
+- STAND-IN marks code to replace in Phase 4 (auth in `src/lib/session.ts`, interest in `src/scripts/interest-client.ts`, tracking sink in `src/scripts/track.ts`) and the stand-in logo in `src/components/Logo.astro`.
+- `reference/` holds the original prototypes. They are the visual reference; do not edit them.

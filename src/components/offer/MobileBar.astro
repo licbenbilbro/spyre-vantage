@@ -1,0 +1,21 @@
+---
+/** OP-4: fixed black bar below 900px with the offer name, "{minimum} minimum · Non-binding" and the CTA. */
+import type { Offer } from '../../lib/schema';
+import CTAButton from './CTAButton.astro';
+interface Props { offer: Offer }
+const { offer } = Astro.props;
+const mb = offer.content!.mobileBar;
+const note = mb.note ?? `${offer.facts.B11.value?.display ?? '[TBD]'} minimum · Non-binding`;
+---
+<div class="mbar" role="region" aria-label="Express interest">
+  <span><b>{mb.title}</b>{note}</span>
+  <CTAButton location="mobile_bar" variant="gold" />
+</div>
+<style>
+  .mbar { display: none; }
+  @media (max-width: 899px) {
+    .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(4vw, 14px) calc(10px + env(safe-area-inset-bottom)); background: var(--black); color: var(--on-black); font-size: 13.5px; box-shadow: 0 -6px 20px -10px #0006; }
+    b { color: #fff; display: block; font-size: 15px; }
+    :global(body.has-mbar) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  }
+</style>

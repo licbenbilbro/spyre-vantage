@@ -1,0 +1,26 @@
+---
+/** OP-11: lede naming the round's leads and prior investors; up to 6 cards (fact C8). */
+import type { Offer, SectionOf } from '../../lib/schema';
+import { monogram } from '../../lib/format';
+import Section from './Section.astro';
+interface Props { section: SectionOf<'team'>; offer: Offer }
+const { section: s, offer } = Astro.props;
+const team = offer.facts.C8.value ?? [];
+---
+<Section section={s}>
+  <ul class="team">
+    {team.map((m) => (
+      <li class="tm"><span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span><div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>
+    ))}
+  </ul>
+</Section>
+<style>
+  .team { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .tm { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; gap: 14px; }
+  .mono { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--black); color: var(--gold-light); display: grid; place-items: center; font: 700 18px var(--font); letter-spacing: var(--track-head); }
+  b { display: block; font-size: 16px; }
+  em { font-style: normal; font-size: 13.5px; color: var(--gold); font-weight: 600; display: block; margin-bottom: 6px; }
+  p { font-size: 15px; color: var(--mute); margin: 0; }
+  @media (max-width: 900px) { .team { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 600px) { .team { grid-template-columns: minmax(0, 1fr); } }
+</style>

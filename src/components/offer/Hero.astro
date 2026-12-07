@@ -1,0 +1,50 @@
+---
+/** OP-2: hero on the cream band, cover illustration on a charcoal panel, 4-figure term strip. */
+import type { Offer } from '../../lib/schema';
+import { inline } from '../../lib/inline';
+import { formatDate } from '../../lib/format';
+import Cover from '../Cover.astro';
+import CTAButton from './CTAButton.astro';
+interface Props { offer: Offer }
+const { offer } = Astro.props;
+const h = offer.content!.hero;
+---
+<section class="hero">
+  <div class="crumb"><a href="/offerings">← All offerings</a></div>
+  <div class="hgrid">
+    <div>
+      <span class="eyebrow tag">{h.dealLabel} · Updated {formatDate(offer.facts.A8.value)}</span>
+      <h1>{h.headline}</h1>
+      <p class="lede" set:html={inline(h.lede)} />
+      {h.alert && (
+        <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
+      )}
+      <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
+    </div>
+    <figure class="art" role="img" aria-label={h.illustrationLabel}><Cover slug={offer.slug} variant="hero" /></figure>
+  </div>
+  <dl class="terms">
+    {h.termStrip.map((t) => <div><dt>{t.label}</dt><dd>{t.value}</dd></div>)}
+  </dl>
+</section>
+<style>
+  .hero { background: var(--cream); border-bottom: 1px solid var(--line); padding: 0 var(--side); }
+  .crumb { max-width: var(--wrap); margin: 0 auto; padding-top: 22px; font-size: 14px; }
+  .crumb a { color: var(--mute); text-decoration: none; border-bottom: 1px solid var(--line); display: inline-block; padding: 10px 0 2px; }
+  .hgrid { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(22px, 4vw, 48px) 0 clamp(24px, 4vw, 40px); }
+  .tag { margin-bottom: 16px; }
+  h1 { font-size: var(--fs-h1); }
+  .lede { font-size: 18px; }
+  .alert { margin-top: 18px; padding: 12px 14px; border-left: 3px solid var(--gold-light); background: var(--card); font-size: 15px; max-width: 60ch; }
+  .alert a { color: var(--gold); font-weight: 600; }
+  .hcta { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hcta small { font-size: 14px; color: var(--mute); }
+  .art { position: relative; aspect-ratio: 1.1; width: 100%; background: var(--charcoal); border: 1px solid var(--line); margin: 0; }
+  .art :global(svg) { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
+  .terms { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .terms div { padding: 18px 16px 24px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  dd { display: block; margin: 0; font: 700 clamp(24px, 2.8vw, 32px)/1.1 var(--font); letter-spacing: var(--track-head); white-space: nowrap; }
+  dt { font-size: 14px; color: var(--mute); }
+  @media (max-width: 760px) { .hgrid { grid-template-columns: minmax(0, 1fr); } .art { max-width: 440px; margin: 0 auto; } }
+  @media (max-width: 600px) { .terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>

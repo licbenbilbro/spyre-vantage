@@ -1,0 +1,39 @@
+---
+/** OP-8: three illustrated steps, optional side-by-side contrast, Read more. */
+import type { SectionOf } from '../../lib/schema';
+import Section from './Section.astro';
+interface Props { section: SectionOf<'howItWorks'> }
+const { section: s } = Astro.props;
+---
+<Section section={s}>
+  <div class="steps">
+    {s.steps.map((st) => (
+      <div class="step">
+        {st.icon === 'wave' && <svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="38" width="120" height="44" rx="22" fill="var(--gold)" opacity=".18" /><path d="M52 60c12-16 20 16 32 0s20 16 32 0 20 16 32 0" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" /></svg>}
+        {st.icon === 'burst' && <svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="34" fill="var(--gold)" /><g stroke="var(--gold)" stroke-width="5" stroke-linecap="round"><path d="M100 18v-8M100 102v8M58 60h-8M142 60h8M70 30l-6-6M130 90l6 6M130 30l6-6M70 90l-6 6" /></g><circle cx="100" cy="60" r="12" fill="#fff" opacity=".7" /></svg>}
+        {st.icon === 'target' && <svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="128" cy="60" r="30" fill="var(--gold-deep)" /><circle cx="128" cy="60" r="30" fill="none" stroke="var(--gold-deep)" stroke-width="3" stroke-dasharray="4 6" transform="translate(-32 -15) scale(1.25)" /><circle cx="66" cy="60" r="22" fill="var(--gold)" /><path d="M88 60h10" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" /></svg>}
+        <h3>{st.title}</h3>
+        <p>{st.text}</p>
+      </div>
+    ))}
+  </div>
+  {s.contrast && (
+    <div class="vs">
+      {s.contrast.map((c) => (
+        <div><span class="cap">{c.caption}</span><b class:list={[c.highlight && 'hi']}>{c.value}</b><span class="cap">{c.note}</span></div>
+      ))}
+    </div>
+  )}
+</Section>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .step svg { width: 100%; height: 120px; display: block; margin-bottom: 12px; }
+  .step h3 { margin-bottom: 8px; }
+  .step p { font-size: 15.5px; color: var(--mute); margin: 0; }
+  .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; }
+  .vs div { border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--line); background: var(--card); }
+  .vs b { font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); display: block; white-space: nowrap; }
+  .vs b.hi { color: var(--gold); }
+  @media (max-width: 760px) { .steps, .vs { grid-template-columns: minmax(0, 1fr); } }
+</style>

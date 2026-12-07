@@ -1,0 +1,92 @@
+---
+/** /offerings/{slug}: one page per offer with page: true that the viewer may see. */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import StubNotice from '../../components/StubNotice.astro';
+import Hero from '../../components/offer/Hero.astro';
+import ChapterBar from '../../components/offer/ChapterBar.astro';
+import ProblemSection from '../../components/offer/ProblemSection.astro';
+import HowItWorksSection from '../../components/offer/HowItWorksSection.astro';
+import EvidenceSection from '../../components/offer/EvidenceSection.astro';
+import TeamSection from '../../components/offer/TeamSection.astro';
+import ReturnsSection from '../../components/offer/ReturnsSection.astro';
+import MilestonesSection from '../../components/offer/MilestonesSection.astro';
+import RisksSection from '../../components/offer/RisksSection.astro';
+import TermsSection from '../../components/offer/TermsSection.astro';
+import OtherSections from '../../components/offer/OtherSections.astro';
+import InterestDrawer from '../../components/offer/InterestDrawer.astro';
+import MobileBar from '../../components/offer/MobileBar.astro';
+import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.astro';
+import { allOffers, canSee, isHiddenFromMembers } from '../../lib/offers';
+import { getViewer } from '../../lib/session';
+import type { Offer } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const viewer = getViewer();
+  return (await allOffers())
+    .filter((o) => o.page && o.content && canSee(o, viewer))
+    .map((offer) => ({ params: { slug: offer.slug }, props: { offer } }));
+}) satisfies GetStaticPaths;
+
+const { offer } = Astro.props as { offer: Offer };
+const viewer = getViewer();
+const c = offer.content!;
+const name = offer.facts.A1.value ?? offer.slug;
+---
+<Base title={`${name} · ${c.hero.dealLabel.split(' · ')[0]}`} bodyClass="has-mbar">
+  <StubNotice viewer={viewer} />
+  {viewer.role === 'staff' && isHiddenFromMembers(offer) && (
+    <div class="draft" role="note"><b>{offer.draft ? 'Draft' : 'Staff only'} — not visible to members.</b> Run <code>npm run report {offer.slug}</code> to see what is missing before publishing.</div>
+  )}
+  <main id="main" data-offer-page={offer.slug}>
+    <Hero offer={offer} />
+    <ChapterBar sections={c.sections} />
+    {c.sections.map((s) => {
+      switch (s.type) {
+        case 'problem': return <ProblemSection section={s} />;
+        case 'howItWorks': return <HowItWorksSection section={s} />;
+        case 'evidence': return <EvidenceSection section={s} />;
+        case 'team': return <TeamSection section={s} offer={offer} />;
+        case 'returns': return <ReturnsSection section={s} offer={offer} />;
+        case 'milestones': return <MilestonesSection section={s} offer={offer} />;
+        case 'risks': return <RisksSection section={s} offer={offer} />;
+        case 'terms': return <TermsSection section={s} offer={offer} />;
+        default: return <OtherSections section={s} offer={offer} />;
+      }
+    })}
+    <InterestDrawer offer={offer} viewer={viewer} />
+    <SourcesAndDisclaimer offer={offer} />
+  </main>
+  <Footer variant="offer" note={c.footerNote} />
+  <MobileBar offer={offer} />
+</Base>
+
+<script>
+  import { setOffer, startViewTracking, track, watchSections } from '../../scripts/track';
+  const main = document.querySelector<HTMLElement>('[data-offer-page]')!;
+  setOffer(main.dataset.offerPage!);
+  const ref = document.referrer;
+  const referrer = !ref ? 'direct' : new URL(ref).pathname === '/offerings' ? 'home_card' : new URL(ref).origin === location.origin ? 'internal' : 'external';
+  const utm = new URLSearchParams(location.search).get('utm_source');
+  startViewTracking(utm === 'email' ? 'email' : referrer);
+  watchSections([...document.querySelectorAll<HTMLElement>('section[data-section]')]);
+  for (const d of document.querySelectorAll<HTMLDetailsElement>('details[data-panel]')) {
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      if (d.dataset.panel === 'sources') track('source_open', { source: 'list' });
+      else track('read_more_open', { panel: d.dataset.panel, section: d.dataset.section });
+    });
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-source]')) a.addEventListener('click', () => track('source_open', { source: a.dataset.source }));
+  for (const el of document.querySelectorAll<HTMLElement>('[data-chart]')) {
+    let sent = false;
+    const once = () => { if (!sent) { sent = true; track('chart_interaction', { chart: el.dataset.chart }); } };
+    el.addEventListener('pointerenter', once);
+    el.addEventListener('focusin', once);
+  }
+</script>
+<style>
+  .draft { background: var(--peach); color: var(--ink); border-bottom: 1px solid var(--pill-soon-border); padding: 8px var(--side); font-size: 14px; text-align: center; }
+  code { font-size: 13px; }
+</style>

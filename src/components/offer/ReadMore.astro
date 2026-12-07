@@ -1,0 +1,33 @@
+---
+/** "Read more": native <details>, closed by default, works without JavaScript. */
+import { inline } from '../../lib/inline';
+interface Props {
+  item: { summary: string; paragraphs: string[]; bars?: { label: string; value: string; pct: number }[] | undefined; caption?: string | undefined };
+  section: string;
+}
+const { item, section } = Astro.props;
+const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}`;
+---
+<details class="more" data-panel={panelId} data-section={section}>
+  <summary>{item.summary}</summary>
+  <div>
+    {item.paragraphs.map((p) => <p set:html={inline(p)} />)}
+    {item.bars && (
+      <div class="hbars">
+        {item.bars.map((b) => (
+          <div class="hb">
+            <div class="t"><span>{b.label}</span><b>{b.value}</b></div>
+            <div class="tr" aria-hidden="true"><div class="fl" style={`width:${b.pct}%`}></div></div>
+          </div>
+        ))}
+      </div>
+    )}
+    {item.caption && <p class="cap">{item.caption}</p>}
+  </div>
+</details>
+<style>
+  .hb { margin: 10px 0 16px; }
+  .t { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 6px; }
+  .tr { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }
+  .fl { height: 100%; background: var(--gold); border-radius: 7px; }
+</style>

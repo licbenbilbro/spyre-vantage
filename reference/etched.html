@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etched Next-Round SPV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: Spyre's member voice: quiet, confident, plain words; sponsor claims labelled as claims, risks as plain as the upside.
+   IDEA: an interactive long-read in the Vantage Club house style; each spread makes one point with one graphic, "Read more" opens detail in place.
+   PICTURE: on a charcoal panel, an inference rack with one gold chip lit, the thing Etched actually ships.
+   COLOUR and TYPE: Spyre black bars, warm cream bands, white body, gold for labels and accents; Inter bold headlines.
+   LAYOUT: black nav bar, cream hero with headline + rack picture + term strip, sticky chapter links with the interest button, alternating spreads, fee-option comparison, black footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141210);--ink:light-dark(#0d0d0d,#f4ede4);--mute:light-dark(#5b5650,#b8ada0);
+--plum:#0a0a0a;--plum2:light-dark(#9a6b2c,#d9b47a);--lil:light-dark(#fdf6ee,#1c1814);
+--line:light-dark(#e9dfd1,#332c25);--coral:#b8894a;--coral2:light-dark(#9a6b2c,#d9b47a);--card:light-dark(#ffffff,#181512);--goldl:#d9b47a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);max-width:20ch}
+h3{font-size:22px;line-height:1.2}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lil{background:var(--lil)}
+.kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:12px}
+.lede{font-size:18.5px;color:var(--mute);margin-top:14px}
+/* header bar + hero */
+.bar{background:#0a0a0a;color:#fff;padding:0 max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:72px}
+.brand{display:flex;align-items:center;gap:16px;margin-right:auto;text-decoration:none}
+.brand .mark{width:30px;height:25px;display:block;flex:none}.brand .word{font-weight:700;font-size:18px;letter-spacing:.12em;color:#fff;margin-left:-6px}
+.brand span{border-left:1px solid #ffffff40;padding-left:16px;font-size:12.5px;letter-spacing:.2em;color:var(--goldl);font-weight:500}
+.bar nav{display:flex;gap:4px 28px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-size:14.5px;color:#e8e2da;min-height:44px;display:flex;align-items:center}
+.bar nav a[aria-current]{color:#fff;box-shadow:inset 0 -2px var(--goldl)}
+.hero{background:var(--lil);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.crumb{max-width:1180px;margin:0 auto;padding-top:22px;font-size:14px}
+.crumb a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+.hgrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(22px,4vw,48px) 0 clamp(24px,4vw,40px)}
+.hero h1{font-size:clamp(34px,4.8vw,52px)}
+.hero .lede{font-size:18px}
+.tag{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:16px}
+.cells{position:relative;aspect-ratio:1.1;width:100%;background:#151310;border:1px solid var(--line)}
+.cells svg{position:absolute;inset:5%;width:90%;height:90%;overflow:visible}
+.terms{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.terms div{padding:18px 16px 24px 0}
+.terms b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.terms span{font-size:14px;color:var(--mute)}
+/* chapter nav */
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 14px;border-radius:99px;color:var(--mute);min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a.on{background:var(--lil);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+/* spreads */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:28px}
+.big{font:700 clamp(64px,10vw,112px)/.95 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.people{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:420px;margin:18px 0 10px}
+.people svg{width:100%;height:auto}
+.cap{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);margin-top:18px}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--plum2);padding:14px 0;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:500;flex:none;transition:transform .2s}
+details[open]>summary::before{content:"–"}
+details>div{padding:0 0 10px 36px;color:var(--ink)}
+summary:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* journey grid */
+.jour{margin-top:30px;border:1px solid var(--line);border-radius:3px;background:var(--card);padding:clamp(14px,2.4vw,26px)}
+.jrow{display:grid;grid-template-columns:200px repeat(5,minmax(0,1fr));gap:6px;align-items:center;padding:8px 0}
+.jrow+.jrow{border-top:1px solid var(--line)}
+.jh{font-size:13.5px;color:var(--mute);font-weight:600;text-align:center}
+.jl{font-size:14.5px;font-weight:600;line-height:1.3}.jl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{grid-column:var(--s)/var(--e);height:34px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.b-old{background:#8a8278}.b-adv{background:var(--coral)}.b-vis{background:repeating-linear-gradient(135deg,#b8894a 0 8px,#d9b47a 8px 16px)}
+/* bars */
+.hb{margin:10px 0 16px}.hb .t{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.hb .t b{font-variant-numeric:tabular-nums}
+.hb .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.hb .fl{height:100%;background:var(--plum2);border-radius:7px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px}
+.step svg{width:100%;height:120px;display:block;margin-bottom:12px}
+.step h3{margin-bottom:8px}.step p{font-size:15.5px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.vs div{border-radius:3px;padding:18px 20px;border:1px solid var(--line);background:var(--card)}
+.vs b{font:700 34px/1.1 Inter,sans-serif;letter-spacing:-.02em;display:block;white-space:nowrap}
+/* proof */
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px}
+.pc .n{font:700 46px/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-bottom:10px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dots i{width:20px;height:20px;border-radius:50%;background:var(--plum2)}.dots i.off{background:none;border:2px solid var(--line)}
+.x30{display:flex;align-items:flex-end;gap:12px;height:110px;margin:6px 0 12px}.x30 i{display:block;width:44px;border-radius:6px 6px 0 0;background:var(--line)}.x30 i.hi{background:var(--coral)}
+.x30 span{font-size:12.5px;color:var(--mute);display:block;text-align:center}
+/* team */
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px;display:flex;gap:14px}
+.mono{flex:none;width:52px;height:52px;border-radius:50%;background:#0a0a0a;color:#d9b47a;display:grid;place-items:center;font:700 18px Inter,sans-serif;letter-spacing:-.02em}
+.tm b{display:block;font-size:16px}.tm em{font-style:normal;font-size:13.5px;color:var(--plum2);font-weight:600;display:block;margin-bottom:6px}.tm p{font-size:15px;color:var(--mute);margin:0}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:clamp(18px,3vw,36px)}
+.calc label{display:block;font-weight:600;font-size:15px;margin:18px 0 8px}.calc label:first-child{margin-top:0}
+.calc label output{float:right;font-weight:600;color:var(--plum2);font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pre button[aria-pressed=true]{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+input[type=range]{width:100%;accent-color:var(--coral);height:44px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.res .mult{font:700 clamp(64px,9vw,104px)/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.res .val{font:700 30px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 16px}
+.vbar{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.vbar div{height:22px;border-radius:6px;background:var(--plum2);min-width:4px;transition:width .4s}
+.vbar div.v{background:var(--coral)}
+.math{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:22px}
+th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:600;padding:10px 12px 10px 0;border-bottom:2px solid var(--line)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+/* timeline */
+.tl{position:relative;margin-top:34px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line)}
+.ms{position:relative;padding-top:32px}
+.ms::before{content:"";position:absolute;top:0;left:0;width:21px;height:21px;border-radius:50%;background:var(--bg);border:4px solid var(--plum2)}
+.ms.key::before{border-color:#0a0a0a;background:#d9b47a}
+.ms time{font-weight:700;font-size:15px;white-space:nowrap;display:block}.ms b{display:block;font-weight:600;margin:4px 0}.ms p{font-size:14.5px;color:var(--mute)}
+/* risks */
+.risk{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:4px 20px;margin-top:12px}
+.risk details{border:0;margin:0}
+.risk summary{color:var(--ink);font-size:17px}
+.risk summary::before{color:var(--coral2)}
+.risk .mit{border-left:3px solid var(--plum2);padding-left:12px;margin-top:8px}
+.fine{font-size:13.5px;color:var(--mute)}.fine p{max-width:none}
+.src ol{padding-left:20px;font-size:13.5px;color:var(--mute)}.src li{margin-bottom:4px}
+footer{background:#0a0a0a;color:#bdb5aa;padding:32px max(5vw,16px);font-size:14px}.flogo{display:flex;align-items:center;gap:8px}.flogo svg{width:24px;height:20px;display:block}.flogo b{color:#fff;font-weight:700;letter-spacing:.12em;font-size:15px}footer a{color:#e8d3b0}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+/* interest CTA + form */
+.cta{font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:0;background:#0a0a0a;color:#fff;padding:12px 22px;min-height:44px;border-radius:2px;display:inline-flex;align-items:center;gap:8px}
+.cta:hover{background:#2a2520}.cta.done{background:var(--goldl);color:#0a0a0a}
+.hcta{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hcta small{font-size:14px;color:var(--mute)}
+nav.scroll .cta{margin-left:auto;flex:none;padding:8px 18px;font-size:14px}
+.mbar{display:none}
+@media(max-width:899px){nav.scroll .cta{display:none}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#0a0a0a;color:#e8e2da;font-size:13.5px;box-shadow:0 -6px 20px -10px #0006}
+ .mbar b{color:#fff;display:block;font-size:15px}.mbar .cta{background:var(--goldl);color:#0a0a0a}
+ body{padding-bottom:76px}}
+.intband{background:#0a0a0a;color:#efe7dc}
+.intband .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.intband h2{color:#fff}.intband p{color:#bdb5aa;margin:10px 0 0}.intband .kick{color:var(--goldl)}
+.intband .cta{background:var(--goldl);color:#0a0a0a}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100%);background:var(--bg);color:var(--ink);box-shadow:-20px 0 50px -20px #0008}
+dialog::backdrop{background:#0a0a0a99}
+dialog[open]{animation:slin .25s ease-out}
+@keyframes slin{from{transform:translateX(40px);opacity:0}}
+.dlg{display:flex;flex-direction:column;min-height:100%}
+.dh{background:var(--lil);border-bottom:1px solid var(--line);padding:22px 24px 18px;position:relative}
+.dh h2{font-size:26px;max-width:none;padding-right:40px}.dh p{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;cursor:pointer;border-radius:2px}
+.db{padding:20px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.fl label,.fl legend{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.fl input[type=text],.fl input[type=email],.fl textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+.fl input:focus,.fl textarea:focus{outline:none;border-color:var(--plum2);box-shadow:0 0 0 3px #d9b47a55}
+.fl textarea{resize:vertical;min-height:84px}
+fieldset{border:0;padding:0;margin:0}
+.amts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.amt{position:relative}
+.amt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.amt span{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:2px;font-size:15px;font-weight:500;white-space:nowrap}
+.amt span::before{content:"";flex:none;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:2px;background:var(--bg)}
+.amt input:checked+span{border-color:#0a0a0a;background:var(--lil)}
+:root[data-theme=dark] .amt input:checked+span{border-color:var(--goldl)}
+.amt input:checked+span::before{background:#0a0a0a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 6' fill='none' stroke='%23d9b47a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border-color:#0a0a0a}
+.amt input:focus-visible+span{outline:3px solid var(--goldl);outline-offset:2px}
+.cnt{font-size:12.5px;color:var(--mute);text-align:right;margin-top:4px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{font-size:14px;padding:10px 12px;border-left:3px solid var(--plum2);background:var(--lil)}
+.thanks{padding:40px 24px;text-align:left}
+.thanks .tick{width:56px;height:56px;border-radius:50%;background:#0a0a0a;display:grid;place-items:center;margin-bottom:18px}
+.thanks h3{font-size:26px;margin-bottom:10px}
+.fb textarea{font:13.5px/1.5 Inter,sans-serif;width:100%;min-height:150px;padding:10px;border:1px solid var(--line);background:var(--lil);color:var(--ink);border-radius:2px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;height:auto;max-height:92vh;box-shadow:0 -20px 50px -20px #0008}
+ @keyframes slin{from{transform:translateY(40px);opacity:0}}.amts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.mut{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mut{animation:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.team,.proof{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tl{grid-template-columns:minmax(0,1fr);gap:4px}.tl::before{left:9px;right:auto;top:0;bottom:0;width:3px;height:auto}.ms{padding:0 0 18px 38px}}
+@media(max-width:760px){.hgrid,.two,.calc{grid-template-columns:minmax(0,1fr)}.cells{max-width:440px;margin:0 auto}.steps,.vs{grid-template-columns:minmax(0,1fr)}
+ .jrow{grid-template-columns:repeat(5,minmax(0,1fr))}.jrow .jl{grid-column:1/-1}.jrow.hd>span:first-child{display:none}.jh{font-size:11.5px}.bar{font-size:0;height:22px;grid-column:calc(var(--s) - 1)/calc(var(--e) - 1)}}
+@media(max-width:600px){.terms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.team,.proof{grid-template-columns:minmax(0,1fr)}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+
+figure.cells{margin:0}
+.alert{margin-top:18px;padding:12px 14px;border-left:3px solid var(--goldl);background:var(--card);font-size:15px;max-width:60ch}.alert a{color:var(--plum2);font-weight:600}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.facts div{background:var(--lil);border:1px solid var(--line);padding:18px;border-radius:3px}
+.facts b{display:block;font:700 34px/1.1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-bottom:4px}
+.facts span{font-size:14px;color:var(--mute)}
+.arr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:end;height:280px;margin:30px 0 0;border-bottom:2px solid var(--line)}
+.arr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.arr b{font-size:16px;margin-bottom:6px;white-space:nowrap}
+.arr i{display:block;background:var(--ink);border-radius:3px 3px 0 0}
+.arr i.t{background:repeating-linear-gradient(135deg,#b8894a 0 8px,#d9b47a 8px 16px)}
+.arrl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;text-align:center;font-size:13px;color:var(--mute);margin:8px 0 14px}
+.lk{border:1px solid var(--line);background:var(--card);padding:14px 18px;position:relative;margin-bottom:26px;border-radius:3px}
+.lk::after{content:"";position:absolute;left:28px;bottom:-27px;width:2px;height:26px;background:var(--goldl)}
+.lk:last-child{margin-bottom:0}.lk:last-child::after{display:none}
+.lk b{display:block}.lk span{font-size:14px;color:var(--mute)}
+.lk.you{background:#0a0a0a;color:#fff;border-color:#0a0a0a}.lk.you span{color:#bdb5aa}
+.lk.co{border:2px solid var(--goldl)}
+.rules{border-top:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.rgrid div{border-top:3px solid var(--goldl);padding-top:14px}.rgrid h3{font-size:19px;margin-bottom:8px}.rgrid p{font-size:15px;color:var(--mute)}
+.src a{color:var(--plum2)}
+@media(max-width:760px){.rgrid,.facts{grid-template-columns:minmax(0,1fr)}.arr,.arrl{gap:8px}.arr{height:220px}.arr b{font-size:13px}.arrl{font-size:11.5px}}
+
+.lil .facts div{background:var(--card)}
+.f4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.opts>div{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px 22px}
+.eyebrow-s{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--plum2);font-weight:500}
+.opts b{display:block;font-size:19px;margin:4px 0 8px}.opts ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}.opts li{margin-bottom:4px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0 16px}
+.cmp>div{border:1.5px solid var(--line);border-radius:3px;padding:14px 16px}
+.cmp>div.win{border-color:var(--goldl);background:var(--lil)}
+.cmp span{font-size:13px;font-weight:600;color:var(--mute)}
+.cmp b{display:block;font:700 clamp(40px,6vw,60px)/1.05 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.cmp em{font-style:normal;font-size:15px;font-weight:600}
+.lnk{color:var(--plum2);font-weight:600}
+.arrl span{display:block}.arrl small{display:block;font-size:12px;opacity:.85}
+@media(max-width:900px){.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 34 28"><path d="M17 1 C15 10 9 18 3 27 C9 24 13 22 15.5 22 Z" fill="#d9b47a"/><path d="M17 1 C19 10 25 18 31 27 C25 24 21 22 18.5 22 Z" fill="#b8894a"/></symbol>
+</defs></svg>
+<header class="bar"><div class="wrap">
+  <a class="brand" aria-label="Spyre Vantage Club" href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg><b class="word">SPYRE</b><span>VANTAGE CLUB</span></a>
+  <nav><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ" aria-current="page">Offerings</a><a href="#">My investments</a><a href="#">Reports</a><a href="#">Account</a></nav>
+</div></header>
+<section class="hero">
+  <div class="crumb"><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← All offerings</a></div>
+  <div class="hgrid">
+    <div>
+      <span class="tag">Primary round SPV · AI hardware · Updated Dec 3, 2026</span>
+      <h1>Etched is building inference hardware to rival Nvidia, and its next round is open to us</h1>
+      <p class="lede">Etched designs complete systems for running AI models: its own chips, the racks they sit in, and the software, built together. A long-time investor is using its pro-rata rights to take up to $100 million of Etched's next round at a $40 billion pre-money valuation, and is raising an SPV for it.</p>
+      <div class="alert"><b>Commitment window extended to December 25, 2026.</b> Valuation, round size and final terms will be confirmed before closing.</div>
+      <div class="hcta"><button class="cta" data-open>Express interest</button><small>Non-binding · Receive the deal memo</small></div>
+    </div>
+    <figure class="cells" aria-label="Illustration: a rack of inference servers with one chip highlighted"><svg id="hero" viewBox="0 0 440 400" role="img"></svg></figure>
+  </div>
+  <div class="terms">
+    <div><b>$40B</b><span>Pre-money valuation</span></div>
+    <div><b>$100M</b><span>Allocation, up to</span></div>
+    <div><b>$21B</b><span>Last round (Jul 2026)</span></div>
+    <div><b>Dec 25</b><span>Commitment window</span></div>
+  </div>
+</section>
+
+<nav class="scroll" id="nav">
+  <a href="#company">The company</a><a href="#team">Team</a><a href="#traction">Traction</a><a href="#valuation">Valuation</a><a href="#deal">The deal</a><a href="#returns">Returns</a><a href="#market">Market</a><a href="#risks">Risks</a><a href="#terms">Terms</a><button class="cta" data-open>Express interest</button>
+</nav>
+
+<main>
+<section class="band" id="company"><div class="wrap">
+  <div class="kick">The company</div>
+  <h2>Chips, racks and software designed together for AI inference</h2>
+  <div class="two">
+    <div>
+      <p>Etched was founded in 2022 by Gavin Uberti (CEO), Chris Zhu and Robert Wachen (President), three Harvard students who dropped out to start it. Its chip, made by TSMC, is built only for running AI models that are already trained, which is called <b>inference</b>. Etched sells it as full rack-scale systems that can run any frontier model.</p>
+      <p>Etched is now shipping systems in production. It runs a 10-megawatt data center in Silicon Valley and a facility in Taiwan to coordinate production near TSMC. According to the sponsor, the team has grown past 500 people, with engineers from Nvidia, TSMC, AMD, SK Hynix, Anthropic, OpenAI and Anduril.</p>
+      <details><summary>Read more: why inference matters</summary><div>
+        <p>Training builds an AI model once; inference runs it every time someone asks a question. As AI use grows, most computing goes to inference, and the cost and speed of each answer become what matters. Etched says its chips produce more answers (tokens) faster and more cheaply than Nvidia's. Part of the reason is that its math circuits run at under half the voltage of most AI accelerators, so they run cooler.</p>
+      </div></details>
+    </div>
+    <div class="facts">
+      <div><b>2022</b><span>Founded, San Jose, California</span></div>
+      <div><b>500+</b><span>Employees, per the sponsor (about 400 in October, per press)</span></div>
+      <div><b>~$1.9B</b><span>Raised to date</span></div>
+      <div><b>10 MW</b><span>Etched's own data center in Silicon Valley</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="team" style="padding-top:0"><div class="wrap">
+  <div class="kick">The team</div>
+  <h2>Young founders, surrounded by chip-industry veterans</h2>
+  <p class="lede">The three co-founders met at Harvard, where Uberti and Zhu took Math 55 together, and all three left as Thiel Fellows. They have built a senior team from Nvidia, Google, Cypress and Apple's supply chain. Etched's 500+ employees include veterans of Nvidia (about 15% of staff), OpenAI's frontier compute team, Google's TPU program and SpaceX, according to the sponsor's memo.</p>
+  <div class="team" id="teamg"></div>
+  <p class="cap" style="margin-top:14px">Bios from Etched's website. Angel investors include Geoffrey Hinton, Andrej Karpathy, Tri Dao (FlashAttention), Aidan Gomez and Peter Thiel.</p>
+</div></section>
+
+<section class="band lil" id="traction"><div class="wrap">
+  <div class="kick">Traction</div>
+  <h2>Its first customer tested the system, then led the last round</h2>
+  <p class="lede">Jane Street, the quantitative trading firm, tested Etched's chip and installed a rack in its own data center. It then led the $700 million round at $21 billion. Jane Street is both an investor and a customer, so its vote counts twice.</p>
+  <div class="facts f4">
+    <div><b>$1B+</b><span>Signed customer contracts, per the company</span></div>
+    <div><b>$100M</b><span>Binding purchase orders from large financial institutions, per the sponsor</span></div>
+    <div><b>44 days</b><span>From factory samples to live customer workloads; six months or more is typical for the industry</span></div>
+    <div><b>~12×</b><span>Revenue growth next year in management's base case</span></div>
+  </div>
+  <details><summary>Read more: how firm these numbers are</summary><div>
+    <p>Signed contracts are not revenue. Etched has not named its customers beyond Jane Street or said when its contracts turn into revenue. The purchase-order and growth figures come from the sponsor and management and have not been independently verified. The deal memo, shared with those who express interest, should give more detail.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="valuation"><div class="wrap">
+  <div class="kick">Valuation</div>
+  <h2>Etched's valuation has doubled at each round in 2026</h2>
+  <div class="arr" id="arr"></div>
+  <p class="cap" style="margin-top:4px">Post-money valuations by round, as labelled in the sponsor's memo; some press reports date the last two rounds to July and August 2026. The next round is at a $40B pre-money valuation, in line with the $40B to $50B offers TechCrunch reported on October 5. It may or may not come together on these terms or this timeline.</p>
+</div></section>
+
+<section class="band lil" id="deal"><div class="wrap">
+  <div class="kick">The deal</div>
+  <h2>Access through an investor that has been in every round</h2>
+  <div class="two">
+    <div>
+      <p>Spyre has partnered with the general partner of a long-time Etched investor. They backed Etched when it had 18 employees, no product and no customers, and have taken part in every round open to them since. They expect to secure an allocation of up to $100 million in the next round through their pro-rata rights, and are raising an SPV for it.</p>
+      <p>Khosla Ventures preempted the round, according to the sponsor, so it came together faster than expected. Valuation, round size and final terms will be confirmed before closing, and the deal memo will go to those who express interest.</p>
+    </div>
+    <div class="chain" aria-label="Ownership chain">
+      <div class="lk you"><b>Spyre investors</b><span>Choose fee option 1 or 2</span></div>
+      <div class="lk"><b>Sponsor SPV</b><span>Run by the long-time investor's GP</span></div>
+      <div class="lk co"><b>Etched</b><span>Shares in the next round, $40B pre-money</span></div>
+    </div>
+  </div>
+  <h3 style="margin-top:36px">Two fee options</h3>
+  <div class="opts">
+    <div><span class="eyebrow-s">Option 1</span><b>Annual fee, no carry listed</b><ul><li>2% administrative fee</li><li>1% management fee a year, capped at 5 years</li><li>Checks above $10M: management fee reduced by 1%</li><li>Carry: not listed in the sponsor's summary; to be confirmed</li></ul></div>
+    <div><span class="eyebrow-s">Option 2</span><b>One-time fee, with carry</b><ul><li>2% administrative fee</li><li>1% one-time management fee</li><li>10% carry, plus 5% more on gains above a 3× return</li><li>Checks above $10M: carry reduced by 2.5%</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="returns"><div class="wrap">
+  <div class="kick">Potential returns</div>
+  <h2>Compare the two fee options at different outcomes</h2>
+  <p class="lede">Option 1 costs more the longer you hold. Option 2 costs more the bigger the gain. Try both.</p>
+  <div class="calc">
+    <div>
+      <label>Scenario</label>
+      <div class="pre" id="pre"><button data-v="20">Down 50% · $20B</button><button data-v="40">Flat · $40B</button><button data-v="80">Doubles · $80B</button><button data-v="150">$150B</button></div>
+      <label for="ex">Etched's value at exit <output id="exo"></output></label>
+      <input type="range" id="ex" min="0" max="1000" step="1">
+      <label for="yrs">Years until exit <output id="yrso"></output></label>
+      <input type="range" id="yrs" min="1" max="8" step="1" value="4">
+      <label for="dil">Dilution from this and later rounds <output id="dilo"></output></label>
+      <input type="range" id="dil" min="0" max="50" step="1" value="20">
+      <label for="inv">Your investment (USD)</label>
+      <input type="number" id="inv" min="100000" step="50000" value="1000000" inputmode="numeric">
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="cap">Illustrative net multiple</div>
+      <div class="cmp">
+        <div><span>Option 1</span><b id="m1"></b><em id="v1"></em></div>
+        <div><span>Option 2</span><b id="m2"></b><em id="v2"></em></div>
+      </div>
+      <div class="math" id="math"></div>
+      <p class="cap" style="margin-top:10px">Illustrative only, not a forecast. Assumes the administrative and management fees come out of your commitment, carry is charged on profit, and Option 1 has no carry, which still needs confirming. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lil" id="market"><div class="wrap">
+  <div class="kick">The market</div>
+  <h2>AI hardware is one of the largest markets in technology</h2>
+  <div class="facts f4">
+    <div><b>$115.8B</b><span>Nvidia revenue in its fiscal third quarter, up 103% from a year earlier</span></div>
+    <div><b>$107.6B</b><span>Of that, from Nvidia's data center business</span></div>
+    <div><b>~$130B</b><span>Nvidia's revenue guidance for the current quarter</span></div>
+    <div><b>$20B</b><span>Paid by Nvidia in December 2025 to license technology and hire leaders from inference-chip rival Groq</span></div>
+  </div>
+  <p style="margin-top:20px">Etched co-founder and President Robert Wachen discussed competition in AI hardware at Newcomer's Cerebral Valley AI Summit. <a class="lnk" href="https://www.youtube.com/watch?v=IewsHHOI7Gs">Watch his session</a></p>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap">
+  <div class="kick">Key risks</div>
+  <h2>Hardware is hard</h2>
+  <p class="lede">Building chips is capital-intensive, development cycles are long, and every new generation, manufacturing ramp and customer deployment carries execution risk. Etched's progress so far does not remove those risks, and investors could lose their entire investment.</p>
+  <div id="riskg"></div>
+</div></section>
+
+<section class="band lil" id="terms"><div class="wrap">
+  <div class="kick">Deal terms</div>
+  <h2>The offer at a glance</h2>
+  <table class="stack"><thead><tr><th>Term</th><th>Detail</th></tr></thead><tbody id="termt"></tbody></table>
+  <p class="cap" style="margin-top:10px">As described by the sponsor; to be confirmed in the deal memo and offering documents.</p>
+</div></section>
+
+<section class="band intband" id="interest"><div class="wrap">
+  <div><div class="kick">Next step</div><h2>Interested in Etched?</h2><p>Tell us roughly how much you're considering and what you'd like to know. We'll send the deal memo and follow up before the December 25 window closes. It's non-binding.</p></div>
+  <button class="cta" data-open>Express interest</button>
+</div></section>
+
+<section class="band fine"><div class="wrap">
+  <details class="src"><summary>Sources</summary><div><ol id="srcl"></ol></div></details>
+  <details open><summary>Important information</summary><div>
+  <p>This page is provided by Spyre, LLC and its affiliates (together, "Spyre") on a confidential basis, for discussion purposes only, to persons Spyre reasonably believes are accredited investors. It is not an offer to sell, or a solicitation of an offer to buy, any security. Any offer will be made only through the definitive offering and subscription documents of the relevant vehicle, which contain additional information, including risk factors, fees, expenses and conflicts of interest, and which control in the event of any inconsistency. The financing described may not occur on the terms or timeline shown, or at all, and the sponsor's allocation is not guaranteed. Interests have not been registered under the Securities Act of 1933 or any state securities laws, are offered in reliance on exemptions from registration, and are subject to restrictions on transfer. An investment is speculative and illiquid, involves a high degree of risk, and is suitable only for investors who can bear the loss of their entire investment. This page contains forward-looking statements, including management's growth case and illustrative returns, that rest on assumptions which may prove incorrect; illustrative returns are not projections or guarantees, and actual results may differ materially. Information about Etched and third parties comes from the sponsor, company statements and public sources believed to be reliable but has not been independently verified, and Spyre makes no representation as to its accuracy or completeness. The sponsor will receive fees and carried interest, and any compensation to Spyre will be disclosed in the offering documents. Nothing herein is investment, legal, tax or accounting advice; prospective investors should consult their own advisors. Securities offered through [Broker-dealer], member FINRA/SIPC. This page may not be reproduced or distributed without Spyre's prior written consent.</p>
+  </div></details>
+</div></section>
+</main>
+
+<div class="mbar" role="region" aria-label="Express interest"><span><b>Etched next round</b>$40B pre-money · Window to Dec 25</span><button class="cta" data-open>Express interest</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg">
+  <div class="dh"><div class="kick" style="margin-bottom:6px">Etched next-round SPV</div><h2 id="dlgt">Express interest</h2><p id="dlgsub">Share your details and a member of the Spyre team will follow up with more information.</p><button class="x" id="x" aria-label="Close">×</button></div>
+  <form class="db" id="frm" novalidate>
+    <div class="fl"><label for="fn">Full name</label><input type="text" id="fn" name="name" autocomplete="name" required maxlength="120"></div>
+    <div class="fl"><label for="fe">Email address</label><input type="email" id="fe" name="email" autocomplete="email" required maxlength="160"></div>
+    <fieldset class="fl"><legend>Potential investment amount</legend><div class="amts" id="amts"></div></fieldset>
+    <div class="fl"><label for="fq">Questions <span style="font-weight:400;color:var(--mute)">(optional)</span></label><textarea id="fq" name="questions" maxlength="600" rows="3" placeholder="Anything you'd like us to cover"></textarea><div class="cnt" id="cnt">0 / 600</div></div>
+    <div class="msg" id="err" hidden></div>
+    <button class="cta" type="submit" id="sub" style="justify-content:center">Submit interest</button>
+    <p class="note">Indicating interest is non-binding and is not an offer, or a commitment, to invest. Your details go only to the Spyre team. Any investment is made solely through the relevant offering documents, and only by eligible investors.</p>
+  </form>
+  <div class="thanks" id="thx" hidden><div class="tick"><svg width="26" height="26" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d9b47a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Thank you</h3><p id="thxp">We've received your interest in Etched. A member of the Spyre team will be in touch shortly.</p><button class="cta" id="edit" style="margin-top:10px;background:none;color:var(--ink);border:1.5px solid var(--line)">Update my response</button></div>
+  <div class="db fb" id="fb" hidden><p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at [Investor relations email].</p><textarea id="fbt" readonly aria-label="Your interest details"></textarea><button class="cta" id="cp">Copy details</button><button class="cta" id="back" style="background:none;color:var(--ink);border:1.5px solid var(--line)">Back to the form</button></div>
+</div></dialog>
+
+<footer><div class="wrap"><span class="flogo"><svg aria-hidden="true"><use href="#logo"/></svg><b>SPYRE</b></span><span>CONFIDENTIAL · Spyre Vantage Club</span><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← Back to all offerings</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* hero rack */
+{let h='<defs><radialGradient id="cg" cx=".5" cy=".5"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".9"/><stop offset="1" stop-color="#d9b47a" stop-opacity="0"/></radialGradient></defs>';
+h+='<rect x="106" y="22" width="236" height="352" rx="6" fill="#000" opacity=".4"/><rect x="100" y="16" width="236" height="352" rx="6" fill="#2a251f" stroke="#4d443a" stroke-width="2"/>';
+for(let i=0;i<9;i++){const y=34+i*37,hi=i===4;h+=`<rect x="116" y="${y}" width="204" height="29" rx="3" fill="${hi?'#3f372e':'#352f28'}"/><rect x="116" y="${y}" width="204" height="4" rx="2" fill="#fff" opacity=".06"/>`;
+ for(let k=0;k<3;k++)h+=`<circle cx="${130+k*10}" cy="${y+14.5}" r="2.6" fill="${(i+k)%3?'#6b5f50':'#d9b47a'}"/>`;
+ for(let k=0;k<9;k++)h+=`<rect x="${178+k*14}" y="${y+8}" width="8" height="13" rx="1.5" fill="#262119"/>`}
+h+='<ellipse cx="300" cy="182" rx="120" ry="90" fill="url(#cg)" opacity=".55"/>';
+h+='<g transform="translate(250 120)"><rect x="4" y="6" width="112" height="112" rx="8" fill="#000" opacity=".45"/><rect width="112" height="112" rx="8" fill="#b8894a"/><rect x="14" y="14" width="84" height="84" rx="4" fill="#d9b47a"/><rect x="14" y="14" width="84" height="10" fill="#fff" opacity=".18"/>';
+for(let k=0;k<7;k++){const p=12+k*15;h+=`<rect x="${p}" y="-10" width="5" height="10" fill="#d9b47a"/><rect x="${p}" y="112" width="5" height="10" fill="#d9b47a"/><rect x="-10" y="${p}" width="10" height="5" fill="#d9b47a"/><rect x="112" y="${p}" width="10" height="5" fill="#d9b47a"/>`}
+h+='<path d="M30 40h30v20h22M30 72h18v-12M70 82h12" stroke="#8a6630" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>';
+h+='<text x="24" y="392" fill="#b8ada0" font-size="12.5" font-family="Inter,sans-serif">Illustration: a rack-scale inference system</text>';
+$('hero').innerHTML=h}
+
+/* valuation */
+const R=[['Series A0 · Jun 2024','',0.33],['Series B · Dec 2025','Stripes led',5],['Series C · Jun 2026','Sequoia led',10.3],['Series C-1 · Jul 2026','Jane Street led',21],['Next round','pre-money',40,1]];
+$('arr').innerHTML=R.map(([d,l,v,t])=>`<div><b>$${v}B</b><i class="${t?'t':''}" style="height:${v/40*82}%"></i></div>`).join('');
+$('arr').insertAdjacentHTML('afterend','<div class="arrl">'+R.map(([d,l])=>`<span>${d}<small>${l}</small></span>`).join('')+'</div>');
+
+/* team */
+const team=[['GU','Gavin Uberti','Co-founder & CEO','Thiel Fellow and world math champion. Built AI compilers at OctoML and developed the Cortex-M backend for TVM.'],
+['RW','Robert Wachen','Co-founder & President','Thiel Fellow. Co-founded Prod and Mentor Labs, which Crimson Education acquired.'],
+['CZ','Chris Zhu','Co-founder','Thiel Fellow. Mathematics and high-performance computing researcher with published combinatorics work.'],
+['MR','Mark Ross','CTO','Former CTO of Cypress, acquired for $9.4B. Shipped five systems generating more than $1B in revenue.'],
+['BL','Brian Loiler','VP of Platform','22 years at Nvidia leading platform engineering, including its HGX and DGX systems.'],
+['SP','Saptadeep Pal','VP of ASIC & Architecture','Co-founded Auradine. Previously on Nvidia\u2019s V100, A100 and H100 architecture team.'],
+['DM','David Munday','VP of Software','Built Google\u2019s TPU software team across five generations and led research for Project Astra at DeepMind.'],
+['WC','Wayne Cao','VP of Production','Led production and supply-chain ramps for 24 products, including the original iPhone, MacBook Air and Pixel.'],
+['TP','Tim Perevozchikov','VP of Finance','Former VP of Quant Trading and Chief of Staff to the CEO at Two Sigma Securities.']];
+$('teamg').innerHTML=team.map(([m,n,r,d])=>`<div class="tm"><span class="mono">${m}</span><div><b>${n}</b><em>${r}</em><p>${d}</p></div></div>`).join('');
+
+/* risks */
+const risks=[['Execution','Each new chip generation, manufacturing ramp at TSMC and customer deployment can slip or fail. Etched is building three hardware generations in parallel.',null],
+['The round may not close as described','The financing may not come together on these terms or this timeline, and the sponsor’s pro-rata allocation could be cut.','Valuation, round size and terms will be confirmed before closing, and interest expressed here is non-binding.'],
+['Customers and contracts','Jane Street is both Etched’s first customer and the lead investor in its last round. Other customers have not been named, and signed contracts are not yet revenue.','Ask for customer and contract detail in the deal memo.'],
+['Competition','Nvidia earned $115.8B in its latest quarter and paid $20B to license inference technology from Groq. Other chip startups and the big clouds’ own chips compete too.',null],
+['Valuation','Etched’s valuation has roughly doubled at each round this year. At $40B pre-money it is eight times its December 2025 valuation, with little trailing revenue to measure it against.',null],
+['Supply chain','Etched depends on TSMC in Taiwan to make its chips, which exposes it to capacity limits and geopolitical risk.',null],
+['Fees and timeline','SPV fees reduce returns, and Option 1’s carry has not been confirmed. A compressed timeline limits the time available for diligence.','The commitment window has been extended to December 25, 2026.']];
+$('riskg').innerHTML=risks.map(([t,r,m])=>`<div class="risk"><details><summary>${t}</summary><div><p>${r}</p>${m?`<p class="mit"><b>Mitigant:</b> ${m}</p>`:''}</div></details></div>`).join('');
+
+/* terms */
+const terms=[['Company','Etched, San Jose, California (founded 2022)'],['Round','Next equity financing; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor'],['Valuation','$40B pre-money (being finalized)'],['Allocation','Up to $100M, through the sponsor’s pro-rata rights'],['Vehicle','SPV run by the GP of a long-time Etched investor [Sponsor name]'],['Fees, option 1','2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); carry to be confirmed'],['Fees, option 2','2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)'],['Minimum investment','[TBD]'],['Commitment window','Extended to December 25, 2026; wire date [TBD]'],['Spyre vehicle and fees','[TBD]'],['Deal memo','Shared with those who express interest']];
+$('termt').innerHTML=terms.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+/* sources */
+const src=[['TechCrunch: Etched fields funding offers at $40B valuation, Oct 5, 2026','https://techcrunch.com/2026/10/05/etched-fields-funding-offers-at-40b-valuation-sources-say/'],['TechCrunch: Etched’s valuation doubles to $21B, Aug 18, 2026','https://techcrunch.com/2026/08/18/etcheds-valuation-doubles-to-21b-in-a-month/'],['HPCwire: Etched’s announcement of the $700M round and first delivery','https://www.hpcwire.com/aiwire/2026/08/18/etched-raises-700m-at-21b-valuation-and-completes-1st-customer-delivery-to-jane-street'],['DatacenterDynamics: TSMC N4P chip and the July round','https://www.datacenterdynamics.com/en/news/inference-chip-startup-etched-raises-700m-doubles-valuation-to-21bn/'],['SiliconANGLE: low-voltage chip design','https://siliconangle.com/2026/08/18/inference-chip-startup-etched-raises-another-700m-at-21b-valuation/'],['eWeek: December 2025 round and contract caveats','https://www.eweek.com/de/news/etched-ai-chip-contracts/'],['Dealroom: $21B round and Nvidia’s $20B Groq deal','https://dealroom.co/news/145606-etched-hits-21b-valuation-with-700m-series-d-led-by-jane-street/'],['Nvidia: third-quarter fiscal 2027 results, Nov 17, 2026','https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/'],['Robert Wachen at Cerebral Valley AI Summit (video)','https://www.youtube.com/watch?v=IewsHHOI7Gs'],['Etched: company website and leadership bios','https://www.etched.com/'],['VnExpress: how the founders met and started Etched','https://e.vnexpress.net/news/tech/personalities/how-three-harvard-dropouts-built-a-21b-ai-chip-challenger-to-nvidia-5113281.html'],['SEMI: Gavin Uberti biography','https://www.semi.org/en/bio-gavin-uberti'],['Sponsor’s deal memo, November 2026: round labels and team composition',null],['Sponsor’s note, December 2026: allocation, fees, timeline, team size, purchase orders, 44-day ramp and management growth case',null],['Return math: exit value ÷ $40B pre-money, less assumed dilution, less each option’s fees and carry',null]];
+$('srcl').innerHTML=src.map(([t,u])=>`<li>${u?`<a href="${u}">${t}</a>`:t}</li>`).join('');
+
+/* fee-option calculator */
+const PRE=40,MIN=10,MAXV=300;
+const toV=p=>MIN*Math.pow(MAXV/MIN,p/1000),toP=v=>Math.round(1000*Math.log(v/MIN)/Math.log(MAXV/MIN));
+const fB=v=>'$'+(v>=10?Math.round(v):v.toFixed(1))+'B';
+const fM=v=>v>=1e6?'$'+(v/1e6).toFixed(v>=1e8?0:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(v/1e3)+'K';
+const ex=$('ex'),yrs=$('yrs'),dil=$('dil'),inv=$('inv');
+function upd(){
+  const v=toV(+ex.value),Y=+yrs.value,d=+dil.value/100,C=Math.max(100000,+inv.value||1000000),big=C>10e6;
+  const g=v/PRE*(1-d);
+  const f1=0.02+(big?0:0.01)*Math.min(Y,5),f2=0.03;
+  const n1=C*(1-f1)*g;
+  const p2=C*(1-f2)*g,c2=(big?0.075:0.10)*Math.max(p2-C,0)+0.05*Math.max(p2-3*C,0),n2=p2-c2;
+  $('exo').textContent=fB(v);$('yrso').textContent=Y+(Y>1?' years':' year');$('dilo').textContent=Math.round(d*100)+'%';
+  $('m1').textContent=(n1/C).toFixed(2)+'×';$('v1').textContent=fM(n1);
+  $('m2').textContent=(n2/C).toFixed(2)+'×';$('v2').textContent=fM(n2);
+  $('m1').parentElement.classList.toggle('win',n1>n2+1);$('m2').parentElement.classList.toggle('win',n2>n1+1);
+  $('math').textContent=fB(v)+' ÷ $40B = '+(v/PRE).toFixed(2)+'× · after '+Math.round(d*100)+'% dilution = '+g.toFixed(2)+'× gross · Option 1 fees: '+Math.round(f1*100)+'% of commitment · Option 2: 3% plus carry of '+fM(c2)+(big?' · above-$10M discounts applied':'');
+  for(const b of document.querySelectorAll('#pre button'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-v)<.1?'true':'false');
+}
+ex.value=toP(80);
+for(const el of [ex,yrs,dil,inv])el.addEventListener('input',upd);
+for(const b of document.querySelectorAll('#pre button'))b.addEventListener('click',()=>{ex.value=toP(+b.dataset.v);upd()});
+upd();
+
+/* interest form */
+const AMTS=['Under $500K','$501K – $5M','$5M – $10M','$10M +'];
+$('amts').innerHTML=AMTS.map((a,i)=>`<label class="amt"><input type="radio" name="amount" value="${a}" ${i?'':'required'}><span>${a}</span></label>`).join('');
+const dlg=$('dlg'),frm=$('frm'),err=$('err');
+let db=null,uid=null,prior=null;
+const view=v=>{frm.hidden=v!=='form';$('thx').hidden=v!=='thx';$('fb').hidden=v!=='fb'};
+const openD=()=>{err.hidden=true;view(prior&&!frm.dataset.editing?'thx':'form');try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}setTimeout(()=>{if(!frm.hidden)$('fn').focus()},60)};
+for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',openD);
+$('x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('fq').addEventListener('input',e=>{$('cnt').textContent=e.target.value.length+' / 600'});
+$('edit').addEventListener('click',()=>{frm.dataset.editing='1';view('form')});
+$('back').addEventListener('click',()=>view('form'));
+$('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('fbt').value);e.target.textContent='Copied'}catch(_){$('fbt').select();e.target.textContent='Select all and copy'}});
+const fill=d=>{$('fn').value=d.name||'';$('fe').value=d.email||'';$('fq').value=d.questions||'';$('cnt').textContent=$('fq').value.length+' / 600';for(const r of frm.amount)r.checked=r.value===d.amount};
+const shared=()=>{for(const b of document.querySelectorAll('[data-open]')){b.textContent='Interest shared ✓';b.classList.add('done')}
+  if(prior){const d=new Date(prior.submittedAt);$('thxp').textContent='We received your interest'+(isNaN(d)?'':' on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'}))+' ('+prior.amount+'). A member of the Spyre team will be in touch. You can update your response at any time.'}};
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+(async()=>{try{
+  if(!window.claude?.use)return;
+  db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null;
+  if(db&&uid){const snap=await withTimeout(db.doc('interest/'+uid).get(),10000);if(snap.exists){prior=snap.data();fill(prior);shared()}}
+}catch(e){}})();
+frm.addEventListener('submit',async e=>{
+  e.preventDefault();err.hidden=true;
+  const rec={name:$('fn').value.trim(),email:$('fe').value.trim(),amount:(frm.amount.value||''),questions:$('fq').value.trim(),offer:'Etched next-round SPV',submittedAt:new Date().toISOString()};
+  const bad=!rec.name?'Please enter your name.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)?'Please enter a valid email address.':!rec.amount?'Please choose a potential investment amount.':'';
+  if(bad){err.textContent=bad;err.hidden=false;return}
+  const sub=$('sub');sub.disabled=true;sub.textContent='Sending…';
+  try{
+    if(!db||!uid)throw{code:'no_db'};
+    await withTimeout(db.doc('interest/'+uid).set(rec),10000);
+    prior=rec;delete frm.dataset.editing;shared();view('thx');
+  }catch(x){
+    $('fbt').value='Etched next-round SPV: expression of interest\nName: '+rec.name+'\nEmail: '+rec.email+'\nPotential amount: '+rec.amount+(rec.questions?'\nQuestions: '+rec.questions:'');
+    view('fb');
+  }finally{sub.disabled=false;sub.textContent='Submit interest'}
+});
+
+/* chapter highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of links){const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)}
+}
+</script>
+</body>
+</html>

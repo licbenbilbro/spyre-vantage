@@ -1,0 +1,47 @@
+/* Design tokens. Values come from the prototype CSS (PRD § Design system).
+   Light / dark via light-dark(); <html data-theme="light|dark"> forces one. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #141210);
+  --ink: light-dark(#0d0d0d, #f4ede4);
+  --mute: light-dark(#5b5650, #b8ada0);
+  --cream: light-dark(#fdf6ee, #1c1814);
+  --line: light-dark(#e9dfd1, #332c25);
+  --card: light-dark(#ffffff, #181512);
+  --gold: light-dark(#8a5f24, #d9b47a); /* darkened from the prototype #9a6b2c to pass 4.5:1 on cream */
+  --gold-light: #d9b47a;
+  --gold-deep: #b8894a;
+  --black: #0a0a0a;
+  --peach: light-dark(#f7e6d0, #3a2c1c);
+  --charcoal: #151310;
+  --pill-soon-border: #e7c79c;
+  --neutral-bar: #6f685f; /* darker than the prototype so white labels pass 4.5:1 */
+
+  /* On-black text */
+  --on-black: #e8e2da;
+  --on-black-mute: #bdb5aa;
+  --on-black-link: #e8d3b0;
+
+  /* Type */
+  --font: Inter, "Helvetica Neue", Arial, sans-serif;
+  --fs-body: 16px;
+  --fs-eyebrow: 12.5px;
+  --fs-h1: clamp(34px, 4.8vw, 52px);
+  --fs-h2: clamp(30px, 4vw, 44px);
+  --fs-h3: 22px;
+  --fs-big: clamp(64px, 10vw, 112px);
+  --track-head: -0.02em;
+  --track-eyebrow: 0.14em;
+
+  /* Shape and spacing */
+  --radius: 3px;
+  --radius-s: 2px;
+  --wrap: 1180px;
+  --wrap-home: 1120px;
+  --side: max(5vw, 16px);
+  --band-y: clamp(40px, 6vw, 88px);
+  --focus: 3px solid var(--gold);
+  --tap: 44px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

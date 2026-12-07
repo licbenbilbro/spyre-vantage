@@ -1,0 +1,38 @@
+---
+import Logo from './Logo.astro';
+import { getSite, fill } from '../lib/site';
+interface Props { variant?: 'home' | 'offer'; note?: string }
+const { variant = 'home', note } = Astro.props;
+const site = getSite();
+const disclaimer = fill(site.footerDisclaimer, { brokerDealer: site.company.brokerDealer, managerEntity: site.company.managerEntity });
+const year = new Date().getFullYear();
+---
+<footer class:list={[variant]}>
+  <div class="wrap">
+    {variant === 'home' ? (
+      <>
+        <Logo variant="compact" />
+        <p class="disc">{disclaimer}</p>
+        <div>© {year} {site.company.name} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></div>
+      </>
+    ) : (
+      <div class="row">
+        <Logo variant="compact" />
+        <span>{note}</span>
+        <a href="/offerings">← Back to all offerings</a>
+      </div>
+    )}
+  </div>
+</footer>
+<style>
+  footer { background: var(--black); color: var(--on-black-mute); padding: 36px var(--side) 40px; font-size: 13.5px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; }
+  .home .wrap { max-width: var(--wrap-home); }
+  .home :global(.logo) { margin-bottom: 14px; }
+  .disc { max-width: 78ch; margin-bottom: 16px; }
+  a { color: var(--on-black-link); }
+  a:focus-visible { outline-color: var(--gold-light); }
+  .offer { font-size: 14px; padding: 32px var(--side); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .row a { min-height: var(--tap); display: inline-flex; align-items: center; }
+</style>

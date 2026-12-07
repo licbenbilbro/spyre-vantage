@@ -1,0 +1,28 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+interface Props { title: string; nav?: string; bodyClass?: string }
+const { title, nav = 'offerings', bodyClass } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- CS-1: members-only, never indexed, no link previews of offer content -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} · Spyre Vantage Club</title>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header current={nav} />
+    <slot />
+  </body>
+</html>
+<style is:global>
+  .skip { position: absolute; left: 8px; top: -60px; background: var(--black); color: #fff; padding: 10px 14px; z-index: 50; }
+  .skip:focus { top: 8px; }
+</style>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventris Series A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: Spyre's member voice: quiet, confident, plain words, figures first, depth on request.
+   IDEA: an interactive long-read in the Vantage Club house style: each spread makes one point with one graphic, "Read more" opens detail in place.
+   PICTURE: on a charcoal panel, trained immune cells (cream) lock onto the few KRAS-mutant cells (gold).
+   COLOUR and TYPE: Spyre black bars, warm cream bands, white body, gold for labels and accents; Inter bold headlines.
+   LAYOUT: black nav bar, cream hero with headline + cell panel + term strip, sticky chapter links, alternating white / cream spreads, black footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141210);--ink:light-dark(#0d0d0d,#f4ede4);--mute:light-dark(#5b5650,#b8ada0);
+--plum:#0a0a0a;--plum2:light-dark(#9a6b2c,#d9b47a);--lil:light-dark(#fdf6ee,#1c1814);
+--line:light-dark(#e9dfd1,#332c25);--coral:#b8894a;--coral2:light-dark(#9a6b2c,#d9b47a);--card:light-dark(#ffffff,#181512);--goldl:#d9b47a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);max-width:20ch}
+h3{font-size:22px;line-height:1.2}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lil{background:var(--lil)}
+.kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:12px}
+.lede{font-size:18.5px;color:var(--mute);margin-top:14px}
+/* header bar + hero */
+.bar{background:#0a0a0a;color:#fff;padding:0 max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:72px}
+.brand{display:flex;align-items:center;gap:16px;margin-right:auto;text-decoration:none}
+.brand .mark{width:30px;height:25px;display:block;flex:none}.brand .word{font-weight:700;font-size:18px;letter-spacing:.12em;color:#fff;margin-left:-6px}
+.brand span{border-left:1px solid #ffffff40;padding-left:16px;font-size:12.5px;letter-spacing:.2em;color:var(--goldl);font-weight:500}
+.bar nav{display:flex;gap:4px 28px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-size:14.5px;color:#e8e2da;min-height:44px;display:flex;align-items:center}
+.bar nav a[aria-current]{color:#fff;box-shadow:inset 0 -2px var(--goldl)}
+.hero{background:var(--lil);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.crumb{max-width:1180px;margin:0 auto;padding-top:22px;font-size:14px}
+.crumb a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+.hgrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(22px,4vw,48px) 0 clamp(24px,4vw,40px)}
+.hero h1{font-size:clamp(34px,4.8vw,52px)}
+.hero .lede{font-size:18px}
+.tag{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:16px}
+.cells{position:relative;aspect-ratio:1.1;width:100%;background:#151310;border:1px solid var(--line)}
+.cells svg{position:absolute;inset:5%;width:90%;height:90%;overflow:visible}
+.terms{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.terms div{padding:18px 16px 24px 0}
+.terms b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.terms span{font-size:14px;color:var(--mute)}
+/* chapter nav */
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 14px;border-radius:99px;color:var(--mute);min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a.on{background:var(--lil);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+/* spreads */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:28px}
+.big{font:700 clamp(64px,10vw,112px)/.95 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.people{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:420px;margin:18px 0 10px}
+.people svg{width:100%;height:auto}
+.cap{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);margin-top:18px}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--plum2);padding:14px 0;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:500;flex:none;transition:transform .2s}
+details[open]>summary::before{content:"–"}
+details>div{padding:0 0 10px 36px;color:var(--ink)}
+summary:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* journey grid */
+.jour{margin-top:30px;border:1px solid var(--line);border-radius:3px;background:var(--card);padding:clamp(14px,2.4vw,26px)}
+.jrow{display:grid;grid-template-columns:200px repeat(5,minmax(0,1fr));gap:6px;align-items:center;padding:8px 0}
+.jrow+.jrow{border-top:1px solid var(--line)}
+.jh{font-size:13.5px;color:var(--mute);font-weight:600;text-align:center}
+.jl{font-size:14.5px;font-weight:600;line-height:1.3}.jl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{grid-column:var(--s)/var(--e);height:34px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.b-old{background:#8a8278}.b-adv{background:var(--coral)}.b-vis{background:repeating-linear-gradient(135deg,#b8894a 0 8px,#d9b47a 8px 16px)}
+/* bars */
+.hb{margin:10px 0 16px}.hb .t{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.hb .t b{font-variant-numeric:tabular-nums}
+.hb .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.hb .fl{height:100%;background:var(--plum2);border-radius:7px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px}
+.step svg{width:100%;height:120px;display:block;margin-bottom:12px}
+.step h3{margin-bottom:8px}.step p{font-size:15.5px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.vs div{border-radius:3px;padding:18px 20px;border:1px solid var(--line);background:var(--card)}
+.vs b{font:700 34px/1.1 Inter,sans-serif;letter-spacing:-.02em;display:block;white-space:nowrap}
+/* proof */
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px}
+.pc .n{font:700 46px/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-bottom:10px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dots i{width:20px;height:20px;border-radius:50%;background:var(--plum2)}.dots i.off{background:none;border:2px solid var(--line)}
+.x30{display:flex;align-items:flex-end;gap:12px;height:110px;margin:6px 0 12px}.x30 i{display:block;width:44px;border-radius:6px 6px 0 0;background:var(--line)}.x30 i.hi{background:var(--coral)}
+.x30 span{font-size:12.5px;color:var(--mute);display:block;text-align:center}
+/* team */
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px;display:flex;gap:14px}
+.mono{flex:none;width:52px;height:52px;border-radius:50%;background:#0a0a0a;color:#d9b47a;display:grid;place-items:center;font:700 18px Inter,sans-serif;letter-spacing:-.02em}
+.tm b{display:block;font-size:16px}.tm em{font-style:normal;font-size:13.5px;color:var(--plum2);font-weight:600;display:block;margin-bottom:6px}.tm p{font-size:15px;color:var(--mute);margin:0}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:clamp(18px,3vw,36px)}
+.calc label{display:block;font-weight:600;font-size:15px;margin:18px 0 8px}.calc label:first-child{margin-top:0}
+.calc label output{float:right;font-weight:600;color:var(--plum2);font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pre button[aria-pressed=true]{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+input[type=range]{width:100%;accent-color:var(--coral);height:44px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.res .mult{font:700 clamp(64px,9vw,104px)/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.res .val{font:700 30px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 16px}
+.vbar{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.vbar div{height:22px;border-radius:6px;background:var(--plum2);min-width:4px;transition:width .4s}
+.vbar div.v{background:var(--coral)}
+.math{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:22px}
+th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:600;padding:10px 12px 10px 0;border-bottom:2px solid var(--line)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+/* timeline */
+.tl{position:relative;margin-top:34px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line)}
+.ms{position:relative;padding-top:32px}
+.ms::before{content:"";position:absolute;top:0;left:0;width:21px;height:21px;border-radius:50%;background:var(--bg);border:4px solid var(--plum2)}
+.ms.key::before{border-color:#0a0a0a;background:#d9b47a}
+.ms time{font-weight:700;font-size:15px;white-space:nowrap;display:block}.ms b{display:block;font-weight:600;margin:4px 0}.ms p{font-size:14.5px;color:var(--mute)}
+/* risks */
+.risk{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:4px 20px;margin-top:12px}
+.risk details{border:0;margin:0}
+.risk summary{color:var(--ink);font-size:17px}
+.risk summary::before{color:var(--coral2)}
+.risk .mit{border-left:3px solid var(--plum2);padding-left:12px;margin-top:8px}
+.fine{font-size:13.5px;color:var(--mute)}.fine p{max-width:none}
+.src ol{padding-left:20px;font-size:13.5px;color:var(--mute)}.src li{margin-bottom:4px}
+footer{background:#0a0a0a;color:#bdb5aa;padding:32px max(5vw,16px);font-size:14px}.flogo{display:flex;align-items:center;gap:8px}.flogo svg{width:24px;height:20px;display:block}.flogo b{color:#fff;font-weight:700;letter-spacing:.12em;font-size:15px}footer a{color:#e8d3b0}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+/* interest CTA + form */
+.cta{font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:0;background:#0a0a0a;color:#fff;padding:12px 22px;min-height:44px;border-radius:2px;display:inline-flex;align-items:center;gap:8px}
+.cta:hover{background:#2a2520}.cta.done{background:var(--goldl);color:#0a0a0a}
+.hcta{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hcta small{font-size:14px;color:var(--mute)}
+nav.scroll .cta{margin-left:auto;flex:none;padding:8px 18px;font-size:14px}
+.mbar{display:none}
+@media(max-width:899px){nav.scroll .cta{display:none}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#0a0a0a;color:#e8e2da;font-size:13.5px;box-shadow:0 -6px 20px -10px #0006}
+ .mbar b{color:#fff;display:block;font-size:15px}.mbar .cta{background:var(--goldl);color:#0a0a0a}
+ body{padding-bottom:76px}}
+.intband{background:#0a0a0a;color:#efe7dc}
+.intband .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.intband h2{color:#fff}.intband p{color:#bdb5aa;margin:10px 0 0}.intband .kick{color:var(--goldl)}
+.intband .cta{background:var(--goldl);color:#0a0a0a}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100%);background:var(--bg);color:var(--ink);box-shadow:-20px 0 50px -20px #0008}
+dialog::backdrop{background:#0a0a0a99}
+dialog[open]{animation:slin .25s ease-out}
+@keyframes slin{from{transform:translateX(40px);opacity:0}}
+.dlg{display:flex;flex-direction:column;min-height:100%}
+.dh{background:var(--lil);border-bottom:1px solid var(--line);padding:22px 24px 18px;position:relative}
+.dh h2{font-size:26px;max-width:none;padding-right:40px}.dh p{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;cursor:pointer;border-radius:2px}
+.db{padding:20px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.fl label,.fl legend{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.fl input[type=text],.fl input[type=email],.fl textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+.fl input:focus,.fl textarea:focus{outline:none;border-color:var(--plum2);box-shadow:0 0 0 3px #d9b47a55}
+.fl textarea{resize:vertical;min-height:84px}
+fieldset{border:0;padding:0;margin:0}
+.amts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.amt{position:relative}
+.amt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.amt span{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:2px;font-size:15px;font-weight:500;white-space:nowrap}
+.amt span::before{content:"";flex:none;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:2px;background:var(--bg)}
+.amt input:checked+span{border-color:#0a0a0a;background:var(--lil)}
+:root[data-theme=dark] .amt input:checked+span{border-color:var(--goldl)}
+.amt input:checked+span::before{background:#0a0a0a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 6' fill='none' stroke='%23d9b47a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border-color:#0a0a0a}
+.amt input:focus-visible+span{outline:3px solid var(--goldl);outline-offset:2px}
+.cnt{font-size:12.5px;color:var(--mute);text-align:right;margin-top:4px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{font-size:14px;padding:10px 12px;border-left:3px solid var(--plum2);background:var(--lil)}
+.thanks{padding:40px 24px;text-align:left}
+.thanks .tick{width:56px;height:56px;border-radius:50%;background:#0a0a0a;display:grid;place-items:center;margin-bottom:18px}
+.thanks h3{font-size:26px;margin-bottom:10px}
+.fb textarea{font:13.5px/1.5 Inter,sans-serif;width:100%;min-height:150px;padding:10px;border:1px solid var(--line);background:var(--lil);color:var(--ink);border-radius:2px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;height:auto;max-height:92vh;box-shadow:0 -20px 50px -20px #0008}
+ @keyframes slin{from{transform:translateY(40px);opacity:0}}.amts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.mut{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mut{animation:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.team,.proof{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tl{grid-template-columns:minmax(0,1fr);gap:4px}.tl::before{left:9px;right:auto;top:0;bottom:0;width:3px;height:auto}.ms{padding:0 0 18px 38px}}
+@media(max-width:760px){.hgrid,.two,.calc{grid-template-columns:minmax(0,1fr)}.cells{max-width:440px;margin:0 auto}.steps,.vs{grid-template-columns:minmax(0,1fr)}
+ .jrow{grid-template-columns:repeat(5,minmax(0,1fr))}.jrow .jl{grid-column:1/-1}.jrow.hd>span:first-child{display:none}.jh{font-size:11.5px}.bar{font-size:0;height:22px;grid-column:calc(var(--s) - 1)/calc(var(--e) - 1)}}
+@media(max-width:600px){.terms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.team,.proof{grid-template-columns:minmax(0,1fr)}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 34 28"><path d="M17 1 C15 10 9 18 3 27 C9 24 13 22 15.5 22 Z" fill="#d9b47a"/><path d="M17 1 C19 10 25 18 31 27 C25 24 21 22 18.5 22 Z" fill="#b8894a"/></symbol>
+</defs></svg>
+<header class="bar"><div class="wrap">
+  <a class="brand" aria-label="Spyre Vantage Club" href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg><b class="word">SPYRE</b><span>VANTAGE CLUB</span></a>
+  <nav><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ" aria-current="page">Offerings</a><a href="#">My investments</a><a href="#">Reports</a><a href="#">Account</a></nav>
+</div></header>
+<section class="hero">
+  <div class="crumb"><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← All offerings</a></div>
+  <div class="hgrid">
+    <div>
+      <span class="tag">Series A SPV · Biotech · Updated Nov 23, 2026</span>
+      <h1>A vaccine designed to stop cancer before it comes back</h1>
+      <p class="lede">Adventris (Y Combinator W23) is building an off-the-shelf mRNA vaccine that teaches the immune system to find and destroy cells carrying KRAS mutations, the genetic driver behind most pancreatic cancers. It starts with preventing relapse after surgery. The long-term aim is an annual vaccine that stops these cancers from forming in the first place.</p>
+      <div class="hcta"><button class="cta" data-open>Express interest</button><small>Non-binding · Request more information</small></div>
+    </div>
+    <div class="cells" aria-label="Illustration: trained immune cells locking onto KRAS-mutant cells among healthy cells"><svg id="hero" viewBox="0 0 440 400" role="img"></svg></div>
+  </div>
+  <div class="terms">
+    <div><b>$90M</b><span>Series A round</span></div>
+    <div><b>$141M</b><span>Post-money valuation</span></div>
+    <div><b>$10M</b><span>SPV allocation</span></div>
+    <div><b>$500K</b><span>Minimum investment</span></div>
+  </div>
+</section>
+
+<nav class="scroll" id="nav">
+  <a href="#problem">The problem</a><a href="#approach">How it works</a><a href="#proof">Evidence</a><a href="#team">Team</a><a href="#returns">Returns</a><a href="#timeline">Timeline</a><a href="#risks">Risks</a><a href="#terms">Terms</a><button class="cta" data-open>Express interest</button>
+</nav>
+
+<main>
+<section class="band" id="problem"><div class="wrap">
+  <div class="kick">The problem</div>
+  <h2>Surgery removes the tumor, but most pancreatic cancers come back</h2>
+  <div class="two">
+    <div>
+      <div class="big">8 in 10</div>
+      <div class="people" id="people" aria-hidden="true"></div>
+      <p class="cap">Pancreatic cancer patients who relapse despite surgery and chemotherapy (about 80%).</p>
+    </div>
+    <div>
+      <p>The best-known new cancer treatments still act <em>after</em> cancer has formed. Moderna and Merck's vaccine must be custom-made from each patient's tumor. Revolution Medicines' KRAS pill, approved in August 2026, treats pancreatic cancer that has already spread. It extends life but does not cure it.</p>
+      <p>That leaves two gaps. The near-term one is relapse after surgery. The bigger one is that nothing on the market today stops cancer from forming at all.</p>
+      <details><summary>Read more: why KRAS matters</summary><div>
+        <p>KRAS is a gene that, when mutated, keeps a cell's "grow" signal switched on. It is one of the most common cancer drivers. Because the mutation exists only in abnormal cells, it is a clean target: the immune system can be trained to attack it without harming healthy tissue.</p>
+        <div class="hb"><div class="t"><span>Pancreatic cancers</span><b>~90%</b></div><div class="tr"><div class="fl" style="width:90%"></div></div></div>
+        <div class="hb"><div class="t"><span>Colorectal cancers</span><b>~45%</b></div><div class="tr"><div class="fl" style="width:45%"></div></div></div>
+        <div class="hb"><div class="t"><span>Lung adenocarcinoma (most common lung cancer)</span><b>~30%</b></div><div class="tr"><div class="fl" style="width:30%"></div></div></div>
+        <p class="cap">Share of cancers driven by KRAS mutations.</p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="jour" role="table" aria-label="Where each treatment acts along the course of the disease">
+    <div class="jrow hd" role="row"><span></span><span class="jh">Healthy</span><span class="jh">Pre-cancer</span><span class="jh">Cancer forms</span><span class="jh">Surgery</span><span class="jh">Spread</span></div>
+    <div class="jrow" role="row"><span class="jl">Revolution Medicines<small>KRAS pill, approved Aug 2026</small></span><span style="--s:6;--e:7" class="bar b-old">Treats spread</span></div>
+    <div class="jrow" role="row"><span class="jl">Moderna / Merck<small>Personalized vaccine, Phase 3 success</small></span><span style="--s:5;--e:6" class="bar b-old">After surgery</span></div>
+    <div class="jrow" role="row"><span class="jl">Adventris ADV8121<small>First goal: stop relapse</small></span><span style="--s:4;--e:6" class="bar b-adv">Around surgery</span></div>
+    <div class="jrow" role="row"><span class="jl">Adventris vision<small>Annual vaccine for adults</small></span><span style="--s:2;--e:4" class="bar b-vis">Prevention</span></div>
+  </div>
+  <p class="cap" style="margin-top:10px">Where each approach acts. Adventris' randomized trial begins vaccinating before surgery.</p>
+</div></section>
+
+<section class="band lil" id="approach"><div class="wrap">
+  <div class="kick">How it works</div>
+  <h2>One ready-made vaccine, rather than one made for each patient</h2>
+  <p class="lede">ADV8121 uses the same mRNA approach behind COVID-19 vaccines. Here it trains the immune system to recognize KRAS-mutant cells.</p>
+  <div class="steps">
+    <div class="step"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="38" width="120" height="44" rx="22" fill="var(--plum2)" opacity=".18"/><path d="M52 60c12-16 20 16 32 0s20 16 32 0 20 16 32 0" fill="none" stroke="var(--plum2)" stroke-width="5" stroke-linecap="round"/></svg><h3>1. Deliver instructions</h3><p>A shot carries mRNA with instructions describing the KRAS mutations found in cancer cells.</p></div>
+    <div class="step"><svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="34" fill="var(--plum2)"/><g stroke="var(--plum2)" stroke-width="5" stroke-linecap="round"><path d="M100 18v-8M100 102v8M58 60h-8M142 60h8M70 30l-6-6M130 90l6 6M130 30l6-6M70 90l-6 6"/></g><circle cx="100" cy="60" r="12" fill="#fff" opacity=".7"/></svg><h3>2. Train the immune system</h3><p>The body learns the mutation's "fingerprint" and builds immune cells that hunt for it.</p></div>
+    <div class="step"><svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="128" cy="60" r="30" fill="var(--coral)"/><circle cx="128" cy="60" r="30" fill="none" stroke="var(--coral)" stroke-width="3" stroke-dasharray="4 6" transform="scale(1.25)" transform-origin="128 60"/><circle cx="66" cy="60" r="22" fill="var(--plum2)"/><path d="M88 60h10" stroke="var(--plum2)" stroke-width="6" stroke-linecap="round"/></svg><h3>3. Clear mutant cells</h3><p>Trained cells destroy KRAS-mutant cells left behind after surgery, before they can grow into a relapse.</p></div>
+  </div>
+  <div class="vs">
+    <div><span class="cap">Personalized vaccines (e.g. Moderna)</span><b>~64 days</b><span class="cap">Median wait for the first dose in the trial while it's made from the patient's tumor</span></div>
+    <div><span class="cap">ADV8121</span><b style="color:var(--coral2)">On demand</b><span class="cap">Off-the-shelf: the same product for every patient with the mutation</span></div>
+  </div>
+  <details><summary>Read more: why Moderna's result matters for Adventris</summary><div>
+    <p>In August 2026, Moderna and Merck's personalized vaccine became the first mRNA cancer vaccine to succeed in a Phase 3 trial, and Moderna's shares more than doubled in a day. The result supports the principles ADV8121 is built on: treat early, target mutations found only in cancer cells, and pair a strong immune response with immunotherapy.</p>
+    <p>The drawback is time and cost: each dose is custom-made. Adventris' advantage is a single product that is ready when the patient is.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="proof"><div class="wrap">
+  <div class="kick">Evidence so far</div>
+  <h2>The earlier version has been tested in people; the new one is stronger in the lab</h2>
+  <div class="proof">
+    <div class="pc"><div class="n">60+</div><b>Patients treated</b><p class="cap">Adventris holds an exclusive license to a first-generation KRAS vaccine from Johns Hopkins, tested across several trials.</p></div>
+    <div class="pc"><div class="dots" aria-label="11 of 12 patients responded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div><b>11 of 12 responded</b><p class="cap">In the key trial after surgery, the vaccine was safe and triggered a KRAS immune response in 11 of 12 patients. Stronger responders stayed cancer-free longer.</p></div>
+    <div class="pc"><div class="x30" aria-label="About 30 times stronger immune response"><div><i style="height:4px"></i><span>1st gen</span></div><div><i class="hi" style="height:100px"></i><span>ADV8121</span></div></div><b>~30× stronger</b><p class="cap">ADV8121's immune response in animal studies compared with first-generation KRAS vaccines.</p></div>
+  </div>
+  <details><summary>Read more: what this evidence does and doesn't show</summary><div>
+    <p>The 12-patient trial was too small to prove the vaccine prevents relapse. ADV8121, the improved design, has not yet been given to people, and animal results do not always carry over. A competitor's KRAS vaccine (Elicio) missed its Phase II goal in June 2026. Adventris' randomized trial is designed to measure relapse directly. It is the key test.</p>
+  </div></details>
+</div></section>
+
+<section class="band lil" id="team"><div class="wrap">
+  <div class="kick">Team and backers</div>
+  <h2>Leaders who have built and sold billion-dollar biotechs</h2>
+  <p class="lede">The round is co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company. Earlier investors include Y Combinator, Refactor Capital and Johns Hopkins Technology Ventures (~$12.5M raised to date).</p>
+  <div class="team" id="teamg"></div>
+</div></section>
+
+<section class="band" id="returns"><div class="wrap">
+  <div class="kick">Potential returns</div>
+  <h2>A sale as early as 2030, with an IPO as a parallel path</h2>
+  <p class="lede">One of the round's co-leads is the venture arm of an acquisitive global pharma company. That puts a natural buyer close to the program, though no one has committed to buy. Try the scenarios below.</p>
+  <div class="calc">
+    <div>
+      <label>Exit scenario</label>
+      <div class="pre" id="pre"><button data-v="1.5" aria-pressed="false">Sale · $1.5B</button><button data-v="2" aria-pressed="true">Sale · $2B</button><button data-v="20" aria-pressed="false">IPO · $20B</button></div>
+      <label for="ex">Exit value <output id="exo"></output></label>
+      <input type="range" id="ex" min="0" max="1000" step="1">
+      <label for="dil">Dilution from future rounds <output id="dilo"></output></label>
+      <input type="range" id="dil" min="0" max="60" step="5" value="30">
+      <label for="inv">Your investment (USD)</label>
+      <input type="number" id="inv" min="500000" step="50000" value="500000" inputmode="numeric">
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="cap">Illustrative gross multiple</div>
+      <div class="mult" id="mult"></div>
+      <div class="val" id="val"></div>
+      <div class="vbar"><div id="b1"></div><div class="v" id="b2"></div></div>
+      <div class="math" id="math"></div>
+      <p class="cap" style="margin-top:10px">Illustrative only, not a forecast. Shown before SPV fees (1% a year for up to 5 years), 20% carry above a 10% hurdle, and expenses. IPOs bring extra dilution and lock-ups, and few biotechs reach $20B.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:44px">What comparable companies were worth</h3>
+  <table class="stack"><thead><tr><th>Company</th><th>Stage</th><th class="num">Value</th></tr></thead><tbody>
+    <tr><td>Orbital Therapeutics</td><td>RNA immunotherapy, preclinical</td><td class="num">$1.5B · Bristol Myers (2025)</td></tr>
+    <tr><td>Capstan Therapeutics</td><td>mRNA immunotherapy, Phase 1</td><td class="num">Up to $2.1B · AbbVie (2025)</td></tr>
+    <tr><td>Mirati Therapeutics</td><td>KRAS drug, approved</td><td class="num">Up to $5.8B · Bristol Myers (2024)</td></tr>
+    <tr><td>Revolution Medicines</td><td>KRAS drug, approved</td><td class="num">~$35B market value (Nov 2026)</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band lil" id="timeline"><div class="wrap">
+  <div class="kick">Milestones</div>
+  <h2>Funding is released in stages as the science proves out</h2>
+  <div class="tl" id="tl"></div>
+  <p class="cap" style="margin-top:14px">Dates are company targets. The highlighted milestones are the main value inflection points.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap">
+  <div class="kick">Key risks</div>
+  <h2>What could go wrong, and how each risk is being managed</h2>
+  <p class="lede">This is an early-stage biotech investment. It is illiquid, and investors could lose their entire investment.</p>
+  <div id="riskg"></div>
+</div></section>
+
+<section class="band lil" id="terms"><div class="wrap">
+  <div class="kick">Deal terms</div>
+  <h2>The SPV at a glance</h2>
+  <table class="stack"><thead><tr><th>Term</th><th>Detail</th></tr></thead><tbody id="termt"></tbody></table>
+</div></section>
+
+<section class="band intband" id="interest"><div class="wrap">
+  <div><div class="kick">Next step</div><h2>Interested in Adventris?</h2><p>Tell us roughly how much you're considering and what you'd like to know. A member of the Spyre team will follow up with the offering documents. It's non-binding.</p></div>
+  <button class="cta" data-open>Express interest</button>
+</div></section>
+
+<section class="band fine"><div class="wrap">
+  <details class="src"><summary>Sources</summary><div><ol id="srcl"></ol></div></details>
+  <details open><summary>Important information</summary><div>
+  <p>This page is provided by Pacific Bridge NY and SPYRE Vantage Club (together, the "Sponsor") on a confidential basis, for discussion purposes only, to persons the Sponsor reasonably believes are accredited investors. It is not an offer to sell, or a solicitation of an offer to buy, any security. Any offer will be made only through the SPV's definitive offering and subscription documents, which contain additional information, including risk factors, fees, expenses and conflicts of interest, and which control in the event of any inconsistency. Interests in the SPV have not been registered under the Securities Act of 1933 or any state securities laws, are offered in reliance on exemptions from registration, and are subject to restrictions on transfer. An investment in the SPV is speculative and illiquid, involves a high degree of risk, and is suitable only for investors who can bear the loss of their entire investment. This page contains forward-looking statements, including illustrative exit values and returns, development timelines and company targets, that rest on assumptions which may prove incorrect; illustrative returns are not projections or guarantees, and actual results may differ materially. Returns are shown gross of SPV fees, carried interest and expenses unless noted. The Sponsor will receive management fees and carried interest. Information about Adventris and third parties comes from company materials and public sources believed to be reliable but has not been independently verified, and the Sponsor makes no representation as to its accuracy or completeness. Nothing herein is investment, legal, tax or accounting advice; prospective investors should consult their own advisors. This page may not be reproduced or distributed without the Sponsor's prior written consent.</p>
+  </div></details>
+</div></section>
+</main>
+
+<div class="mbar" role="region" aria-label="Express interest"><span><b>Adventris Series A</b>$500K minimum · Non-binding</span><button class="cta" data-open>Express interest</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg">
+  <div class="dh"><div class="kick" style="margin-bottom:6px">Adventris Series A SPV</div><h2 id="dlgt">Express interest</h2><p id="dlgsub">Share your details and a member of the Spyre team will follow up with more information.</p><button class="x" id="x" aria-label="Close">×</button></div>
+  <form class="db" id="frm" novalidate>
+    <div class="fl"><label for="fn">Full name</label><input type="text" id="fn" name="name" autocomplete="name" required maxlength="120"></div>
+    <div class="fl"><label for="fe">Email address</label><input type="email" id="fe" name="email" autocomplete="email" required maxlength="160"></div>
+    <fieldset class="fl"><legend>Potential investment amount</legend><div class="amts" id="amts"></div></fieldset>
+    <div class="fl"><label for="fq">Questions <span style="font-weight:400;color:var(--mute)">(optional)</span></label><textarea id="fq" name="questions" maxlength="600" rows="3" placeholder="Anything you'd like us to cover"></textarea><div class="cnt" id="cnt">0 / 600</div></div>
+    <div class="msg" id="err" hidden></div>
+    <button class="cta" type="submit" id="sub" style="justify-content:center">Submit interest</button>
+    <p class="note">Indicating interest is non-binding and is not an offer, or a commitment, to invest. Your details go only to the Spyre team. Any investment is made solely through the SPV's offering documents.</p>
+  </form>
+  <div class="thanks" id="thx" hidden><div class="tick"><svg width="26" height="26" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d9b47a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Thank you</h3><p id="thxp">We've received your interest in Adventris. A member of the Spyre team will be in touch shortly.</p><button class="cta" id="edit" style="margin-top:10px;background:none;color:var(--ink);border:1.5px solid var(--line)">Update my response</button></div>
+  <div class="db fb" id="fb" hidden><p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at [Investor relations email].</p><textarea id="fbt" readonly aria-label="Your interest details"></textarea><button class="cta" id="cp">Copy details</button><button class="cta" id="back" style="background:none;color:var(--ink);border:1.5px solid var(--line)">Back to the form</button></div>
+</div></dialog>
+
+<footer><div class="wrap"><span class="flogo"><svg aria-hidden="true"><use href="#logo"/></svg><b>SPYRE</b></span><span>CONFIDENTIAL · Pacific Bridge NY / SPYRE Vantage Club</span><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← Back to all offerings</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* hero cell field */
+const healthy=[[60,70,26],[130,40,22],[210,60,30],[300,45,24],[380,80,28],[40,170,24],[110,140,30],[190,150,22],[270,130,28],[360,170,26],[70,260,30],[150,240,24],[235,235,26],[320,250,22],[400,260,24],[50,350,22],[130,335,28],[220,330,24],[300,345,30],[390,350,24],[170,80,14],[340,110,14],[90,210,14],[280,195,14],[200,290,14],[360,305,14]];
+const mutant=[[250,180,30],[120,300,26],[345,95,24]];
+const tcell=[[205,215,18,-1],[160,290,16,1],[310,70,15,1],[290,165,15,-1]];
+let s='<defs><radialGradient id="hg" cx=".35" cy=".3"><stop offset="0" stop-color="#4d443a"/><stop offset="1" stop-color="#2f2923"/></radialGradient><radialGradient id="mg" cx=".35" cy=".3"><stop offset="0" stop-color="#d9b47a"/><stop offset="1" stop-color="#a8792f"/></radialGradient><radialGradient id="tg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8dccb"/></radialGradient></defs>';
+s+=healthy.map(([x,y,r])=>`<ellipse cx="${x+3}" cy="${y+5}" rx="${r}" ry="${r*.92}" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#hg)"/><circle cx="${x-r*.2}" cy="${y-r*.15}" r="${r*.32}" fill="#5a5045" opacity=".55"/>`).join('');
+s+=mutant.map(([x,y,r])=>{let sp='';for(let a=0;a<12;a++){const t=a*Math.PI/6;sp+=`<line x1="${x+Math.cos(t)*r}" y1="${y+Math.sin(t)*r}" x2="${x+Math.cos(t)*(r+7)}" y2="${y+Math.sin(t)*(r+7)}" stroke="#d9b47a" stroke-width="3" stroke-linecap="round"/>`}
+  return `<g class="mut"><ellipse cx="${x+3}" cy="${y+6}" rx="${r}" ry="${r*.9}" fill="#000" opacity=".4"/>${sp}<circle cx="${x}" cy="${y}" r="${r}" fill="url(#mg)"/><circle cx="${x-r*.25}" cy="${y-r*.2}" r="${r*.3}" fill="#f3dcb2" opacity=".6"/></g>`}).join('');
+s+=tcell.map(([x,y,r])=>`<ellipse cx="${x+2}" cy="${y+4}" rx="${r}" ry="${r*.9}" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#tg)"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#cbbfae"/>`).join('');
+s+=`<path d="M266 164 L292 132" stroke="#fff" stroke-width="1.2" opacity=".8"/><text x="296" y="128" fill="#fff" font-size="13" font-family="Inter,sans-serif" font-weight="600">KRAS-mutant cell</text>
+<path d="M190 226 L150 258" stroke="#fff" stroke-width="1.2" opacity=".8"/><text x="18" y="232" fill="#fff" font-size="13" font-family="Inter,sans-serif" font-weight="600">Trained immune cell</text>`;
+$('hero').innerHTML=s;
+
+/* 8 in 10 people */
+const person=c=>`<svg viewBox="0 0 20 34"><circle cx="10" cy="7" r="6" fill="${c}"/><path d="M2 34V20a8 8 0 0 1 16 0v14z" fill="${c}"/></svg>`;
+$('people').innerHTML=Array.from({length:10},(_,i)=>person(i<8?'var(--coral)':'var(--line)')).join('');
+
+/* team */
+const team=[['JH','Jenny Herbach','CEO','Drove strategy at Amunix through its $1B+ sale to Sanofi.'],
+['EJ','Elizabeth Jaffee','Co-founder','Co-led the National Cancer Moonshot expert panel.'],
+['MY','Mark Yarchoan','Chief Scientific Officer','Wrote the NEJM editorial on Moderna’s Phase 3 cancer-vaccine result.'],
+['AA','Andrew Allen','Chairman · acting CMO','Supported a $2.9B acquisition.'],
+['EJ','Erin Jones','Chief Operating Officer','Has taken multiple oncology drugs through global approval.'],
+['A','Advisors','Catherine Wu · Rekha Hemrajani','Wu is a cancer-vaccine pioneer; Hemrajani worked on Onyx’s $10.4B sale to Amgen.']];
+$('teamg').innerHTML=team.map(([m,n,r,d])=>`<div class="tm"><span class="mono">${m}</span><div><b>${n}</b><em>${r}</em><p>${d}</p></div></div>`).join('');
+
+/* timeline */
+const tl=[['Q4 2026','Series A first close','Funds final preclinical work.',0],['2H 2027','FDA clearance, first patient dosed','Releases the second funding tranche.',0],['2Q 2028','Phase I results','Releases the final tranche.',0],['2029','Early randomized Phase IIb signal','Key value inflection.',1],['2H 2030','Mature randomized data','Proof of concept and first exit window.',1]];
+$('tl').innerHTML=tl.map(([d,t,w,k])=>`<div class="ms${k?' key':''}"><time>${d}</time><b>${t}</b><p>${w}</p></div>`).join('');
+
+/* risks */
+const risks=[['ADV8121 has not yet been tested in people','Animal results may not translate. Elicio’s KRAS vaccine missed its Phase II goal in June 2026.','ADV8121 is engineered to overcome the weak immune responses of earlier vaccines, and its randomized trial measures relapse directly.'],
+['More capital may be needed','The randomized trial may need more money than this round provides.','Funding is released in milestone-based tranches, with a partnership or sale targeted before late-stage spending.'],
+['Execution','A multi-component, frozen product, and a permanent chief medical officer is yet to be hired.','Established mRNA manufacturing partners, an experienced COO and an acting CMO.'],
+['Competition','Revolution’s KRAS pill is in a Phase 3 trial after surgery, and personalized vaccines are advancing.','Adventris’ randomized trial starts before surgery, and KRAS pills could be combined with the vaccine.'],
+['Patents and exit','Key patents are pending, and no buyer is committed.','Overlapping patent families, IP diligence before closing, and a strategic investor in the round.']];
+$('riskg').innerHTML=risks.map(([t,r,m])=>`<div class="risk"><details><summary>${t}</summary><div><p>${r}</p><p class="mit"><b>Mitigant:</b> ${m}</p></div></details></div>`).join('');
+
+/* terms */
+const terms=[['Company','Adventris Pharmaceuticals. Founded 2022. Y Combinator W23.'],['Round','$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company'],['Valuation','$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)'],['Prior investors','Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)'],['Sponsor / manager','Pacific Bridge NY / SPYRE Vantage Club'],['SPV allocation','$10M'],['Minimum investment','$500K'],['Fees and carry','1% management fee, capped at 5 years / 20% carry with a 10% hurdle'],['Capital calls','Single call, upfront']];
+$('termt').innerHTML=terms.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+/* sources */
+const src=['Y Combinator, Adventris launch post, Jan 31, 2023; Caplight, Adventris funding history.','Yarchoan M, “Cancer Vaccines — From Treatment to Prevention,” NEJM editorial, Nov 11, 2026.','Journal of Gastrointestinal Oncology, BC Cancer cohort: 81% relapsed after surgery and chemotherapy.','Mondal K et al., KRAS review, PubMed Central PMC11274496 (lung figure is for lung adenocarcinoma).','AJMC, “Moderna, Merck mRNA Cancer Vaccine Succeeds in Late-Stage Trial,” Aug 19, 2026; CBS News, Aug 19, 2026.','Long GV et al., NEJM, Nov 11, 2026 (median 64 days to first dose).','U.S. FDA, “FDA approves daraxonrasib for metastatic pancreatic adenocarcinoma,” Aug 26, 2026.','American Cancer Society, Survival Rates for Pancreatic Cancer (distant stage).','Adventris Corporate Overview (non-confidential), Jan and Nov 2026: predecessor trials, ~30× animal data, team and catalyst dates (company targets).','Huff AL, Haldar SD et al., Nature Communications, Feb 10, 2026.','Goodwin, Orbital Therapeutics acquisition by Bristol Myers Squibb, Oct 16, 2025.','AbbVie, “AbbVie to Acquire Capstan Therapeutics,” Jun 30, 2025.','Bristol Myers Squibb, Mirati acquisition announcement, Oct 8, 2023; completed January 2024.','Yahoo Finance, RVMD close of $162.69, Nov 17, 2026; Google Finance, ~214M shares outstanding.','Elicio Therapeutics, AMPLIFY-7P Phase 2 results, Jun 15, 2026.','Revolution Medicines, “First Patient Randomized in the RASolute 304 Clinical Trial,” Dec 18, 2025.','Return math: exit value ÷ $141M post-money, reduced by assumed dilution; before SPV fees and carry.'];
+$('srcl').innerHTML=src.map(x=>`<li>${x}</li>`).join('');
+
+/* returns calculator */
+const POST=0.141,MIN=0.5,MAX=25;
+const toV=p=>MIN*Math.pow(MAX/MIN,p/1000),toP=v=>Math.round(1000*Math.log(v/MIN)/Math.log(MAX/MIN));
+const fB=v=>v>=10?'$'+v.toFixed(0)+'B':'$'+v.toFixed(v<1?2:1).replace(/\.0$/,'')+'B';
+const fM=v=>v>=1e6?'$'+(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,'')+'M':'$'+Math.round(v/1e3)+'K';
+const ex=$('ex'),dil=$('dil'),inv=$('inv');
+function upd(){
+  const v=toV(+ex.value),d=+dil.value/100,i=Math.max(500000,+inv.value||500000);
+  const raw=v/POST,m=raw*(1-d),val=i*m;
+  $('exo').textContent=fB(v);$('dilo').textContent=Math.round(d*100)+'%';
+  $('mult').textContent=(m<10?m.toFixed(1):Math.round(m))+'×';
+  $('val').textContent=fM(i)+' → '+fM(val)+' gross';
+  const mx=Math.max(val,i);$('b1').style.width=(i/mx*100)+'%';$('b2').style.width=(val/mx*100)+'%';
+  $('math').textContent=fB(v)+' exit ÷ $141M post-money = '+raw.toFixed(1)+'× · after '+Math.round(d*100)+'% dilution = '+m.toFixed(1)+'×';
+  for(const b of document.querySelectorAll('#pre button'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-v)<.01?'true':'false');
+}
+ex.value=toP(2);
+ex.addEventListener('input',upd);dil.addEventListener('input',upd);inv.addEventListener('input',upd);
+for(const b of document.querySelectorAll('#pre button'))b.addEventListener('click',()=>{ex.value=toP(+b.dataset.v);upd();ex.value=toP(+b.dataset.v)});
+upd();
+
+/* interest form */
+const AMTS=['Under $500K','$501K – $5M','$5M – $10M','$10M +'];
+$('amts').innerHTML=AMTS.map((a,i)=>`<label class="amt"><input type="radio" name="amount" value="${a}" ${i?'':'required'}><span>${a}</span></label>`).join('');
+const dlg=$('dlg'),frm=$('frm'),err=$('err');
+let db=null,uid=null,prior=null;
+const view=v=>{frm.hidden=v!=='form';$('thx').hidden=v!=='thx';$('fb').hidden=v!=='fb'};
+const openD=()=>{err.hidden=true;view(prior&&!frm.dataset.editing?'thx':'form');try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}setTimeout(()=>{if(!frm.hidden)$('fn').focus()},60)};
+for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',openD);
+$('x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('fq').addEventListener('input',e=>{$('cnt').textContent=e.target.value.length+' / 600'});
+$('edit').addEventListener('click',()=>{frm.dataset.editing='1';view('form')});
+$('back').addEventListener('click',()=>view('form'));
+$('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('fbt').value);e.target.textContent='Copied'}catch(_){$('fbt').select();e.target.textContent='Select all and copy'}});
+const fill=d=>{$('fn').value=d.name||'';$('fe').value=d.email||'';$('fq').value=d.questions||'';$('cnt').textContent=$('fq').value.length+' / 600';for(const r of frm.amount)r.checked=r.value===d.amount};
+const shared=()=>{for(const b of document.querySelectorAll('[data-open]')){b.textContent='Interest shared ✓';b.classList.add('done')}
+  if(prior){const d=new Date(prior.submittedAt);$('thxp').textContent='We received your interest'+(isNaN(d)?'':' on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'}))+' ('+prior.amount+'). A member of the Spyre team will be in touch. You can update your response at any time.'}};
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+(async()=>{try{
+  if(!window.claude?.use)return;
+  db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null;
+  if(db&&uid){const snap=await withTimeout(db.doc('interest/'+uid).get(),10000);if(snap.exists){prior=snap.data();fill(prior);shared()}}
+}catch(e){}})();
+frm.addEventListener('submit',async e=>{
+  e.preventDefault();err.hidden=true;
+  const rec={name:$('fn').value.trim(),email:$('fe').value.trim(),amount:(frm.amount.value||''),questions:$('fq').value.trim(),offer:'Adventris Series A SPV',submittedAt:new Date().toISOString()};
+  const bad=!rec.name?'Please enter your name.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)?'Please enter a valid email address.':!rec.amount?'Please choose a potential investment amount.':'';
+  if(bad){err.textContent=bad;err.hidden=false;return}
+  const sub=$('sub');sub.disabled=true;sub.textContent='Sending…';
+  try{
+    if(!db||!uid)throw{code:'no_db'};
+    await withTimeout(db.doc('interest/'+uid).set(rec),10000);
+    prior=rec;delete frm.dataset.editing;shared();view('thx');
+  }catch(x){
+    $('fbt').value='Adventris Series A SPV: expression of interest\nName: '+rec.name+'\nEmail: '+rec.email+'\nPotential amount: '+rec.amount+(rec.questions?'\nQuestions: '+rec.questions:'');
+    view('fb');
+  }finally{sub.disabled=false;sub.textContent='Submit interest'}
+});
+
+/* chapter highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of links){const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Test fixture: marked published (draft: false) but most facts are missing,
+# and one value is still a placeholder. The readiness check must block it.
+slug: broken-fixture
+draft: false
+page: false
+facts:
+  A1: { value: "Fixture Co", source: provided, ref: "test" }
+  A3: { value: "[Sector TBD]", source: drafted }

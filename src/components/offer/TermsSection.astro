@@ -1,0 +1,21 @@
+---
+/** OP-16: term/detail table (stacks on mobile); ownership diagram when there are 2+ vehicle layers (B8). */
+import type { Offer, SectionOf } from '../../lib/schema';
+import { inline } from '../../lib/inline';
+import Section from './Section.astro';
+import OwnershipDiagram from './OwnershipDiagram.astro';
+interface Props { section: SectionOf<'terms'>; offer: Offer }
+const { section: s, offer } = Astro.props;
+const layers = (offer.facts.B8.value ?? []).filter((l) => l.kind === 'layer');
+---
+<Section section={s}>
+  {s.showOwnership && layers.length >= 2 && <OwnershipDiagram layers={offer.facts.B8.value ?? []} />}
+  <table class="data stack">
+    <thead><tr><th scope="col">Term</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+      {s.rows.map((r) => (
+        <tr data-facts={r.facts.join(' ')}><td data-label="Term"><b>{r.term}</b></td><td data-label="Detail" set:html={inline(r.detail)} /></tr>
+      ))}
+    </tbody>
+  </table>
+</Section>

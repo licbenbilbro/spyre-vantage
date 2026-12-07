@@ -1,0 +1,118 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+
+/** Serious or critical axe violations. (The cast bridges axe's bundled Playwright types.) */
+async function seriousViolations(page: Page) {
+  const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).analyze();
+  return r.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+}
+
+const OFFER = '/offerings/adventris/';
+
+test.describe('home', () => {
+  test('lists the offers with a link to Adventris', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/offerings\/?$/);
+    await expect(page.locator('article.card')).toHaveCount(5);
+    await expect(page.locator('article[data-offer="etched"]')).toContainText('Offer page coming soon');
+    await page.locator('article[data-offer="adventris"] a', { hasText: 'View offer' }).click();
+    await expect(page.locator('h1')).toContainText('A vaccine designed');
+  });
+
+  test('is not indexable', async ({ page }) => {
+    await page.goto('/offerings/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+});
+
+test.describe('offer page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(OFFER);
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test('calculator presets update the result', async ({ page }) => {
+    const mult = page.locator('#calc-mult');
+    await expect(mult).toHaveText('9.9×');
+    await expect(page.locator('#calc-val')).toHaveText('$500K → $5M gross');
+    await page.getByRole('button', { name: 'Sale · $1.5B' }).click();
+    await expect(mult).toHaveText('7.4×');
+    await page.getByRole('button', { name: 'IPO · $20B' }).click();
+    await expect(mult).toHaveText('99×');
+    await expect(page.getByRole('button', { name: 'IPO · $20B' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('express interest: submit, thanks, all buttons marked, persists', async ({ page }) => {
+    await page.locator('[data-open-interest]:visible').first().click();
+    const dlg = page.locator('dialog#interest');
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole('radio', { name: '$501K – $5M' }).check();
+    await dlg.getByLabel(/Questions/).fill('When is the wire date?');
+    await dlg.getByRole('button', { name: 'Submit interest' }).click();
+    await expect(dlg.locator('[data-view="thanks"]')).toBeVisible();
+    await dlg.getByRole('button', { name: 'Close' }).click();
+    for (const b of await page.locator('[data-open-interest]').all()) await expect(b).toHaveText('Interest shared ✓');
+    await page.reload();
+    await expect(page.locator('[data-open-interest]').first()).toHaveText('Interest shared ✓');
+    // Stand-in sink (Phase 4 swaps in /api/events); events are batched, so poll.
+    await expect
+      .poll(() => page.evaluate(() => ((window as unknown as { __vcEvents?: { name: string }[] }).__vcEvents ?? []).map((e) => e.name)), { timeout: 15_000 })
+      .toContain('offer_view_start');
+  });
+
+  test('validation: amount is required', async ({ page }) => {
+    await page.locator('[data-open-interest]:visible').first().click();
+    const dlg = page.locator('dialog#interest');
+    await dlg.getByRole('button', { name: 'Submit interest' }).click();
+    await expect(dlg.locator('[data-view="thanks"]')).toBeHidden();
+  });
+
+  test('failed submission shows the copyable fallback', async ({ page }) => {
+    await page.goto(`${OFFER}?interestFail=1`);
+    await page.locator('[data-open-interest]:visible').first().click();
+    const dlg = page.locator('dialog#interest');
+    await dlg.getByRole('radio', { name: '$5M – $10M' }).check();
+    await dlg.getByRole('button', { name: 'Submit interest' }).click();
+    await expect(dlg.locator('[data-view="fallback"]')).toBeVisible({ timeout: 10_000 });
+    await expect(dlg.locator('#if-fallback')).toHaveValue(/\$5M – \$10M/);
+  });
+
+  test('no serious accessibility violations', async ({ page }) => {
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+});
+
+test('home page has no serious accessibility violations', async ({ page }) => {
+  await page.goto('/offerings/');
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test.describe('layout', () => {
+  test('desktop: chapter bar sticks, mobile bar hidden', async ({ page, isMobile }) => {
+    test.skip(isMobile);
+    await page.goto(OFFER);
+    await page.mouse.wheel(0, 3000);
+    await expect.poll(() => page.locator('nav[aria-label="Sections"]').evaluate((n) => n.getBoundingClientRect().top)).toBe(0);
+    await expect(page.locator('.mbar')).toBeHidden();
+  });
+
+  test('mobile: fixed interest bar is shown', async ({ page, isMobile }) => {
+    test.skip(!isMobile);
+    await page.goto(OFFER);
+    await expect(page.locator('.mbar')).toBeVisible();
+    await expect(page.locator('.mbar')).toContainText('$500K minimum');
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('read-more panels still open', async ({ page }) => {
+    await page.goto(OFFER);
+    const d = page.locator('details[data-panel]').first();
+    await d.locator('summary').click();
+    await expect(d).toHaveAttribute('open', '');
+  });
+});

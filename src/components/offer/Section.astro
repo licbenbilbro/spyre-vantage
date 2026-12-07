@@ -1,0 +1,22 @@
+---
+/** Band + SectionHeading (eyebrow, H2, lede) + Read more panels + caption. */
+import type { Section } from '../../lib/schema';
+import { inline } from '../../lib/inline';
+import ReadMore from './ReadMore.astro';
+interface Props { section: Section; class?: string }
+const { section: s, class: cls } = Astro.props;
+---
+<section class:list={['band', s.band === 'cream' && 'cream', cls]} id={s.id} data-section={s.id} aria-labelledby={`${s.id}-h`}>
+  <div class="wrap">
+    <span class="eyebrow kick">{s.kicker}</span>
+    <h2 id={`${s.id}-h`}>{s.heading}</h2>
+    {s.lede && <p class="lede" set:html={inline(s.lede)} />}
+    <slot />
+    {s.readMore.map((r) => <ReadMore item={r} section={s.id} />)}
+    {s.caption && <p class="cap after">{s.caption}</p>}
+  </div>
+</section>
+<style>
+  .kick { margin-bottom: 12px; }
+  .after { margin-top: 14px; }
+</style>

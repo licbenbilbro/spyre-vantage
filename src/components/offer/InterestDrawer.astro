@@ -1,0 +1,229 @@
+---
+/**
+ * IF-1 to IF-10: the non-binding interest form. Right-side drawer (460px) on desktop, bottom
+ * sheet below 600px. Native <dialog>: Esc closes, focus is trapped and returns to the trigger.
+ */
+import type { Offer } from '../../lib/schema';
+import { DEFAULT_BANDS } from '../../lib/schema';
+import { getSite, fill } from '../../lib/site';
+import type { Viewer } from '../../lib/session';
+import CTAButton from './CTAButton.astro';
+interface Props { offer: Offer; viewer: Viewer }
+const { offer, viewer } = Astro.props;
+const site = getSite();
+const c = offer.content!;
+const bands = offer.facts.H2.value ?? DEFAULT_BANDS;
+const ir = offer.facts.H1.value?.irEmail ?? site.investorRelationsEmail;
+const notice = fill(site.interestNotice, { vehicle: c.disclaimer.vehicle.replace(/^the /, '') });
+const needsEligibility = offer.facts.A4.value === 'pending_legal_review' || (offer.facts.B15.value ?? '').toLowerCase() !== 'accredited investors';
+const company = offer.facts.A1.value ?? '';
+---
+<dialog id="interest" class="drawer" aria-labelledby="interest-h" data-offer={offer.slug} data-member={viewer.memberId} data-ir={ir} data-label={c.interest.offerLabel} data-legal={site.legalVersion}>
+  <div class="dlg">
+    <div class="dh">
+      <span class="eyebrow">{c.interest.offerLabel}</span>
+      <h2 id="interest-h">Express interest</h2>
+      <p>Share your details and a member of the Spyre team will follow up with more information.</p>
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+    </div>
+
+    <form class="db" id="interest-form" novalidate data-view="form">
+      <div class="fl"><label for="if-name">Full name</label><input type="text" id="if-name" name="name" autocomplete="name" required maxlength="120" value={viewer.fullName} /></div>
+      <div class="fl"><label for="if-email">Email address</label><input type="email" id="if-email" name="email" autocomplete="email" required maxlength="160" value={viewer.email} /></div>
+      <fieldset class="fl">
+        <legend>Potential investment amount</legend>
+        <div class="amts">
+          {bands.map((b, i) => <label class="amt"><input type="radio" name="amount" value={b} required={i === 0} /><span>{b}</span></label>)}
+        </div>
+      </fieldset>
+      <div class="fl">
+        <label for="if-q">Questions <span class="opt">(optional)</span></label>
+        <textarea id="if-q" name="questions" maxlength="600" rows="3" placeholder="Anything you'd like us to cover" aria-describedby="if-count"></textarea>
+        <div class="cnt" id="if-count" aria-live="polite">0 / 600</div>
+      </div>
+      {needsEligibility && (
+        <label class="elig"><input type="checkbox" name="eligible" required /> <span>I confirm I am eligible to invest in this offer under the rules described on this page.</span></label>
+      )}
+      <div class="msg" id="if-error" role="alert" hidden></div>
+      <button class="cta" type="submit" id="if-submit">Submit interest</button>
+      <p class="note">{notice}</p>
+    </form>
+
+    <div class="thanks" data-view="thanks" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d9b47a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <h3>Thank you</h3>
+      <p id="if-thanks">We've received your interest in {company}. A member of the Spyre team will be in touch shortly.</p>
+      <button type="button" class="cta ghost" id="if-edit">Update my response</button>
+    </div>
+
+    <div class="db fb" data-view="fallback" hidden tabindex="-1">
+      <p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at <a href={ir.startsWith('[') ? undefined : `mailto:${ir}`}>{ir}</a>.</p>
+      <textarea id="if-fallback" readonly aria-label="Your interest details"></textarea>
+      <button type="button" class="cta" id="if-copy">Copy details</button>
+      <button type="button" class="cta ghost" id="if-back">Back to the form</button>
+    </div>
+  </div>
+</dialog>
+
+<section class="band intband" id="interest-band" aria-labelledby="intband-h">
+  <div class="wrap">
+    <div><span class="eyebrow">Next step</span><h2 id="intband-h">{c.interest.heading}</h2><p>{c.interest.text}</p></div>
+    <CTAButton location="interest_band" variant="gold" />
+  </div>
+</section>
+
+<script>
+  import { getInterest, submitInterest, type InterestRecord } from '../../scripts/interest-client';
+  import { track } from '../../scripts/track';
+
+  const dlg = document.getElementById('interest') as HTMLDialogElement;
+  const form = document.getElementById('interest-form') as HTMLFormElement;
+  const err = document.getElementById('if-error')!;
+  const submit = document.getElementById('if-submit') as HTMLButtonElement;
+  const q = document.getElementById('if-q') as HTMLTextAreaElement;
+  const { offer, member, ir, label, legal } = dlg.dataset as Record<string, string>;
+  const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-open-interest]')];
+  let prior: InterestRecord | null = null;
+  let editing = false;
+  let opener: HTMLElement | null = null;
+
+  const views = [...dlg.querySelectorAll<HTMLElement>('[data-view]')];
+  const show = (v: 'form' | 'thanks' | 'fallback') => {
+    for (const el of views) el.hidden = el.dataset.view !== v;
+    const target = v === 'form' ? (document.getElementById('if-name') as HTMLElement) : dlg.querySelector<HTMLElement>(`[data-view="${v}"]`);
+    setTimeout(() => target?.focus(), 30);
+  };
+  const fillForm = (r: InterestRecord) => {
+    (form.elements.namedItem('name') as HTMLInputElement).value = r.name;
+    (form.elements.namedItem('email') as HTMLInputElement).value = r.email;
+    q.value = r.questions;
+    document.getElementById('if-count')!.textContent = `${q.value.length} / 600`;
+    for (const el of form.querySelectorAll<HTMLInputElement>('input[name="amount"]')) el.checked = el.value === r.amount;
+  };
+  const markShared = () => {
+    for (const b of buttons()) { b.textContent = 'Interest shared ✓'; b.classList.add('done'); }
+    if (prior) {
+      const d = new Date(prior.updatedAt);
+      document.getElementById('if-thanks')!.textContent =
+        `We received your interest on ${d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })} (${prior.amount}). A member of the Spyre team will be in touch. You can update your response at any time.`;
+    }
+  };
+
+  // IF-8: the saved state shows on every button, including after reload.
+  getInterest(offer!, member!).then((r) => { if (r) { prior = r; fillForm(r); markShared(); } });
+
+  for (const b of buttons()) {
+    b.addEventListener('click', () => {
+      opener = b;
+      track('cta_click', { location: b.dataset.cta });
+      err.hidden = true;
+      editing = false;
+      dlg.showModal();
+      show(prior ? 'thanks' : 'form');
+    });
+  }
+  dlg.addEventListener('close', () => opener?.focus());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+  q.addEventListener('input', () => { document.getElementById('if-count')!.textContent = `${q.value.length} / 600`; });
+  document.getElementById('if-edit')!.addEventListener('click', () => { editing = true; show('form'); });
+  document.getElementById('if-back')!.addEventListener('click', () => show('form'));
+  document.getElementById('if-copy')!.addEventListener('click', async (e) => {
+    const t = document.getElementById('if-fallback') as HTMLTextAreaElement;
+    const btn = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(t.value); btn.textContent = 'Copied'; } catch { t.select(); btn.textContent = 'Select all and copy'; }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const fd = new FormData(form);
+    const rec = {
+      offer: offer!,
+      name: String(fd.get('name') ?? '').trim().slice(0, 120),
+      email: String(fd.get('email') ?? '').trim().slice(0, 160),
+      amount: String(fd.get('amount') ?? ''),
+      questions: String(fd.get('questions') ?? '').trim().slice(0, 600),
+      legalVersion: legal!,
+    };
+    const eligibility = form.querySelector<HTMLInputElement>('input[name="eligible"]');
+    const bad = !rec.name ? 'Please enter your name.'
+      : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email) ? 'Please enter a valid email address.'
+      : !rec.amount ? 'Please choose a potential investment amount.'
+      : eligibility && !eligibility.checked ? 'Please confirm you are eligible to invest in this offer.'
+      : '';
+    if (bad) { err.textContent = bad; err.hidden = false; return; }
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    try {
+      const { record, updated } = await submitInterest(rec, member!);
+      prior = record;
+      editing = false;
+      markShared();
+      track(updated ? 'interest_updated' : 'interest_submitted', { amountBand: rec.amount, hasQuestions: !!rec.questions });
+      show('thanks');
+    } catch (x) {
+      console.error('[interest] submission failed after retry', x);
+      (document.getElementById('if-fallback') as HTMLTextAreaElement).value =
+        `${label}: expression of interest\nName: ${rec.name}\nEmail: ${rec.email}\nPotential amount: ${rec.amount}${rec.questions ? `\nQuestions: ${rec.questions}` : ''}\n\nSend to: ${ir}`;
+      show('fallback');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Submit interest';
+    }
+  });
+  void editing;
+</script>
+
+<style>
+  .intband { background: var(--black); color: #efe7dc; }
+  .intband .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .intband h2 { color: #fff; }
+  .intband p { color: var(--on-black-mute); margin: 10px 0 0; }
+  .intband .eyebrow { color: var(--gold-light); margin-bottom: 12px; }
+  .intband :global(.cta:focus-visible) { outline-color: var(--gold-light); }
+
+  dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100%; max-height: none; width: min(460px, 100%); max-width: 100%; background: var(--bg); color: var(--ink); box-shadow: -20px 0 50px -20px #0008; }
+  dialog::backdrop { background: #0a0a0a99; }
+  dialog[open] { animation: slin 0.25s ease-out; }
+  @keyframes slin { from { transform: translateX(40px); opacity: 0; } }
+  .dlg { display: flex; flex-direction: column; min-height: 100%; }
+  .dh { background: var(--cream); border-bottom: 1px solid var(--line); padding: 22px 24px 18px; position: relative; }
+  .dh .eyebrow { margin-bottom: 6px; }
+  .dh h2 { font-size: 26px; max-width: none; padding-right: 40px; }
+  .dh p { font-size: 14.5px; color: var(--mute); margin: 6px 0 0; }
+  .x { position: absolute; top: 14px; right: 14px; width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--ink); font-size: 26px; cursor: pointer; border-radius: var(--radius-s); }
+  .db { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+  .fl > label, legend { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--mute); }
+  input[type="text"], input[type="email"], textarea { font: inherit; font-size: 16px; width: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-s); background: var(--bg); color: var(--ink); }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px #d9b47a55; }
+  textarea { resize: vertical; min-height: 84px; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .amts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .amt { position: relative; }
+  .amt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .amt span { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-s); font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .amt span::before { content: ""; flex: none; width: 18px; height: 18px; border: 1.5px solid var(--mute); border-radius: 50%; background: var(--bg); }
+  .amt input:checked + span { border-color: var(--ink); background: var(--cream); }
+  .amt input:checked + span::before { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 6' fill='none' stroke='%23d9b47a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%; border-color: var(--black); }
+  .amt input:focus-visible + span { outline: var(--focus); outline-offset: 2px; }
+  .elig { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+  .elig input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--black); }
+  .cnt { font-size: 12.5px; color: var(--mute); text-align: right; margin-top: 4px; }
+  .note { font-size: 13px; color: var(--mute); margin: 0; }
+  .msg { font-size: 14px; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--cream); }
+  .thanks { padding: 40px 24px; }
+  .thanks:focus, .fb:focus { outline: none; }
+  .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--black); display: grid; place-items: center; margin-bottom: 18px; }
+  .thanks h3 { font-size: 26px; margin-bottom: 10px; }
+  .thanks .cta { margin-top: 10px; }
+  .fb textarea { font: 13.5px/1.5 var(--font); min-height: 150px; padding: 10px; background: var(--cream); }
+  .fb a { color: var(--gold); }
+  @media (max-width: 600px) {
+    dialog { margin: auto 0 0; width: 100%; height: auto; max-height: 92vh; box-shadow: 0 -20px 50px -20px #0008; }
+    @keyframes slin { from { transform: translateY(40px); opacity: 0; } }
+    .amts { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
+</style>

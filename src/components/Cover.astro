@@ -1,0 +1,8 @@
+---
+/** Offer cover illustration from src/covers/{slug}-{variant}.svg (charcoal, cream and gold). */
+interface Props { slug: string; variant: 'card' | 'hero' }
+const { slug, variant } = Astro.props;
+const files = import.meta.glob<string>('../covers/*.svg', { query: '?raw', import: 'default', eager: true });
+const svg = files[`../covers/${slug}-${variant}.svg`];
+---
+{svg ? <Fragment set:html={svg} /> : <svg viewBox="0 0 500 208" aria-hidden="true"><rect width="500" height="208" fill="#151310" /><text x="250" y="110" text-anchor="middle" fill="#b8ada0" font-size="16" font-family="Inter,sans-serif">Cover to come</text></svg>}

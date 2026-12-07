@@ -1,0 +1,70 @@
+---
+/** OP-7: one big statistic with a pictogram, two short paragraphs, Read more, optional comparison grid. */
+import type { SectionOf } from '../../lib/schema';
+import { inline } from '../../lib/inline';
+import Section from './Section.astro';
+import ReadMore from './ReadMore.astro';
+interface Props { section: SectionOf<'problem'> }
+const { section: s } = Astro.props;
+const people = Array.from({ length: s.bigStat.total }, (_, i) => i < s.bigStat.filled);
+const j = s.journey;
+---
+<Section section={{ ...s, readMore: [], caption: undefined }}>
+  <div class="two">
+    <div>
+      <div class="big">{s.bigStat.value}</div>
+      <div class="people" aria-hidden="true">
+        {people.map((on) => (
+          <svg viewBox="0 0 20 34"><circle cx="10" cy="7" r="6" fill={on ? 'var(--gold-deep)' : 'var(--line)'} /><path d="M2 34V20a8 8 0 0 1 16 0v14z" fill={on ? 'var(--gold-deep)' : 'var(--line)'} /></svg>
+        ))}
+      </div>
+      <p class="cap">{s.bigStat.caption}</p>
+    </div>
+    <div>
+      {s.paragraphs.map((p) => <p set:html={inline(p)} />)}
+      {s.readMore.map((r) => <ReadMore item={r} section={s.id} />)}
+    </div>
+  </div>
+  {j && (
+    <figure class="jour" data-chart="journey">
+      <div aria-hidden="true">
+        <div class="jrow hd"><span></span>{j.stages.map((st) => <span class="jh">{st}</span>)}</div>
+        {j.rows.map((r) => (
+          <div class="jrow">
+            <span class="jl">{r.label}<small>{r.sub}</small></span>
+            <span class:list={['jbar', r.style]} style={`--s:${r.from + 1};--e:${r.to + 2}`}>{r.text}</span>
+          </div>
+        ))}
+      </div>
+      <ul class="sr-only" aria-label={j.ariaLabel}>
+        {j.rows.map((r) => <li>{r.label} ({r.sub}): {r.text}, acting at {r.from === r.to ? j.stages[r.from - 1] : `${j.stages[r.from - 1]} to ${j.stages[r.to - 1]}`}.</li>)}
+      </ul>
+      <figcaption class="cap">{j.caption}</figcaption>
+    </figure>
+  )}
+</Section>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 28px; }
+  .big { font: 700 var(--fs-big)/0.95 var(--font); letter-spacing: var(--track-head); color: var(--gold); }
+  .people { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 18px 0 10px; }
+  .people svg { width: 100%; height: auto; display: block; }
+  .jour { margin: 30px 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: clamp(14px, 2.4vw, 26px); }
+  .jour figcaption { margin: 10px 0 0; }
+  .jrow { display: grid; grid-template-columns: 200px repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; padding: 8px 0; }
+  .jrow + .jrow { border-top: 1px solid var(--line); }
+  .jh { font-size: 13.5px; color: var(--mute); font-weight: 600; text-align: center; }
+  .jl { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+  .jl small { display: block; font-weight: 400; color: var(--mute); font-size: 13px; }
+  .jbar { grid-column: var(--s) / var(--e); height: 34px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; }
+  .other { background: var(--neutral-bar); }
+  .company { background: var(--gold); }
+  .vision { background: repeating-linear-gradient(135deg, #b8894a 0 8px, #d9b47a 8px 16px); color: var(--black); }
+  @media (max-width: 760px) {
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .jrow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .jrow .jl { grid-column: 1 / -1; }
+    .jrow.hd > span:first-child { display: none; }
+    .jh { font-size: 11.5px; }
+    .jbar { font-size: 0; height: 22px; grid-column: calc(var(--s) - 1) / calc(var(--e) - 1); }
+  }
+</style>

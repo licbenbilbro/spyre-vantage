@@ -1,0 +1,26 @@
+# Moonshot AI: home card only for now, staff-only while pending legal review (CS-3).
+# The full page exists as a prototype (reference/moonshot-ai.html) and migrates in Phase 5.
+slug: moonshot-ai
+draft: false
+page: false
+sortOrder: 3
+publishedAt: "2026-12-03"
+badge: none
+facts:
+  A1: { value: "Moonshot AI", source: provided, ref: "Home page prototype" }
+  A3: { value: "AI · Pre-IPO secondary", source: drafted, ref: "Home page prototype" }
+  A4: { value: pending_legal_review, source: provided, ref: "Counsel review of US outbound-investment rules" }
+  A5:
+    value: "Maker of Kimi, the largest open-weight AI model released to date. A ~$2.4M block of preferred shares at $39B, 22% below its final private round, ahead of a planned Hong Kong IPO."
+    source: drafted
+    ref: "Home page prototype"
+  A6:
+    value:
+      - { label: "Valuation", value: "$39B" }
+      - { label: "Discount", value: "22%" }
+      - { label: "Fee / carry", value: "0% / 5%" }
+    source: provided
+    ref: "Seller's terms"
+  A7: { value: "A crescent moon in orbit", source: drafted }
+  A8: { value: "2026-12-03", source: provided, ref: "Prototype page date" }
+  H3: { value: staff, source: provided, ref: "PRD migration table: staff-only until counsel clears eligibility" }

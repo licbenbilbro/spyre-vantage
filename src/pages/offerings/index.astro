@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import OfferCard from '../../components/OfferCard.astro';
+import Benefits from '../../components/Benefits.astro';
+import StubNotice from '../../components/StubNotice.astro';
+import { getSite, fill } from '../../lib/site';
+import { getViewer } from '../../lib/session';
+import { visibleOffers, countLine } from '../../lib/offers';
+import { formatDate } from '../../lib/format';
+
+const site = getSite();
+const viewer = getViewer();
+const offers = await visibleOffers(viewer);
+const c = countLine(offers);
+const count = `${c.open} open ${c.open === 1 ? 'opportunity' : 'opportunities'}${c.review ? ` · ${c.review} in review` : ''} · Updated ${formatDate(c.updated)}`;
+const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review'] : []), 'Oversubscribed'].join(' · ');
+---
+<Base title="Offerings" nav="offerings">
+  <StubNotice viewer={viewer} />
+  <main id="main">
+    <section class="band welcome">
+      <div class="wrap">
+        <span class="eyebrow">{fill(site.home.welcomeEyebrow, { firstName: viewer.firstName })}</span>
+        <h1>{site.home.headline}</h1>
+        <Benefits />
+      </div>
+    </section>
+
+    <section class="band" id="offerings" aria-labelledby="offerings-h">
+      <div class="wrap">
+        <div class="head">
+          <div><h2 id="offerings-h">{site.home.offeringsHeading}</h2><p class="meta">{count}</p></div>
+          <p class="key">Status key: {statusKey}</p>
+        </div>
+        <div class="grid">
+          {offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} />)}
+        </div>
+        {offers.length === 0 && <p class="meta">No open offerings right now.</p>}
+      </div>
+    </section>
+
+    <section class="band rep" id="reports">
+      <div class="wrap">
+        <div><h2 class="h3">{site.home.reportsBand.heading}</h2><p>{site.home.reportsBand.text}</p></div>
+        <a class="btn" href="/reports">{site.home.reportsBand.button}</a>
+      </div>
+    </section>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .wrap { max-width: var(--wrap-home); }
+  .band { padding: clamp(40px, 5vw, 72px) var(--side); }
+  .welcome { background: var(--cream); border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(34px, 4.6vw, 50px); max-width: 17ch; margin-top: 14px; line-height: 1.1; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 10px 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  .head h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
+  .meta, .key { font-size: 14px; color: var(--mute); margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .rep { background: var(--cream); border-top: 1px solid var(--line); }
+  .rep .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .h3 { font-size: 22px; max-width: none; line-height: 1.2; }
+  .rep p { color: var(--mute); margin: 4px 0 0; }
+  .btn { font-weight: 600; font-size: 15px; text-decoration: none; padding: 12px 22px; background: var(--black); color: #fff; min-height: var(--tap); display: inline-flex; align-items: center; border: 1px solid #ffffff22; }
+  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

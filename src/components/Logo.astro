@@ -1,0 +1,35 @@
+---
+/**
+ * STAND-IN logo, redrawn from the image Spyre shared (brand/spyre-vantage-club-stacked-source.png).
+ * Replace with the master vector files when they arrive (see brand/README.md).
+ * variant "horizontal": mark left, SPYRE, divider, VANTAGE CLUB (header). "compact": mark + SPYRE (footer).
+ */
+interface Props { variant?: 'horizontal' | 'compact'; href?: string }
+const { variant = 'horizontal', href } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+<Tag class:list={['logo', variant]} href={href} aria-label="Spyre Vantage Club">
+  <svg class="mark" viewBox="0 0 40 52" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={`spyre-l-${variant}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6d34a" /><stop offset="1" stop-color="#f2b705" />
+      </linearGradient>
+      <linearGradient id={`spyre-r-${variant}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4ac3c" /><stop offset="1" stop-color="#d4691a" />
+      </linearGradient>
+    </defs>
+    <path d="M20 0 L20 30 L12.5 52 L1 52 C8.5 41 15.5 27 19.2 7 Z" fill={`url(#spyre-l-${variant})`} />
+    <path d="M20 0 L20 30 L27.5 52 L39 52 C31.5 41 24.5 27 20.8 7 Z" fill={`url(#spyre-r-${variant})`} />
+  </svg>
+  <b class="word">SPYRE</b>
+  {variant === 'horizontal' && <span class="club">VANTAGE CLUB</span>}
+</Tag>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+  .mark { width: 22px; height: 29px; flex: none; display: block; }
+  .word { font-weight: 700; font-size: 18px; letter-spacing: 0.16em; color: #fff; }
+  .club { border-left: 1px solid #ffffff40; padding-left: 14px; font-size: 12.5px; letter-spacing: 0.2em; color: var(--gold-light); font-weight: 500; }
+  .compact .mark { width: 18px; height: 23px; }
+  .compact .word { font-size: 15px; letter-spacing: 0.14em; }
+  @media (max-width: 520px) { .club { display: none; } }
+</style>

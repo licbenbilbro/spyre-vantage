@@ -1,0 +1,13 @@
+---
+/** Visible only in the stand-in build, so nobody mistakes it for the live site. */
+import type { Viewer } from '../lib/session';
+interface Props { viewer: Viewer }
+const { viewer } = Astro.props;
+---
+<div class="stub" role="note">
+  Preview build · stand-in sign-in as <b>{viewer.fullName}</b> ({viewer.role === 'staff' ? 'Spyre staff view: drafts and staff-only offers shown' : 'member view'}) · interest is saved in this browser only
+</div>
+<style>
+  .stub { background: #2a251f; color: #efe6d8; font-size: 12.5px; padding: 6px var(--side); text-align: center; }
+  b { color: #fff; }
+</style>

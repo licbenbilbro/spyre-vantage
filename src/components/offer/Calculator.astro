@@ -1,0 +1,118 @@
+---
+/** OP-12 returns calculator. Maths in src/lib/calc.ts; results announced via aria-live. */
+import type { Offer, SectionOf } from '../../lib/schema';
+import { compute, explain, fmtBillions, fmtMoney, fmtMultiple, valueToSlider, sliderToValue } from '../../lib/calc';
+interface Props { offer: Offer; section: SectionOf<'returns'> }
+const { offer, section } = Astro.props;
+const cfg = section.calculator;
+const presets = offer.facts.F3.value ?? [];
+const minimum = offer.facts.B11.value?.usd ?? cfg.investment.default;
+const config = {
+  mode: cfg.mode,
+  entryUsd: offer.facts.B5.value?.usd ?? 0,
+  sliderMinUsd: cfg.sliderMinUsd,
+  sliderMaxUsd: cfg.sliderMaxUsd,
+  carry: cfg.carry,
+  entryLabel: cfg.entryLabel,
+  minimum,
+  maxInvestment: cfg.investment.max,
+};
+const preset = presets[cfg.defaultPreset] ?? presets[0];
+const exit = preset?.exitUsd ?? cfg.sliderMinUsd;
+const dilution = offer.facts.F4.value ?? 0;
+const inv = Math.max(minimum, cfg.investment.default);
+// Server-rendered first state (also the no-JS state).
+const r = compute(config, exit, dilution, inv);
+const isGross = cfg.mode === 'gross';
+---
+<div class="calc" data-calc={JSON.stringify(config)} data-chart="calculator">
+  <div class="inputs">
+    <span class="lbl" id="calc-scn">{cfg.scenarioLabel}</span>
+    <div class="pre" role="group" aria-labelledby="calc-scn">
+      {presets.map((p, i) => <button type="button" data-exit={p.exitUsd} aria-pressed={i === cfg.defaultPreset ? 'true' : 'false'}>{p.label}</button>)}
+    </div>
+    <label for="calc-exit">{cfg.exitLabel} <output id="calc-exit-o" for="calc-exit">{fmtBillions(exit)}</output></label>
+    <input type="range" id="calc-exit" min="0" max="1000" step="1" value={valueToSlider(exit, config)} aria-valuetext={fmtBillions(sliderToValue(valueToSlider(exit, config), config))} />
+    <label for="calc-dil">{cfg.dilutionLabel} <output id="calc-dil-o" for="calc-dil">{Math.round(dilution * 100)}%</output></label>
+    <input type="range" id="calc-dil" min="0" max={Math.round(cfg.dilutionMax * 100)} step={Math.round(cfg.dilutionStep * 100)} value={Math.round(dilution * 100)} aria-valuetext={`${Math.round(dilution * 100)}%`} />
+    <label for="calc-inv">Your investment (USD) <span class="min">minimum {fmtMoney(minimum)}</span></label>
+    <input type="number" id="calc-inv" min={minimum} max={cfg.investment.max} step={cfg.investment.step} value={inv} inputmode="numeric" />
+  </div>
+  <div class="res">
+    <div class="cap">{isGross ? 'Illustrative gross multiple' : 'Illustrative multiple, after carry'}</div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="mult" id="calc-mult">{fmtMultiple(r.multiple, cfg.mode)}</div>
+      <div class="val" id="calc-val">{fmtMoney(inv)} → {fmtMoney(r.value)}{isGross ? ' gross' : ''}</div>
+    </div>
+    <div class="vbar" aria-hidden="true"><div id="calc-b1"></div><div class="v" id="calc-b2"></div></div>
+    <div class="math" id="calc-math">{explain(config, r, exit, dilution, cfg.entryLabel)}</div>
+    <p class="cap note">Illustrative only, not a forecast. Shown before {cfg.feeNote}, and expenses.{cfg.extraNote ? ` ${cfg.extraNote}` : ''}</p>
+  </div>
+</div>
+<script>
+  import { compute, explain, fmtBillions, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../lib/calc';
+  import { track } from '../../scripts/track';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-calc]')) {
+    const c = JSON.parse(root.dataset.calc!) as CalcConfig & { entryLabel: string; minimum: number; maxInvestment?: number };
+    const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
+    const ex = $<HTMLInputElement>('calc-exit');
+    const dil = $<HTMLInputElement>('calc-dil');
+    const inv = $<HTMLInputElement>('calc-inv');
+    const presets = [...root.querySelectorAll<HTMLButtonElement>('.pre button')];
+    // Use the preset's exact value until the slider is moved by hand.
+    let exact: number | null = Number(presets.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.exit ?? NaN);
+    if (Number.isNaN(exact)) exact = null;
+    let debounce: number | undefined;
+    let chosenPreset: string | null = presets.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? null;
+
+    const update = (fromUser: boolean) => {
+      const v = exact ?? sliderToValue(+ex.value, c);
+      const d = +dil.value / 100;
+      let i = +inv.value || c.minimum;
+      i = Math.max(c.minimum, c.maxInvestment ? Math.min(c.maxInvestment, i) : i);
+      const r = compute(c, v, d, i);
+      $('calc-exit-o').textContent = fmtBillions(v);
+      ex.setAttribute('aria-valuetext', fmtBillions(v));
+      $('calc-dil-o').textContent = `${Math.round(d * 100)}%`;
+      dil.setAttribute('aria-valuetext', `${Math.round(d * 100)}%`);
+      $('calc-mult').textContent = fmtMultiple(r.multiple, c.mode);
+      $('calc-val').textContent = `${fmtMoney(i)} → ${fmtMoney(r.value)}${c.mode === 'gross' ? ' gross' : ''}`;
+      const mx = Math.max(r.value, i);
+      $('calc-b1').style.width = `${(i / mx) * 100}%`;
+      $('calc-b2').style.width = `${(r.value / mx) * 100}%`;
+      $('calc-math').textContent = explain(c, r, v, d, c.entryLabel);
+      for (const b of presets) b.setAttribute('aria-pressed', Math.abs(+b.dataset.exit! - v) / v < 0.005 ? 'true' : 'false');
+      if (fromUser) {
+        window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => track('calculator_use', { preset: chosenPreset, exitUsd: Math.round(v), dilution: d, investmentUsd: i, multiple: +r.multiple.toFixed(2) }), 1000);
+      }
+    };
+    ex.addEventListener('input', () => { exact = null; chosenPreset = null; update(true); });
+    dil.addEventListener('input', () => update(true));
+    inv.addEventListener('input', () => update(true));
+    inv.addEventListener('change', () => { if (+inv.value < c.minimum) inv.value = String(c.minimum); update(true); });
+    for (const b of presets) b.addEventListener('click', () => { exact = +b.dataset.exit!; chosenPreset = b.textContent; ex.value = String(valueToSlider(exact, c)); update(true); });
+    update(false);
+  }
+</script>
+<style>
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); margin-top: 30px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 36px); }
+  label, .lbl { display: block; font-weight: 600; font-size: 15px; margin: 18px 0 8px; }
+  .lbl { margin-top: 0; }
+  output { float: right; font-weight: 600; color: var(--gold); }
+  .min { font-weight: 400; color: var(--mute); font-size: 13.5px; }
+  .pre { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pre button { font: inherit; font-size: 14.5px; font-weight: 600; min-height: var(--tap); padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+  .pre button[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--gold-deep); height: var(--tap); margin: 0; }
+  input[type="number"] { font: inherit; font-size: 16px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); min-height: var(--tap); }
+  .mult { font: 700 clamp(64px, 9vw, 104px)/1 var(--font); letter-spacing: var(--track-head); color: var(--gold); }
+  .val { font: 700 30px/1.2 var(--font); letter-spacing: var(--track-head); margin: 8px 0 16px; }
+  .vbar { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .vbar div { height: 22px; border-radius: 6px; background: var(--gold); min-width: 4px; width: 10%; transition: width 0.4s; }
+  .vbar div.v { background: var(--gold-deep); width: 100%; }
+  .math { font-size: 14px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 12px; }
+  .note { margin-top: 10px; }
+  @media (max-width: 760px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,25 @@
+# Etched: home card only for now. The full page exists as a prototype (reference/etched.html)
+# and migrates in Phase 5; it still needs the sponsor name, minimum and wire date.
+slug: etched
+draft: false
+page: false
+sortOrder: 1
+publishedAt: "2026-12-03"
+facts:
+  A1: { value: "Etched", source: provided, ref: "Home page prototype" }
+  A3: { value: "Semiconductors · AI inference", source: drafted, ref: "Home page prototype" }
+  A4: { value: closing_soon, source: provided, ref: "Sponsor's note, Dec 2026" }
+  A5:
+    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time investor’s pro-rata rights."
+    source: drafted
+    ref: "Home page prototype"
+  A6:
+    value:
+      - { label: "Pre-money", value: "$40B" }
+      - { label: "Allocation", value: "Up to $100M" }
+      - { label: "Window", value: "Dec 25" }
+    source: provided
+    ref: "Sponsor's note, Dec 2026"
+  A7: { value: "A gold inference chip with circuit traces", source: drafted }
+  A8: { value: "2026-12-03", source: provided, ref: "Prototype page date" }
+  H3: { value: members, source: provided, ref: "Page settings" }

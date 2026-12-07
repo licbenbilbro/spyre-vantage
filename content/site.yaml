@@ -1,0 +1,75 @@
+# Site-wide copy and settings. Legal text is versioned (CS-7): bump legalVersion whenever
+# the disclaimer, footer or non-binding notice changes, and get counsel sign-off first.
+legalVersion: "2026-12-07-draft"
+
+company:
+  name: "Spyre, LLC"
+  # [Broker-dealer] and [Manager entity] are placeholders until Spyre supplies the names (PRD open question).
+  brokerDealer: "[Broker-dealer]"
+  managerEntity: "[Manager entity]"
+
+# Fallback contact shown when an interest submission cannot be sent (IF-10).
+investorRelationsEmail: "[Investor relations email]"
+
+# Stand-in signed-in member used until sign-in is built (Phase 4).
+stubMember:
+  firstName: "Alex"
+  fullName: "Alex Morgan"
+  email: "alex.morgan@example.com"
+
+home:
+  welcomeEyebrow: "Welcome back, {firstName}"
+  headline: "Vetted private opportunities, direct from the source."
+  subhead: "Every deal we share has been reviewed by independent experts, comes straight from the company or its lead investor, and is structured so members can actually get in."
+  vantagePointLabel: "Your Vantage Point"
+  offeringsHeading: "Current offerings"
+  reportsBand:
+    heading: "Already invested?"
+    text: "Your quarterly company updates and position summaries are in Reports."
+    button: "View reports"
+
+benefits:
+  - title: "Independently vetted"
+    text: "Outside sector experts review and verify every opportunity before it reaches you."
+  - title: "Direct from the source"
+    text: "Allocations come from the company or its lead investor, with their approval. One vehicle, one set of fees."
+  - title: "A seat you can count on"
+    text: "First look at new deals, pro-rata rights in follow-on rounds, and lower minimums through pooled investment."
+  - title: "Quarterly reporting"
+    text: "Clear quarterly updates on how each company is progressing and where your investment stands."
+
+footerDisclaimer: >-
+  Opportunities shown are available only to members who are accredited investors and are offered solely
+  through the relevant offering documents. Nothing on this page is an offer to sell, or a solicitation of an
+  offer to buy, any security. Private investments are speculative and illiquid, and you could lose your entire
+  investment. Securities offered through {brokerDealer}, member FINRA/SIPC. Vehicles managed by {managerEntity}.
+
+interestNotice: >-
+  Indicating interest is non-binding and is not an offer, or a commitment, to invest. Your details go only to
+  the Spyre team. Any investment is made solely through the {vehicle}'s offering documents.
+
+# Important information block on every offer page (CS-5). Slots come from the offer's content.disclaimer
+# and facts.G4. Wording follows the prototype offer pages; counsel to approve before launch.
+offerDisclaimer: >-
+  This page is provided by {provider} (together, "{shortName}") on a confidential basis, for discussion purposes
+  only, to persons {shortName} reasonably believes are accredited investors. It is not an offer to sell, or a
+  solicitation of an offer to buy, any security{extraOffer}. Any offer will be made only through {vehicle}'s
+  definitive offering and subscription documents, which contain additional information, including risk factors,
+  fees, expenses and conflicts of interest, and which control in the event of any inconsistency.{extraRisk}
+  Interests have not been registered under the Securities Act of 1933 or any state securities laws, are offered
+  in reliance on exemptions from registration, and are subject to restrictions on transfer. An investment is
+  speculative and illiquid, involves a high degree of risk, and is suitable only for investors who can bear the
+  loss of their entire investment. This page contains forward-looking statements, including {forwardLooking},
+  that rest on assumptions which may prove incorrect; illustrative returns are not projections or guarantees, and
+  actual results may differ materially. Returns are shown gross of fees, carried interest and expenses unless
+  noted. {compensation} Information about {company} and third parties comes from {infoFrom} believed to be
+  reliable but has not been independently verified, and {shortName} makes no representation as to its accuracy
+  or completeness. Nothing herein is investment, legal, tax or accounting advice; prospective investors should
+  consult their own advisors. Securities offered through {brokerDealer}, member FINRA/SIPC. Vehicles managed by
+  {manager}. This page may not be reproduced or distributed without {shortName}'s prior written consent.
+
+nav:
+  - { label: "Offerings", href: "/offerings", key: "offerings" }
+  - { label: "My investments", href: "/investments", key: "investments" }
+  - { label: "Reports", href: "/reports", key: "reports" }
+  - { label: "Account", href: "/account", key: "account" }

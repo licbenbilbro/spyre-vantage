@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonshot AI Secondary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: Spyre's member voice: quiet, confident, plain words, figures first, risks stated as plainly as the upside.
+   IDEA: an interactive long-read in the Vantage Club house style; each spread makes one point with one graphic, "Read more" opens detail in place.
+   PICTURE: on a charcoal panel, Moonshot's valuation staircase across its private rounds, with this offer's price drawn as a gold line below the top step.
+   COLOUR and TYPE: Spyre black bars, warm cream bands, white body, gold for labels and accents; Inter bold headlines.
+   LAYOUT: black nav bar, cream hero with headline + valuation chart + term strip, sticky chapter links with the interest button, alternating spreads, black footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141210);--ink:light-dark(#0d0d0d,#f4ede4);--mute:light-dark(#5b5650,#b8ada0);
+--plum:#0a0a0a;--plum2:light-dark(#9a6b2c,#d9b47a);--lil:light-dark(#fdf6ee,#1c1814);
+--line:light-dark(#e9dfd1,#332c25);--coral:#b8894a;--coral2:light-dark(#9a6b2c,#d9b47a);--card:light-dark(#ffffff,#181512);--goldl:#d9b47a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);max-width:20ch}
+h3{font-size:22px;line-height:1.2}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lil{background:var(--lil)}
+.kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:12px}
+.lede{font-size:18.5px;color:var(--mute);margin-top:14px}
+/* header bar + hero */
+.bar{background:#0a0a0a;color:#fff;padding:0 max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:72px}
+.brand{display:flex;align-items:center;gap:16px;margin-right:auto;text-decoration:none}
+.brand .mark{width:30px;height:25px;display:block;flex:none}.brand .word{font-weight:700;font-size:18px;letter-spacing:.12em;color:#fff;margin-left:-6px}
+.brand span{border-left:1px solid #ffffff40;padding-left:16px;font-size:12.5px;letter-spacing:.2em;color:var(--goldl);font-weight:500}
+.bar nav{display:flex;gap:4px 28px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-size:14.5px;color:#e8e2da;min-height:44px;display:flex;align-items:center}
+.bar nav a[aria-current]{color:#fff;box-shadow:inset 0 -2px var(--goldl)}
+.hero{background:var(--lil);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.crumb{max-width:1180px;margin:0 auto;padding-top:22px;font-size:14px}
+.crumb a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+.hgrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(22px,4vw,48px) 0 clamp(24px,4vw,40px)}
+.hero h1{font-size:clamp(34px,4.8vw,52px)}
+.hero .lede{font-size:18px}
+.tag{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--plum2);margin-bottom:16px}
+.cells{position:relative;aspect-ratio:1.1;width:100%;background:#151310;border:1px solid var(--line)}
+.cells svg{position:absolute;inset:5%;width:90%;height:90%;overflow:visible}
+.terms{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.terms div{padding:18px 16px 24px 0}
+.terms b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.terms span{font-size:14px;color:var(--mute)}
+/* chapter nav */
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 14px;border-radius:99px;color:var(--mute);min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a.on{background:var(--lil);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+/* spreads */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:28px}
+.big{font:700 clamp(64px,10vw,112px)/.95 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.people{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:420px;margin:18px 0 10px}
+.people svg{width:100%;height:auto}
+.cap{font-size:14px;color:var(--mute)}
+details{border-top:1px solid var(--line);margin-top:18px}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--plum2);padding:14px 0;min-height:44px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:500;flex:none;transition:transform .2s}
+details[open]>summary::before{content:"–"}
+details>div{padding:0 0 10px 36px;color:var(--ink)}
+summary:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* journey grid */
+.jour{margin-top:30px;border:1px solid var(--line);border-radius:3px;background:var(--card);padding:clamp(14px,2.4vw,26px)}
+.jrow{display:grid;grid-template-columns:200px repeat(5,minmax(0,1fr));gap:6px;align-items:center;padding:8px 0}
+.jrow+.jrow{border-top:1px solid var(--line)}
+.jh{font-size:13.5px;color:var(--mute);font-weight:600;text-align:center}
+.jl{font-size:14.5px;font-weight:600;line-height:1.3}.jl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{grid-column:var(--s)/var(--e);height:34px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.b-old{background:#8a8278}.b-adv{background:var(--coral)}.b-vis{background:repeating-linear-gradient(135deg,#b8894a 0 8px,#d9b47a 8px 16px)}
+/* bars */
+.hb{margin:10px 0 16px}.hb .t{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.hb .t b{font-variant-numeric:tabular-nums}
+.hb .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.hb .fl{height:100%;background:var(--plum2);border-radius:7px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px}
+.step svg{width:100%;height:120px;display:block;margin-bottom:12px}
+.step h3{margin-bottom:8px}.step p{font-size:15.5px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.vs div{border-radius:3px;padding:18px 20px;border:1px solid var(--line);background:var(--card)}
+.vs b{font:700 34px/1.1 Inter,sans-serif;letter-spacing:-.02em;display:block;white-space:nowrap}
+/* proof */
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px}
+.pc .n{font:700 46px/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-bottom:10px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.dots i{width:20px;height:20px;border-radius:50%;background:var(--plum2)}.dots i.off{background:none;border:2px solid var(--line)}
+.x30{display:flex;align-items:flex-end;gap:12px;height:110px;margin:6px 0 12px}.x30 i{display:block;width:44px;border-radius:6px 6px 0 0;background:var(--line)}.x30 i.hi{background:var(--coral)}
+.x30 span{font-size:12.5px;color:var(--mute);display:block;text-align:center}
+/* team */
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:20px;display:flex;gap:14px}
+.mono{flex:none;width:52px;height:52px;border-radius:50%;background:#0a0a0a;color:#d9b47a;display:grid;place-items:center;font:700 18px Inter,sans-serif;letter-spacing:-.02em}
+.tm b{display:block;font-size:16px}.tm em{font-style:normal;font-size:13.5px;color:var(--plum2);font-weight:600;display:block;margin-bottom:6px}.tm p{font-size:15px;color:var(--mute);margin:0}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:clamp(18px,3vw,36px)}
+.calc label{display:block;font-weight:600;font-size:15px;margin:18px 0 8px}.calc label:first-child{margin-top:0}
+.calc label output{float:right;font-weight:600;color:var(--plum2);font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pre button[aria-pressed=true]{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+input[type=range]{width:100%;accent-color:var(--coral);height:44px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.res .mult{font:700 clamp(64px,9vw,104px)/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--coral2)}
+.res .val{font:700 30px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 16px}
+.vbar{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.vbar div{height:22px;border-radius:6px;background:var(--plum2);min-width:4px;transition:width .4s}
+.vbar div.v{background:var(--coral)}
+.math{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:22px}
+th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:600;padding:10px 12px 10px 0;border-bottom:2px solid var(--line)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+/* timeline */
+.tl{position:relative;margin-top:34px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line)}
+.ms{position:relative;padding-top:32px}
+.ms::before{content:"";position:absolute;top:0;left:0;width:21px;height:21px;border-radius:50%;background:var(--bg);border:4px solid var(--plum2)}
+.ms.key::before{border-color:#0a0a0a;background:#d9b47a}
+.ms time{font-weight:700;font-size:15px;white-space:nowrap;display:block}.ms b{display:block;font-weight:600;margin:4px 0}.ms p{font-size:14.5px;color:var(--mute)}
+/* risks */
+.risk{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:4px 20px;margin-top:12px}
+.risk details{border:0;margin:0}
+.risk summary{color:var(--ink);font-size:17px}
+.risk summary::before{color:var(--coral2)}
+.risk .mit{border-left:3px solid var(--plum2);padding-left:12px;margin-top:8px}
+.fine{font-size:13.5px;color:var(--mute)}.fine p{max-width:none}
+.src ol{padding-left:20px;font-size:13.5px;color:var(--mute)}.src li{margin-bottom:4px}
+footer{background:#0a0a0a;color:#bdb5aa;padding:32px max(5vw,16px);font-size:14px}.flogo{display:flex;align-items:center;gap:8px}.flogo svg{width:24px;height:20px;display:block}.flogo b{color:#fff;font-weight:700;letter-spacing:.12em;font-size:15px}footer a{color:#e8d3b0}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+/* interest CTA + form */
+.cta{font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:0;background:#0a0a0a;color:#fff;padding:12px 22px;min-height:44px;border-radius:2px;display:inline-flex;align-items:center;gap:8px}
+.cta:hover{background:#2a2520}.cta.done{background:var(--goldl);color:#0a0a0a}
+.hcta{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hcta small{font-size:14px;color:var(--mute)}
+nav.scroll .cta{margin-left:auto;flex:none;padding:8px 18px;font-size:14px}
+.mbar{display:none}
+@media(max-width:899px){nav.scroll .cta{display:none}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#0a0a0a;color:#e8e2da;font-size:13.5px;box-shadow:0 -6px 20px -10px #0006}
+ .mbar b{color:#fff;display:block;font-size:15px}.mbar .cta{background:var(--goldl);color:#0a0a0a}
+ body{padding-bottom:76px}}
+.intband{background:#0a0a0a;color:#efe7dc}
+.intband .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.intband h2{color:#fff}.intband p{color:#bdb5aa;margin:10px 0 0}.intband .kick{color:var(--goldl)}
+.intband .cta{background:var(--goldl);color:#0a0a0a}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100%);background:var(--bg);color:var(--ink);box-shadow:-20px 0 50px -20px #0008}
+dialog::backdrop{background:#0a0a0a99}
+dialog[open]{animation:slin .25s ease-out}
+@keyframes slin{from{transform:translateX(40px);opacity:0}}
+.dlg{display:flex;flex-direction:column;min-height:100%}
+.dh{background:var(--lil);border-bottom:1px solid var(--line);padding:22px 24px 18px;position:relative}
+.dh h2{font-size:26px;max-width:none;padding-right:40px}.dh p{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;cursor:pointer;border-radius:2px}
+.db{padding:20px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.fl label,.fl legend{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.fl input[type=text],.fl input[type=email],.fl textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+.fl input:focus,.fl textarea:focus{outline:none;border-color:var(--plum2);box-shadow:0 0 0 3px #d9b47a55}
+.fl textarea{resize:vertical;min-height:84px}
+fieldset{border:0;padding:0;margin:0}
+.amts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.amt{position:relative}
+.amt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.amt span{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:2px;font-size:15px;font-weight:500;white-space:nowrap}
+.amt span::before{content:"";flex:none;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:2px;background:var(--bg)}
+.amt input:checked+span{border-color:#0a0a0a;background:var(--lil)}
+:root[data-theme=dark] .amt input:checked+span{border-color:var(--goldl)}
+.amt input:checked+span::before{background:#0a0a0a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 6' fill='none' stroke='%23d9b47a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border-color:#0a0a0a}
+.amt input:focus-visible+span{outline:3px solid var(--goldl);outline-offset:2px}
+.cnt{font-size:12.5px;color:var(--mute);text-align:right;margin-top:4px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{font-size:14px;padding:10px 12px;border-left:3px solid var(--plum2);background:var(--lil)}
+.thanks{padding:40px 24px;text-align:left}
+.thanks .tick{width:56px;height:56px;border-radius:50%;background:#0a0a0a;display:grid;place-items:center;margin-bottom:18px}
+.thanks h3{font-size:26px;margin-bottom:10px}
+.fb textarea{font:13.5px/1.5 Inter,sans-serif;width:100%;min-height:150px;padding:10px;border:1px solid var(--line);background:var(--lil);color:var(--ink);border-radius:2px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;height:auto;max-height:92vh;box-shadow:0 -20px 50px -20px #0008}
+ @keyframes slin{from{transform:translateY(40px);opacity:0}}.amts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.mut{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mut{animation:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.team,.proof{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tl{grid-template-columns:minmax(0,1fr);gap:4px}.tl::before{left:9px;right:auto;top:0;bottom:0;width:3px;height:auto}.ms{padding:0 0 18px 38px}}
+@media(max-width:760px){.hgrid,.two,.calc{grid-template-columns:minmax(0,1fr)}.cells{max-width:440px;margin:0 auto}.steps,.vs{grid-template-columns:minmax(0,1fr)}
+ .jrow{grid-template-columns:repeat(5,minmax(0,1fr))}.jrow .jl{grid-column:1/-1}.jrow.hd>span:first-child{display:none}.jh{font-size:11.5px}.bar{font-size:0;height:22px;grid-column:calc(var(--s) - 1)/calc(var(--e) - 1)}}
+@media(max-width:600px){.terms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.team,.proof{grid-template-columns:minmax(0,1fr)}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+
+figure.cells{margin:0}
+.alert{margin-top:18px;padding:12px 14px;border-left:3px solid var(--goldl);background:var(--card);font-size:15px;max-width:60ch}.alert a{color:var(--plum2);font-weight:600}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.facts div{background:var(--lil);border:1px solid var(--line);padding:18px;border-radius:3px}
+.facts b{display:block;font:700 34px/1.1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum2);margin-bottom:4px}
+.facts span{font-size:14px;color:var(--mute)}
+.arr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:end;height:280px;margin:30px 0 0;border-bottom:2px solid var(--line)}
+.arr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.arr b{font-size:16px;margin-bottom:6px;white-space:nowrap}
+.arr i{display:block;background:var(--ink);border-radius:3px 3px 0 0}
+.arr i.t{background:repeating-linear-gradient(135deg,#b8894a 0 8px,#d9b47a 8px 16px)}
+.arrl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;text-align:center;font-size:13px;color:var(--mute);margin:8px 0 14px}
+.lk{border:1px solid var(--line);background:var(--card);padding:14px 18px;position:relative;margin-bottom:26px;border-radius:3px}
+.lk::after{content:"";position:absolute;left:28px;bottom:-27px;width:2px;height:26px;background:var(--goldl)}
+.lk:last-child{margin-bottom:0}.lk:last-child::after{display:none}
+.lk b{display:block}.lk span{font-size:14px;color:var(--mute)}
+.lk.you{background:#0a0a0a;color:#fff;border-color:#0a0a0a}.lk.you span{color:#bdb5aa}
+.lk.co{border:2px solid var(--goldl)}
+.rules{border-top:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.rgrid div{border-top:3px solid var(--goldl);padding-top:14px}.rgrid h3{font-size:19px;margin-bottom:8px}.rgrid p{font-size:15px;color:var(--mute)}
+.src a{color:var(--plum2)}
+@media(max-width:760px){.rgrid,.facts{grid-template-columns:minmax(0,1fr)}.arr,.arrl{gap:8px}.arr{height:220px}.arr b{font-size:13px}.arrl{font-size:11.5px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 34 28"><path d="M17 1 C15 10 9 18 3 27 C9 24 13 22 15.5 22 Z" fill="#d9b47a"/><path d="M17 1 C19 10 25 18 31 27 C25 24 21 22 18.5 22 Z" fill="#b8894a"/></symbol>
+</defs></svg>
+<header class="bar"><div class="wrap">
+  <a class="brand" aria-label="Spyre Vantage Club" href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg><b class="word">SPYRE</b><span>VANTAGE CLUB</span></a>
+  <nav><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ" aria-current="page">Offerings</a><a href="#">My investments</a><a href="#">Reports</a><a href="#">Account</a></nav>
+</div></header>
+<section class="hero">
+  <div class="crumb"><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← All offerings</a></div>
+  <div class="hgrid">
+    <div>
+      <span class="tag">Pre-IPO secondary · Artificial intelligence · Updated Dec 3, 2026</span>
+      <h1>A seat in the maker of Kimi, 22% below its last private round</h1>
+      <p class="lede">Moonshot AI builds Kimi, a family of open-weight AI models that compete with the best from the US. A Singapore family office is selling about $2.4 million of Moonshot preferred shares at a $39 billion valuation. That's 22% below the $50 billion pre-money price of Moonshot's final private round, ahead of a planned Hong Kong IPO.</p>
+      <div class="alert"><b>Pending legal review.</b> US and Chinese rules may limit who can invest in this offer. <a href="#rules">See eligibility</a></div>
+      <div class="hcta"><button class="cta" data-open>Express interest</button><small>Non-binding · Request more information</small></div>
+    </div>
+    <figure class="cells" aria-label="Chart: Moonshot's private valuations from $2.5B in February 2024 to $50B pre-money in October 2026, with this offer at $39B"><svg id="hero" viewBox="0 0 440 400" role="img"></svg></figure>
+  </div>
+  <div class="terms">
+    <div><b>$39B</b><span>Offer valuation</span></div>
+    <div><b>$76.44</b><span>Price per share</span></div>
+    <div><b>~$2.4M</b><span>Block size</span></div>
+    <div><b>0% / 5%</b><span>Management fee / carry</span></div>
+  </div>
+</section>
+
+<nav class="scroll" id="nav">
+  <a href="#company">The company</a><a href="#growth">Growth</a><a href="#deal">The deal</a><a href="#ipo">Path to IPO</a><a href="#returns">Returns</a><a href="#rules">Eligibility</a><a href="#risks">Risks</a><a href="#terms">Terms</a><button class="cta" data-open>Express interest</button>
+</nav>
+
+<main>
+<section class="band" id="company"><div class="wrap">
+  <div class="kick">The company</div>
+  <h2>China's open-weight challenger to the US frontier labs</h2>
+  <div class="two">
+    <div>
+      <p>Moonshot AI was founded in Beijing in March 2023 by Yang Zhilin, Zhou Xinyu and Wu Yuxin. Yang studied at Tsinghua and did research at Google and Meta before starting the company.</p>
+      <p>In July 2026 it released <b>Kimi K3</b>, a 2.8-trillion-parameter model with a one-million-token context window. It is the largest open-weight model released to date, meaning anyone can download and run it. One industry tracker ranks it behind only Anthropic's Claude Fable 5 and OpenAI's GPT-5.6 overall.</p>
+      <details><summary>Read more: how Moonshot makes money</summary><div>
+        <p>Moonshot sells Kimi subscriptions to consumers and teams, enterprise plans, and pay-per-use access to its models for developers. It also shares revenue with cloud providers such as Fireworks AI, Together AI and AWS Bedrock, which host Kimi for their own customers.</p>
+        <p>The K3 licence requires any company hosting the model commercially with more than $20 million in 12-month revenue to sign a separate agreement with Moonshot. Overseas revenue overtook domestic revenue in February 2026, and more than 70% of new users after K3's launch came from outside China.</p>
+      </div></details>
+    </div>
+    <div class="facts">
+      <div><b>2.8T</b><span>Parameters in Kimi K3, the largest open-weight model released</span></div>
+      <div><b>1M</b><span>Token context window: about 1,500 pages read at once</span></div>
+      <div><b>&gt;70%</b><span>Share of new users from outside China after K3's launch</span></div>
+      <div><b>$8B+</b><span>Raised from Alibaba, Tencent, IDG, HongShan, Meituan, China Mobile and China's national AI fund</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lil" id="growth"><div class="wrap">
+  <div class="kick">Growth</div>
+  <h2>Annual recurring revenue rose tenfold in five months</h2>
+  <p class="lede">Reported figures from people familiar with the company. Moonshot has not disclosed margins or profits.</p>
+  <div class="arr" id="arr"></div>
+  <p class="cap">Annual recurring revenue (ARR), US$. December is the company's year-end target, not a result.</p>
+  <details><summary>Read more: what these numbers do and don't show</summary><div>
+    <p>ARR is a forward-looking run rate, not revenue earned over a full year. Moonshot's figures come from investor updates reported in the press and have not been audited. No reporting so far discloses Moonshot's gross margin, operating profit or the cost of serving its models, which matters because open-weight models are harder to monetize than closed ones.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="deal"><div class="wrap">
+  <div class="kick">The deal</div>
+  <h2>A small block, priced below the last round to sell quickly</h2>
+  <div class="two">
+    <div>
+      <p>The seller is a Singapore family office that holds 31,829 Moonshot <b>Series C+ preferred shares</b>. Investors would buy units in an Australian unit trust that sits above it, at $76.44 per share, or about $2.43 million for the whole block.</p>
+      <p>The price values Moonshot at about $39 billion, 22% below the $50 billion pre-money valuation of Moonshot's final private round, which closed in October. The seller says no consents are needed for the transfer other than the unit trust's general partner's.</p>
+      <details><summary>Read more: what "0/5" and "L2" mean</summary><div>
+        <p><b>0/5</b> means the vehicle charges no annual management fee and takes 5% of any profit (carried interest) when the investment is sold. That is lighter than the common 2% fee and 20% carry.</p>
+        <p><b>L2</b> means the investment sits two layers above the shares. The family office (layer 1) owns the shares, and the Australian unit trust (layer 2) holds an interest in it. Each layer adds a manager to rely on, possible costs, and distance from company information. Whether Spyre investors come in directly at layer 2 or through a Spyre vehicle on top is still to be confirmed.</p>
+      </div></details>
+    </div>
+    <div class="chain" aria-label="Ownership chain">
+      <div class="lk you"><b>Spyre investors</b><span>Vehicle and minimum to be confirmed</span></div>
+      <div class="lk"><b>L2 · Australian unit trust</b><span>0% fee, 5% carry · GP consent to transfer</span></div>
+      <div class="lk"><b>L1 · Singapore family office</b><span>Holds the shares</span></div>
+      <div class="lk co"><b>Moonshot AI</b><span>31,829 Series C+ preferred shares</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lil" id="ipo"><div class="wrap">
+  <div class="kick">Path to IPO</div>
+  <h2>A Hong Kong listing is targeted for early 2027</h2>
+  <div class="tl" id="tl"></div>
+  <p class="cap" style="margin-top:14px">Dates come from press reports and regulatory notices and could slip. Moonshot has also reportedly looked at a dual listing in Hong Kong and Shanghai.</p>
+</div></section>
+
+<section class="band" id="returns"><div class="wrap">
+  <div class="kick">Potential returns</div>
+  <h2>The return depends on where Moonshot lists, and when you can sell</h2>
+  <p class="lede">Try different listing values. Hong Kong's two listed AI-model companies have fallen sharply from their peaks, so include downside cases.</p>
+  <div class="calc">
+    <div>
+      <label>Scenario</label>
+      <div class="pre" id="pre"><button data-v="27">Down 30% · $27B</button><button data-v="50">Last round · $50B</button><button data-v="75">IPO · $75B</button><button data-v="100">IPO · $100B</button></div>
+      <label for="ex">Value when you sell <output id="exo"></output></label>
+      <input type="range" id="ex" min="0" max="1000" step="1">
+      <label for="dil">Dilution from the IPO <output id="dilo"></output></label>
+      <input type="range" id="dil" min="0" max="30" step="1" value="8">
+      <label for="inv">Your investment (USD)</label>
+      <input type="number" id="inv" min="50000" max="2433000" step="50000" value="250000" inputmode="numeric">
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="cap">Illustrative multiple, after the 5% carry</div>
+      <div class="mult" id="mult"></div>
+      <div class="val" id="val"></div>
+      <div class="vbar"><div id="b1"></div><div class="v" id="b2"></div></div>
+      <div class="math" id="math"></div>
+      <p class="cap" style="margin-top:10px">Illustrative only, not a forecast. Assumes no management fee and 5% carry on profit; excludes any Spyre vehicle fees, trust and family-office expenses, taxes, and currency effects. Shares are usually locked up for a period after an IPO.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:44px">How Moonshot compares</h3>
+  <table class="stack"><thead><tr><th>Company</th><th>Status</th><th class="num">Value</th><th class="num">ARR</th></tr></thead><tbody>
+    <tr><td><b>Moonshot AI (this offer)</b></td><td>Private · secondary</td><td class="num">$39B</td><td class="num">$1B+ (Aug)</td></tr>
+    <tr><td>Moonshot AI final private round</td><td>Private · Oct 2026</td><td class="num">$50B pre-money</td><td class="num">$1B+ (Aug)</td></tr>
+    <tr><td>Zhipu (Z.ai)</td><td>Listed, Hong Kong</td><td class="num">~$22B (Nov 27)</td><td class="num">$1.6B (Aug)</td></tr>
+    <tr><td>MiniMax</td><td>Listed, Hong Kong</td><td class="num">~$5B (Nov 27)</td><td class="num">$0.8B (Aug)</td></tr>
+  </tbody></table>
+  <p class="cap" style="margin-top:10px">Listed values converted from Hong Kong dollars at about 7.8 per US dollar. Zhipu peaked above HK$1.3 trillion in June; MiniMax is down about 90% from its peak.</p>
+</div></section>
+
+<section class="band rules" id="rules"><div class="wrap">
+  <div class="kick">Eligibility</div>
+  <h2>Who can invest is still being reviewed by counsel</h2>
+  <div class="rgrid">
+    <div><h3>US rules in force today</h3><p>Since January 2, 2025, Treasury's outbound investment rules have barred, or required notice of, investments by US persons in Chinese companies that develop advanced AI. They also cover US persons who knowingly direct such deals for others. Treasury issued its first penalty under the program in October 2026.</p></div>
+    <div><h3>A broader US ban proposed</h3><p>On October 22, 2026, Treasury proposed rules under the COINS Act that would bar US investment in Chinese companies developing any AI system. Comments close December 7, 2026, and the final rule is due by mid-March 2027.</p></div>
+    <div><h3>China's own approvals</h3><p>Beijing has reportedly told Moonshot and other leading AI companies to get government approval before accepting US capital. Moonshot is also moving its corporate structure onshore ahead of its IPO.</p></div>
+  </div>
+  <p class="cap" style="margin-top:18px">This offer will be shown only to investors whom counsel confirms are eligible. It may not be available to US persons.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap">
+  <div class="kick">Key risks</div>
+  <h2>What could go wrong</h2>
+  <p class="lede">This is an illiquid, early-stage investment in a foreign private company, and investors could lose their entire investment.</p>
+  <div id="riskg"></div>
+</div></section>
+
+<section class="band lil" id="terms"><div class="wrap">
+  <div class="kick">Deal terms</div>
+  <h2>The offer at a glance</h2>
+  <table class="stack"><thead><tr><th>Term</th><th>Detail</th></tr></thead><tbody id="termt"></tbody></table>
+  <p class="cap" style="margin-top:10px">Terms as described by the seller; not yet independently verified.</p>
+</div></section>
+
+<section class="band intband" id="interest"><div class="wrap">
+  <div><div class="kick">Next step</div><h2>Interested in Moonshot AI?</h2><p>Tell us roughly how much you're considering and what you'd like to know. A member of the Spyre team will follow up once eligibility is confirmed. It's non-binding.</p></div>
+  <button class="cta" data-open>Express interest</button>
+</div></section>
+
+<section class="band fine"><div class="wrap">
+  <details class="src"><summary>Sources</summary><div><ol id="srcl"></ol></div></details>
+  <details open><summary>Important information</summary><div>
+  <p>This page is provided by Spyre, LLC and its affiliates (together, "Spyre") on a confidential basis, for discussion purposes only, to persons Spyre reasonably believes are accredited investors. It is not an offer to sell, or a solicitation of an offer to buy, any security, and no offer will be made to any person for whom the investment would be unlawful, including under US outbound investment rules or Chinese regulations. Any offer will be made only through the definitive offering and subscription documents of the relevant vehicle, which contain additional information, including risk factors, fees, expenses and conflicts of interest, and which control in the event of any inconsistency. Interests have not been registered under the Securities Act of 1933 or any state or foreign securities laws, are offered in reliance on exemptions from registration, and are subject to restrictions on transfer. An investment is speculative and illiquid, involves a high degree of risk, including currency, tax and foreign-regulatory risk, and is suitable only for investors who can bear the loss of their entire investment. This page contains forward-looking statements, including illustrative exit values and returns and expected IPO timing, that rest on assumptions which may prove incorrect; illustrative returns are not projections or guarantees, and actual results may differ materially. Information about Moonshot AI and third parties comes from press reports, the seller and public sources believed to be reliable but has not been independently verified, and Spyre makes no representation as to its accuracy or completeness. Nothing herein is investment, legal, tax or accounting advice; prospective investors should consult their own advisors. Securities offered through [Broker-dealer], member FINRA/SIPC. This page may not be reproduced or distributed without Spyre's prior written consent.</p>
+  </div></details>
+</div></section>
+</main>
+
+<div class="mbar" role="region" aria-label="Express interest"><span><b>Moonshot AI secondary</b>~$2.4M block · Non-binding</span><button class="cta" data-open>Express interest</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg">
+  <div class="dh"><div class="kick" style="margin-bottom:6px">Moonshot AI secondary</div><h2 id="dlgt">Express interest</h2><p id="dlgsub">Share your details and a member of the Spyre team will follow up with more information.</p><button class="x" id="x" aria-label="Close">×</button></div>
+  <form class="db" id="frm" novalidate>
+    <div class="fl"><label for="fn">Full name</label><input type="text" id="fn" name="name" autocomplete="name" required maxlength="120"></div>
+    <div class="fl"><label for="fe">Email address</label><input type="email" id="fe" name="email" autocomplete="email" required maxlength="160"></div>
+    <fieldset class="fl"><legend>Potential investment amount</legend><div class="amts" id="amts"></div></fieldset>
+    <div class="fl"><label for="fq">Questions <span style="font-weight:400;color:var(--mute)">(optional)</span></label><textarea id="fq" name="questions" maxlength="600" rows="3" placeholder="Anything you'd like us to cover"></textarea><div class="cnt" id="cnt">0 / 600</div></div>
+    <div class="msg" id="err" hidden></div>
+    <button class="cta" type="submit" id="sub" style="justify-content:center">Submit interest</button>
+    <p class="note">Indicating interest is non-binding and is not an offer, or a commitment, to invest. Your details go only to the Spyre team. Any investment is made solely through the relevant offering documents, and only by investors confirmed as eligible.</p>
+  </form>
+  <div class="thanks" id="thx" hidden><div class="tick"><svg width="26" height="26" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d9b47a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Thank you</h3><p id="thxp">We've received your interest in Moonshot AI. A member of the Spyre team will be in touch shortly.</p><button class="cta" id="edit" style="margin-top:10px;background:none;color:var(--ink);border:1.5px solid var(--line)">Update my response</button></div>
+  <div class="db fb" id="fb" hidden><p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at [Investor relations email].</p><textarea id="fbt" readonly aria-label="Your interest details"></textarea><button class="cta" id="cp">Copy details</button><button class="cta" id="back" style="background:none;color:var(--ink);border:1.5px solid var(--line)">Back to the form</button></div>
+</div></dialog>
+
+<footer><div class="wrap"><span class="flogo"><svg aria-hidden="true"><use href="#logo"/></svg><b>SPYRE</b></span><span>CONFIDENTIAL · Spyre Vantage Club</span><a href="https://claude.ai/artifact/WTjRW34Suu8CFc6FdNH8LZ">← Back to all offerings</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* hero valuation staircase */
+const V=[['Feb 24',2.5],['Dec 25',4.3],['Feb 26',10],['May 26',20],['Jul 26',35],['Oct 26',50]];
+const X0=46,BW=46,GAP=16,BASE=340,TOP=70,MAX=55,y=v=>BASE-(v/MAX)*(BASE-TOP);
+let h='<text x="30" y="34" fill="#efe6d8" font-size="15" font-weight="600" font-family="Inter,sans-serif">Moonshot private valuations</text><text x="30" y="54" fill="#b8ada0" font-size="13" font-family="Inter,sans-serif">US$ billions, by round</text>';
+h+=`<line x1="30" y1="${BASE}" x2="420" y2="${BASE}" stroke="#4d443a" stroke-width="1.5"/>`;
+V.forEach(([d,v],i)=>{const x=X0+i*(BW+GAP),t=y(v);h+=`<rect x="${x+3}" y="${t+4}" width="${BW}" height="${BASE-t-4}" fill="#000" opacity=".35"/><rect x="${x}" y="${t}" width="${BW}" height="${BASE-t}" rx="2" fill="${i===5?'#efe6d8':'#5a5045'}"/><rect x="${x}" y="${t}" width="6" height="${BASE-t}" fill="#fff" opacity=".12"/><text x="${x+BW/2}" y="${t-8}" text-anchor="middle" fill="#efe6d8" font-size="14" font-weight="600" font-family="Inter,sans-serif">$${v}B</text><text x="${x+BW/2}" y="${BASE+20}" text-anchor="middle" fill="#b8ada0" font-size="12.5" font-family="Inter,sans-serif">${d}</text>`});
+const oy=y(39);h+=`<line x1="30" y1="${oy}" x2="420" y2="${oy}" stroke="#d9b47a" stroke-width="2.5" stroke-dasharray="7 5"/><text x="34" y="${oy-10}" fill="#d9b47a" font-size="15" font-weight="700" font-family="Inter,sans-serif">This offer · $39B</text><text x="${X0+5*(BW+GAP)+BW/2}" y="${BASE+36}" text-anchor="middle" fill="#b8ada0" font-size="11" font-family="Inter,sans-serif">pre-money</text>`;
+$('hero').innerHTML=h;
+
+/* ARR */
+const R=[['Mar 2026',100],['Apr 2026',200],['Jun 2026',300],['Aug 2026',1000],['Dec 2026 target',2000,1]];
+const fm=v=>v>=1000?'$'+(v/1000)+'B':'$'+v+'M';
+$('arr').innerHTML=R.map(([d,v,t])=>`<div><b>${fm(v)}</b><i class="${t?'t':''}" style="height:${v/2000*82}%"></i></div>`).join('');
+$('arr').insertAdjacentHTML('afterend','<div class="arrl">'+R.map(([d])=>`<span>${d}</span>`).join('')+'</div>');
+
+/* timeline */
+const tl=[['Sept 2026','Confidential Hong Kong IPO filing','Reported by Reuters.',0],['Nov 2026','Corporate restructuring','Moving its structure onshore to prepare for listing.',0],['Dec 7, 2026','US comment period closes','On Treasury’s proposed AI investment ban.',0],['Q1 2027','Hong Kong IPO targeted','Reported raise of up to $5B.',1],['Mid-Mar 2027','US final rule due','Sets who can hold Chinese AI investments.',1]];
+$('tl').innerHTML=tl.map(([d,t,w,k])=>`<div class="ms${k?' key':''}"><time>${d}</time><b>${t}</b><p>${w}</p></div>`).join('');
+
+/* risks */
+const risks=[['US and Chinese regulation','US outbound investment rules already restrict US investment in Chinese AI developers, and a proposed rule would ban it. China reportedly requires approval before Moonshot takes US capital. Either could limit who may invest, and possibly later transfers.','Counsel will confirm eligibility before the offer is shown to any investor.'],
+['Valuation against listed peers','On November 27, Zhipu was valued at about $22B and MiniMax at about $5B in Hong Kong, both below this offer’s $39B. MiniMax is down about 90% from its peak. A listing could price below the last private round.','The entry price is 22% below Moonshot’s final private round.'],
+['Two-layer vehicle','Investors would rely on the managers of an Australian unit trust and a Singapore family office, with limited information about the company and possible extra costs and tax withholding.','To confirm: both vehicles’ documents, proof of the share holding, and tax advice on the trust.'],
+['Corporate restructuring','Moonshot is unwinding its offshore structure before listing. What the Series C+ preferred shares become, and how the family office’s holding carries through, must be confirmed.','Verify the holding against the company’s register or with its counsel before closing.'],
+['IPO timing and lock-up','The listing needs regulatory approvals and could slip. Pre-IPO shares are usually locked up for a period after listing, so investors may not be able to sell straight away.',null],
+['Competition and economics','DeepSeek, Zhipu, MiniMax and US labs compete hard on price and performance. Open-weight models are hard to monetize, and Moonshot has not disclosed its margins.',null],
+['Disputes over model training','Anthropic has publicly accused Moonshot, DeepSeek and MiniMax of copying outputs from its Claude models to train their own. Washington is also weighing curbs on using Chinese models.',null]];
+$('riskg').innerHTML=risks.map(([t,r,m])=>`<div class="risk"><details><summary>${t}</summary><div><p>${r}</p>${m?`<p class="mit"><b>Mitigant:</b> ${m}</p>`:''}</div></details></div>`).join('');
+
+/* terms */
+const terms=[['Company','Moonshot AI (Beijing Moonshot AI Technology Co.), founded 2023, Beijing'],['Security','31,829 Series C+ preferred shares, held by the L1'],['Price','$76.44 per share (~$39B valuation)'],['Block size','~$2.43M'],['Reference price','$50B pre-money, final private round (Oct 2026)'],['Vehicle','L2: Australian unit trust, investing through L1: a Singapore family office'],['Fees','0% management fee / 5% carried interest (L2)'],['Transfer consents','General partner of the L2 only (per seller)'],['Spyre vehicle and fees','[TBD]'],['Minimum investment','[TBD]'],['Closing','[TBD]: priced to sell quickly'],['Eligibility','Subject to counsel review of US outbound investment rules and Chinese approvals']];
+$('termt').innerHTML=terms.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+/* sources */
+const src=[['Moonshot AI website','https://www.moonshot.ai/'],['The Next Web: $20bn valuation and ARR, May 7, 2026','https://thenextweb.com/news/moonshot-ai-20bn-valuation-kimi-meituan-china-mobile'],['The Star: Series C at $4.3B, Jan 5, 2026','https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report'],['Dealroom: $10B round and distillation allegation','https://dealroom.co/news/126801-moonshot-ai-targets-18b-valuation-as-china-s-ai-race-heats-up/'],['Dealroom: $35B round, $50B pre-money plan, Jul 29, 2026','https://dealroom.co/news/141770-moonshot-ai-hits-35b-valuation-on-3-5b-raise-eyes-50b-ahead-of-ipo/'],['Calcalist / Bloomberg: $50B round, IPO up to $5B','https://www.calcalistech.com/ctechnews/article/r1me2gzsze'],['Bloomberg Tax: early 2027 IPO, Oct 6, 2026','https://news.bloombergtax.com/capital-markets/moonshot-said-to-eye-early-2027-ipo-after-value-hits-50-billion'],['DealStreetAsia: confidential Hong Kong filing','https://www.dealstreetasia.com/stories/moonshot-hong-kong-ipo-494042/'],['Dealroom: ARR above $1B in August, peers’ ARR','https://dealroom.co/news/150291-moonshot-ai-eyes-2b-annualized-revenue-as-kimi-k3-lifts-sales/'],['Sacra: Moonshot company profile and restructuring','https://sacra.com/c/moonshot-ai/'],['Sacra: Moonshot AI vs. DeepSeek','https://sacra.com/research/moonshot-ai-vs-deepseek/'],['36Kr: K3 licence terms','https://eu.36kr.com/en/p/3978923620177539'],['VentureBeat: Kimi K3 launch and founder','https://venturebeat.com/technology/chinas-moonshot-ai-releases-kimi-k3-the-largest-open-source-model-ever-rivaling-top-u-s-systems'],['Clay: funding history and investors','https://clay.com/dossier/moonshot-ai-funding'],['RootData: Zhipu and MiniMax market values, Nov 27, 2026','https://www.rootdata.com/news/846964'],['36Kr: MiniMax down ~90% from peak','https://eu.36kr.com/en/p/4073517286659974'],['Pillsbury: Treasury’s COINS Act proposed rule','https://www.pillsburylaw.com/en/news-and-insights/treasury-proposed-rule-implement-coins-act.html'],['A&O Shearman: final rule due mid-March 2027','https://www.aoshearman.com/en/insights/treasury-proposes-significant-expansion-of-us-outbound-investment-security-program'],['Davis Polk: outbound investment rule effective Jan 2, 2025','https://www.davispolk.com/index%2Ephp/insights/client-update/final-outbound-investment-rule-released'],['The Next Web: China’s approval for US investment','https://thenextweb.com/news/china-us-investment-ai-startups-approval'],['Return math: exit value ÷ $39B, less assumed IPO dilution, less 5% carry on profit',null]];
+$('srcl').innerHTML=src.map(([t,u])=>`<li>${u?`<a href="${u}">${t}</a>`:t}</li>`).join('');
+
+/* returns calculator */
+const BASEV=39,MIN=10,MAXV=150;
+const toV=p=>MIN*Math.pow(MAXV/MIN,p/1000),toP=v=>Math.round(1000*Math.log(v/MIN)/Math.log(MAXV/MIN));
+const fB=v=>'$'+(v>=10?Math.round(v):v.toFixed(1))+'B';
+const fM=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace(/0$/,'')+'M':'$'+Math.round(v/1e3)+'K';
+const ex=$('ex'),dil=$('dil'),inv=$('inv');
+function upd(){
+  const v=toV(+ex.value),d=+dil.value/100,i=Math.min(2433000,Math.max(50000,+inv.value||250000));
+  const raw=v/BASEV,g=raw*(1-d),n=g>1?1+(g-1)*0.95:g,val=i*n;
+  $('exo').textContent=fB(v);$('dilo').textContent=Math.round(d*100)+'%';
+  $('mult').textContent=n.toFixed(2)+'×';
+  $('val').textContent=fM(i)+' → '+fM(val);
+  const mx=Math.max(val,i);$('b1').style.width=(i/mx*100)+'%';$('b2').style.width=(val/mx*100)+'%';
+  $('math').textContent=fB(v)+' ÷ $39B = '+raw.toFixed(2)+'× · after '+Math.round(d*100)+'% dilution = '+g.toFixed(2)+'× · after 5% carry = '+n.toFixed(2)+'×';
+  for(const b of document.querySelectorAll('#pre button'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-v)<.05?'true':'false');
+}
+ex.value=toP(75);
+ex.addEventListener('input',upd);dil.addEventListener('input',upd);inv.addEventListener('input',upd);
+for(const b of document.querySelectorAll('#pre button'))b.addEventListener('click',()=>{ex.value=toP(+b.dataset.v);upd()});
+upd();
+
+/* interest form */
+const AMTS=['Under $500K','$501K – $5M','$5M – $10M','$10M +'];
+$('amts').innerHTML=AMTS.map((a,i)=>`<label class="amt"><input type="radio" name="amount" value="${a}" ${i?'':'required'}><span>${a}</span></label>`).join('');
+const dlg=$('dlg'),frm=$('frm'),err=$('err');
+let db=null,uid=null,prior=null;
+const view=v=>{frm.hidden=v!=='form';$('thx').hidden=v!=='thx';$('fb').hidden=v!=='fb'};
+const openD=()=>{err.hidden=true;view(prior&&!frm.dataset.editing?'thx':'form');try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}setTimeout(()=>{if(!frm.hidden)$('fn').focus()},60)};
+for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',openD);
+$('x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('fq').addEventListener('input',e=>{$('cnt').textContent=e.target.value.length+' / 600'});
+$('edit').addEventListener('click',()=>{frm.dataset.editing='1';view('form')});
+$('back').addEventListener('click',()=>view('form'));
+$('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('fbt').value);e.target.textContent='Copied'}catch(_){$('fbt').select();e.target.textContent='Select all and copy'}});
+const fill=d=>{$('fn').value=d.name||'';$('fe').value=d.email||'';$('fq').value=d.questions||'';$('cnt').textContent=$('fq').value.length+' / 600';for(const r of frm.amount)r.checked=r.value===d.amount};
+const shared=()=>{for(const b of document.querySelectorAll('[data-open]')){b.textContent='Interest shared ✓';b.classList.add('done')}
+  if(prior){const d=new Date(prior.submittedAt);$('thxp').textContent='We received your interest'+(isNaN(d)?'':' on '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'}))+' ('+prior.amount+'). A member of the Spyre team will be in touch. You can update your response at any time.'}};
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+(async()=>{try{
+  if(!window.claude?.use)return;
+  db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null;
+  if(db&&uid){const snap=await withTimeout(db.doc('interest/'+uid).get(),10000);if(snap.exists){prior=snap.data();fill(prior);shared()}}
+}catch(e){}})();
+frm.addEventListener('submit',async e=>{
+  e.preventDefault();err.hidden=true;
+  const rec={name:$('fn').value.trim(),email:$('fe').value.trim(),amount:(frm.amount.value||''),questions:$('fq').value.trim(),offer:'Moonshot AI secondary',submittedAt:new Date().toISOString()};
+  const bad=!rec.name?'Please enter your name.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)?'Please enter a valid email address.':!rec.amount?'Please choose a potential investment amount.':'';
+  if(bad){err.textContent=bad;err.hidden=false;return}
+  const sub=$('sub');sub.disabled=true;sub.textContent='Sending…';
+  try{
+    if(!db||!uid)throw{code:'no_db'};
+    await withTimeout(db.doc('interest/'+uid).set(rec),10000);
+    prior=rec;delete frm.dataset.editing;shared();view('thx');
+  }catch(x){
+    $('fbt').value='Moonshot AI secondary: expression of interest\nName: '+rec.name+'\nEmail: '+rec.email+'\nPotential amount: '+rec.amount+(rec.questions?'\nQuestions: '+rec.questions:'');
+    view('fb');
+  }finally{sub.disabled=false;sub.textContent='Submit interest'}
+});
+
+/* chapter highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of links){const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)}
+}
+</script>
+</body>
+</html>
