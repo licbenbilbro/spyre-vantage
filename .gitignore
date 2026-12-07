@@ -9,3 +9,4 @@ compare-output/
 .env.*
 !.env.example
 .DS_Store
+*.bundle
