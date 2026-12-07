@@ -64,3 +64,4 @@ table.data .num { text-align: right; white-space: nowrap; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 table.data td, .tnum { font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { section[data-section] { scroll-margin-top: 72px; } }
