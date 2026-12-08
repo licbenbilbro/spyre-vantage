@@ -1,11 +1,13 @@
 // Node-side loaders for scripts and tests (the site itself uses Astro content collections).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { Offer } from './schema';
 import { Site } from './site-schema';
 
-export const ROOT = new URL('../../', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: pathname keeps %20 for spaces and breaks Windows drive paths.
+export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 export function loadOfferFile(path: string) {
   const raw = parse(readFileSync(path, 'utf8'));

@@ -1,6 +1,5 @@
 ---
-/** /offerings/{slug}: one page per offer with page: true that the viewer may see. */
-import type { GetStaticPaths } from 'astro';
+/** /offerings/{slug}: one page per offer with page: true that the viewer may see; 404 otherwise. */
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
 import StubNotice from '../../components/StubNotice.astro';
@@ -18,19 +17,18 @@ import OtherSections from '../../components/offer/OtherSections.astro';
 import InterestDrawer from '../../components/offer/InterestDrawer.astro';
 import MobileBar from '../../components/offer/MobileBar.astro';
 import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.astro';
-import { allOffers, canSee, isHiddenFromMembers } from '../../lib/offers';
-import { getViewer } from '../../lib/session';
-import type { Offer } from '../../lib/schema';
+import { findVisiblePage, isHiddenFromMembers } from '../../lib/offers';
 
-export const getStaticPaths = (async () => {
-  const viewer = getViewer();
-  return (await allOffers())
-    .filter((o) => o.page && o.content && canSee(o, viewer))
-    .map((offer) => ({ params: { slug: offer.slug }, props: { offer } }));
-}) satisfies GetStaticPaths;
+export const prerender = false;
 
-const { offer } = Astro.props as { offer: Offer };
-const viewer = getViewer();
+const viewer = Astro.locals.viewer!;
+const offer = await findVisiblePage(Astro.params.slug, viewer);
+if (!offer) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
+// CS-11: audit log of page views per member and offer.
+await Astro.locals.backend.logPageView(viewer, offer.slug);
 const c = offer.content!;
 const name = offer.facts.A1.value ?? offer.slug;
 ---
@@ -39,7 +37,7 @@ const name = offer.facts.A1.value ?? offer.slug;
   {viewer.role === 'staff' && isHiddenFromMembers(offer) && (
     <div class="draft" role="note"><b>{offer.draft ? 'Draft' : 'Staff only'} — not visible to members.</b> Run <code>npm run report {offer.slug}</code> to see what is missing before publishing.</div>
   )}
-  <main id="main" data-offer-page={offer.slug}>
+  <main id="main" data-offer-page={offer.slug} data-track-endpoint="/api/events">
     <Hero offer={offer} />
     <ChapterBar sections={c.sections} />
     {c.sections.map((s) => {

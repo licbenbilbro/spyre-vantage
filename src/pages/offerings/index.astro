@@ -5,12 +5,13 @@ import OfferCard from '../../components/OfferCard.astro';
 import Benefits from '../../components/Benefits.astro';
 import StubNotice from '../../components/StubNotice.astro';
 import { getSite, fill } from '../../lib/site';
-import { getViewer } from '../../lib/session';
 import { visibleOffers, countLine } from '../../lib/offers';
 import { formatDate } from '../../lib/format';
 
+export const prerender = false;
+
 const site = getSite();
-const viewer = getViewer();
+const viewer = Astro.locals.viewer!;
 const offers = await visibleOffers(viewer);
 const c = countLine(offers);
 const count = `${c.open} open ${c.open === 1 ? 'opportunity' : 'opportunities'}${c.review ? ` · ${c.review} in review` : ''} · Updated ${formatDate(c.updated)}`;

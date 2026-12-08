@@ -4,7 +4,7 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 
 ## Build status, decisions and next steps (living section)
 
-*Updated Dec 8, 2026. This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
+*Updated Dec 8, 2026 (Phase 4 started). This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
 
 ### Where the build is
 
@@ -13,18 +13,14 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 | 1. Foundation | Done | Astro 5 + TypeScript strict, tokens, Base layout, Header, Footer, CLAUDE.md, CI workflow. On GitHub at licbenbilbro/spyre-vantage since Dec 8; CI passes. Not deployed yet (see Hosting below). |
 | 2. Content model and home | Done | Zod schema for all 55 facts, site.yaml, home cards from data, `npm run report`. The build fails when a non-draft offer is missing a Required fact or still contains a placeholder. |
 | 3. Offer page | Done | Every section component, the calculator, chapter bar, mobile bar, interest drawer (stand-in back end), Sources and disclaimer. Adventris migrated and compared with the prototype at 1280 px and 390 px. axe reports no serious issues on home or Adventris. |
-| 4. Sign-in and interest | Ready to start | Vercel and Supabase accounts exist. Resend waits for the domain. |
+| 4. Sign-in and interest | Code built and tested; not connected | Server output (Node locally, Vercel adapter on Vercel), sign-in gate, Supabase invite-only email links with member and staff roles, interest API, tracking endpoint, admin CSV, notification and confirmation emails (Resend), security headers, database migration with row-level security, invite script. Everything is tested against a local stand-in and the migration is tested in an in-process Postgres. Next: Ben's account steps in `docs/phase-4-setup.md`, then the first deploy. |
 | 5. Migrate and launch | Not started | Moonshot AI and Etched pages, Lights and Vertical, legal text, real logo, domain. |
 
-Tests: 12 unit tests (schema, readiness counts, calculator maths) and 20 end-to-end tests at desktop and mobile sizes (home, calculator presets, interest submit, persistence, failure fallback, sticky chapter bar, mobile bar, Read more without JavaScript, axe). All pass.
+Tests: 36 unit tests (schema, readiness counts, calculator maths; interest and event validation, CSV escaping, sign-in return URLs, fail-closed back-end choice, emails; and 12 database tests that run the Supabase migration in PGlite and check row-level security, history rows, the rate limit, staff flagging, summaries and export logging). 48 end-to-end tests at desktop and mobile sizes (the original 20, plus the sign-in gate, sign-out and back in, the member view, interest on a second device, the CSV export and formula escaping, API validation and rate limit, event filtering, security headers, no CSP violations, cross-site form posts refused, staff tools, axe on sign-in); 2 more are skipped by design (desktop-only or mobile-only). All pass, on Linux CI and on Ben's Windows machine.
 
-### Stand-ins in use until Phase 4
+### Stand-ins in use
 
-Each of these is in the code and marked STAND-IN, so it is easy to find and replace.
-
--   **Sign-in.** No real auth. The build is made for one role: `STUB_ROLE=staff` (default: drafts and staff-only offers are shown with a banner) or `STUB_ROLE=member` (`npm run build:member`). The member is a fictional "Alex Morgan".
--   **Interest submissions.** Saved in the browser's localStorage only. Nothing reaches a database or an inbox. `?interestFail=1` on an offer URL shows the failure fallback.
--   **Engagement tracking.** Events are collected in the page (`window.__vcEvents`) and not sent anywhere.
+-   **Local back end (development and tests only).** `src/lib/server/local-backend.ts`: a fictional member ("Alex Morgan"), data kept in the server's memory, no emails. The stand-in sign-in page offers "Continue as Spyre staff" or "as a member". It runs only in `npm run dev` or with `VANTAGE_STANDIN=1`, and is refused on Vercel. `?interestFail=1` on an offer URL still shows the failure fallback, with the stand-in only.
 -   **Hosting.** Not deployed. The repo is deliberately not imported into Vercel yet, because importing publishes the site and it has no real sign-in. Every page is noindex and robots.txt disallows everything.
 -   **Logo.** A stand-in mark and wordmark drawn from the supplied PNG (stacked lockup; it can also be arranged horizontally with the icon on the left). Master vector files are needed before launch.
 
@@ -45,15 +41,32 @@ Each of these is in the code and marked STAND-IN, so it is easy to find and repl
     -   **Supabase:** project `spyre-vantage` in Ben's existing paid Supabase organization, which also holds an unrelated project. East US (North Virginia) region. Nobody else is added to that organization; move the project to a Spyre organization before Spyre staff need access.
     -   **Resend:** not set up yet; it needs the sending domain.
     -   **Accounts and billing:** Ben pays personally for now. Rough cost: about \$20 a month while building, about \$45 at launch, plus the domain.
+-   **Phase 4 architecture (Dec 8).**
+    -   Every page now renders on request rather than at build time, so one deployment serves members and staff and each sees only what they may. Locally and in CI the site runs as a Node server; on Vercel the Vercel adapter is used.
+    -   **Fails closed.** Without Supabase settings, a deployment answers every request with "Sign-in is not configured". The stand-in can never run on Vercel.
+    -   **No service-role key on the server.** The site queries the database as the signed-in member, so row-level security limits every request. All writes go through database functions that also keep history rows, summaries and the audit log. Members are created with `npm run invite` on a staff computer.
+    -   **Email links work across devices.** Sign-in links carry a one-time token rather than relying on the browser that asked for them, so a member can request a link on a laptop and open it on a phone. This needs the two Supabase email templates changed (setup guide).
+    -   **Session cookies are httpOnly**, because the browser never talks to Supabase directly.
+    -   **Confirmation email goes to the member's account email**, not the address typed in the form, so the form cannot be used to send email to others. The address typed is in the staff notification. The confirmation wording is a draft for Spyre to review.
+    -   **Security headers** on every response: strict content security policy (same-origin scripts only), HSTS, no framing, noindex, and `no-store` caching so per-member pages are never cached by Vercel's CDN or shown after sign-out.
+    -   **Not built yet:** "invited list" visibility for an offer (H3 `invited`; such offers stay hidden from members), the Spyre dashboard, and a retention job (waits for counsel).
+-   **Astro 5 kept.** Phase 4 stays on Astro 5.18 with `@astrojs/vercel` 9 and `@astrojs/node` 9, the last versions for Astro 5. Moving to a newer Astro is a separate change.
 -   **Investor data policy.** Drafted in `docs/data-policy.md` (Dec 8): what is collected and never collected, where it is stored, who can see it, security, and the retention and legal questions for counsel and the broker-dealer. Not approved.
 
 ### Next steps
 
-**Claude (Phase 4):**
+**Ben (to connect Phase 4; steps in `docs/phase-4-setup.md`):**
 
-1.  Switch Astro to server output with the Vercel adapter; add the sign-in check (middleware) using Supabase invite-only email links, with member and staff roles.
-2.  Database tables for members, interest, events, summaries and the audit log, with row-level security; the interest API, tracking endpoint and admin CSV.
-3.  Then import the repo into Vercel and deploy, members-only from the first deploy.
+1.  Supabase: run the migration, turn off public sign-ups, set the URLs and the two email templates, turn on two-factor sign-in.
+2.  Invite Ben and Rebecca as staff with `npm run invite`.
+3.  Vercel: add the environment variables, then import the repo. Members-only from the first deploy.
+4.  Resend, once the domain exists; then Supabase's SMTP settings so sign-in emails come from the Spyre domain.
+
+**Claude (after the first deploy):**
+
+1.  Check the live sign-in, interest, email and export flows end to end and record the results here.
+2.  "Invited list" visibility (H3) if Spyre needs it before launch.
+3.  Re-export `docs/PRD.docx` (pandoc was not available on Ben's Windows machine on Dec 8).
 
 **Needed from Spyre:**
 

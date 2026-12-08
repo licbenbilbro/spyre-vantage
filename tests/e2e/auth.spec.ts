@@ -1,0 +1,150 @@
+/**
+ * Phase 4: the sign-in gate, roles, the interest API, the admin export and security headers.
+ * Runs against the local stand-in back end; cookies stand in for a signed-in member.
+ */
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, ConsoleMessage } from '@playwright/test';
+
+const BASE = 'http://localhost:4329';
+const OFFER = '/offerings/adventris/';
+const setCookies = (ctx: BrowserContext, cookies: Record<string, string>) =>
+  ctx.addCookies(Object.entries(cookies).map(([name, value]) => ({ name, value, url: BASE })));
+
+test.describe('sign-in gate', () => {
+  test('signed-out visitors are sent to sign-in and the API refuses them', async ({ page, context }) => {
+    await setCookies(context, { vc_dev_signed_out: '1' });
+    await page.goto(OFFER);
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fofferings%2Fadventris/);
+    await expect(page.locator('h1')).toHaveText('Sign in to Vantage Club');
+    expect((await page.request.get('/api/interest?offer=adventris')).status()).toBe(401);
+    expect((await page.request.get('/admin/interest/adventris.csv', { maxRedirects: 0 })).status()).toBe(303);
+  });
+
+  test('sign out, then sign back in as a member and land where you were going', async ({ page }) => {
+    await page.goto('/offerings/');
+    await page.getByRole('button', { name: 'Sign out' }).click({ force: true });
+    await expect(page).toHaveURL(/\/sign-in\?signedOut=1/);
+    await page.goto(OFFER);
+    await expect(page).toHaveURL(/\/sign-in\?next=/);
+    await page.getByRole('button', { name: 'Continue as a member' }).click();
+    // Adventris is a draft, so the member is signed in but gets the 404 page.
+    await expect(page.locator('h1')).toHaveText('Page not found');
+    await page.goto('/offerings/');
+    await expect(page.locator('.stub')).toContainText('member view');
+  });
+});
+
+test.describe('member view', () => {
+  test.beforeEach(async ({ context }) => setCookies(context, { vc_dev_role: 'member' }));
+
+  test('shows only offers published to members', async ({ page }) => {
+    await page.goto('/offerings/');
+    await expect(page.locator('article.card')).toHaveCount(1);
+    await expect(page.locator('article[data-offer="etched"]')).toBeVisible();
+  });
+
+  test('draft offer pages are not found', async ({ page }) => {
+    const res = await page.goto(OFFER);
+    expect(res?.status()).toBe(404);
+    expect((await page.request.get('/api/interest?offer=adventris')).status()).toBe(404);
+  });
+
+  test('cannot export interest or open staff tools', async ({ page }) => {
+    expect((await page.request.get('/admin/interest/adventris.csv')).status()).toBe(404);
+    expect((await page.request.get('/admin')).status()).toBe(404);
+  });
+});
+
+test.describe('interest API', () => {
+  test('a response shows on another device, and staff can export it as CSV', async ({ page, context, browser }) => {
+    await page.goto(OFFER);
+    const res = await page.request.post('/api/interest', {
+      data: { offer: 'adventris', name: 'Alex Morgan', email: 'alex.morgan@example.com', amount: '$5M – $10M', questions: '=HYPERLINK("x")', eligible: true },
+    });
+    expect(res.status()).toBe(200);
+    expect(((await res.json()) as { updated: boolean }).updated).toBe(false);
+
+    // A second browser signed in as the same member sees "Interest shared ✓" (IF-8).
+    const member = (await context.cookies()).find((c) => c.name === 'vc_dev_member')!.value;
+    const other = await browser.newContext();
+    await setCookies(other, { vc_dev_member: member });
+    const p2 = await other.newPage();
+    await p2.goto(OFFER);
+    await expect(p2.locator('[data-open-interest]').first()).toHaveText('Interest shared ✓');
+    await other.close();
+
+    const csv = await page.request.get('/admin/interest/adventris.csv');
+    expect(csv.status()).toBe(200);
+    expect(csv.headers()['content-type']).toContain('text/csv');
+    const text = await csv.text();
+    expect(text).toContain(member);
+    expect(text).toContain(`"'=HYPERLINK(""x"")"`); // formula defused
+  });
+
+  test('rejects a band the offer does not offer, and over-long questions', async ({ page }) => {
+    await page.goto(OFFER);
+    const base = { offer: 'adventris', name: 'Alex Morgan', email: 'alex.morgan@example.com', eligible: true };
+    expect((await page.request.post('/api/interest', { data: { ...base, amount: '$1B' } })).status()).toBe(400);
+    expect((await page.request.post('/api/interest', { data: { ...base, amount: '$5M – $10M', questions: 'x'.repeat(601) } })).status()).toBe(400);
+    expect((await page.request.post('/api/interest', { data: { ...base, amount: '$5M – $10M', email: 'not-an-email' } })).status()).toBe(400);
+  });
+
+  test('limits a member to 5 submissions an hour', async ({ page }) => {
+    await page.goto(OFFER);
+    const data = { offer: 'adventris', name: 'Alex Morgan', email: 'alex.morgan@example.com', amount: '$5M – $10M', eligible: true };
+    for (let i = 0; i < 5; i++) expect((await page.request.post('/api/interest', { data })).status()).toBe(200);
+    expect((await page.request.post('/api/interest', { data })).status()).toBe(429);
+  });
+
+  test('events for unknown offers are dropped and malformed batches refused', async ({ page }) => {
+    await page.goto(OFFER);
+    const at = new Date().toISOString();
+    const ok = await page.request.post('/api/events', { data: { events: [{ name: 'cta_click', offer: 'not-an-offer', session: 's1', at, props: {} }] } });
+    expect(ok.status()).toBe(204);
+    const bad = await page.request.post('/api/events', { data: { events: [{ name: 'drop_table', offer: 'adventris', session: 's1', at }] } });
+    expect(bad.status()).toBe(400);
+    const events = ((await (await page.request.get('/api/events')).json()) as { events: { offer: string }[] }).events;
+    expect(events.some((e) => e.offer === 'not-an-offer')).toBe(false);
+  });
+});
+
+test('staff tools list the CSV exports', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page.getByRole('link', { name: /Adventris: interest/ })).toHaveAttribute('href', '/admin/interest/adventris.csv');
+});
+
+test('sign-in page has no serious accessibility violations', async ({ page, context }) => {
+  await setCookies(context, { vc_dev_signed_out: '1' });
+  await page.goto('/sign-in');
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).analyze();
+  expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+});
+
+test.describe('security', () => {
+  test('pages carry the CS-8 headers and are never cached', async ({ page }) => {
+    const res = await page.goto(OFFER);
+    const h = res!.headers();
+    expect(h['content-security-policy']).toContain("script-src 'self'");
+    expect(h['cache-control']).toBe('private, no-store');
+    expect(h['x-robots-tag']).toContain('noindex');
+    expect(h['x-frame-options']).toBe('DENY');
+  });
+
+  test('the offer page runs under the content security policy without violations', async ({ page }) => {
+    const problems: string[] = [];
+    page.on('console', (m: ConsoleMessage) => {
+      if (m.type() === 'error' && /Content Security Policy|Refused to/i.test(m.text())) problems.push(m.text());
+    });
+    await page.goto(OFFER);
+    await page.locator('[data-open-interest]:visible').first().click();
+    await expect(page.locator('dialog#interest')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('cross-site form posts are refused', async ({ page }) => {
+    await page.goto('/offerings/');
+    const res = await page.request.post('/api/auth/sign-out', { headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, data: 'x=1' });
+    expect(res.status()).toBe(403);
+  });
+});

@@ -1,11 +1,13 @@
-import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { Site } from './site-schema';
+// Bundled into the build (?raw), so the server never reads files at request time: on Vercel
+// the content folder is not there. Scripts and tests use loadSite() in load.ts instead.
+import raw from '../../content/site.yaml?raw';
 
 let cached: Site | undefined;
-/** content/site.yaml, read at build time. */
+/** content/site.yaml, as it was when the site was built. */
 export function getSite(): Site {
-  cached ??= Site.parse(parse(readFileSync(new URL('../../content/site.yaml', import.meta.url), 'utf8')));
+  cached ??= Site.parse(parse(raw));
   return cached;
 }
 

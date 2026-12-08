@@ -31,7 +31,6 @@ test.describe('home', () => {
 test.describe('offer page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(OFFER);
-    await page.evaluate(() => localStorage.clear());
   });
 
   test('calculator presets update the result', async ({ page }) => {
@@ -57,10 +56,10 @@ test.describe('offer page', () => {
     for (const b of await page.locator('[data-open-interest]').all()) await expect(b).toHaveText('Interest shared ✓');
     await page.reload();
     await expect(page.locator('[data-open-interest]').first()).toHaveText('Interest shared ✓');
-    // Stand-in sink (Phase 4 swaps in /api/events); events are batched, so poll.
+    // Events reach /api/events in batches, so poll what the stand-in back end received.
     await expect
-      .poll(() => page.evaluate(() => ((window as unknown as { __vcEvents?: { name: string }[] }).__vcEvents ?? []).map((e) => e.name)), { timeout: 15_000 })
-      .toContain('offer_view_start');
+      .poll(async () => ((await (await page.request.get('/api/events')).json()) as { events: { name: string }[] }).events.map((e) => e.name), { timeout: 15_000 })
+      .toEqual(expect.arrayContaining(['offer_view_start', 'cta_click', 'interest_submitted']));
   });
 
   test('validation: amount is required', async ({ page }) => {

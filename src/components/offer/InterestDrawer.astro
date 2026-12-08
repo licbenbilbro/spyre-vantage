@@ -4,7 +4,7 @@
  * sheet below 600px. Native <dialog>: Esc closes, focus is trapped and returns to the trigger.
  */
 import type { Offer } from '../../lib/schema';
-import { DEFAULT_BANDS } from '../../lib/schema';
+import { amountBands, needsEligibility as eligibilityGate } from '../../lib/interest';
 import { getSite, fill } from '../../lib/site';
 import type { Viewer } from '../../lib/session';
 import CTAButton from './CTAButton.astro';
@@ -12,13 +12,13 @@ interface Props { offer: Offer; viewer: Viewer }
 const { offer, viewer } = Astro.props;
 const site = getSite();
 const c = offer.content!;
-const bands = offer.facts.H2.value ?? DEFAULT_BANDS;
+const bands = amountBands(offer);
 const ir = offer.facts.H1.value?.irEmail ?? site.investorRelationsEmail;
 const notice = fill(site.interestNotice, { vehicle: c.disclaimer.vehicle.replace(/^the /, '') });
-const needsEligibility = offer.facts.A4.value === 'pending_legal_review' || (offer.facts.B15.value ?? '').toLowerCase() !== 'accredited investors';
+const needsEligibility = eligibilityGate(offer);
 const company = offer.facts.A1.value ?? '';
 ---
-<dialog id="interest" class="drawer" aria-labelledby="interest-h" data-offer={offer.slug} data-member={viewer.memberId} data-ir={ir} data-label={c.interest.offerLabel} data-legal={site.legalVersion}>
+<dialog id="interest" class="drawer" aria-labelledby="interest-h" data-offer={offer.slug} data-ir={ir} data-label={c.interest.offerLabel}>
   <div class="dlg">
     <div class="dh">
       <span class="eyebrow">{c.interest.offerLabel}</span>
@@ -73,7 +73,8 @@ const company = offer.facts.A1.value ?? '';
 </section>
 
 <script>
-  import { getInterest, submitInterest, type InterestRecord } from '../../scripts/interest-client';
+  import { getInterest, submitInterest, InterestError } from '../../scripts/interest-client';
+  import type { InterestRecord } from '../../lib/interest';
   import { track } from '../../scripts/track';
 
   const dlg = document.getElementById('interest') as HTMLDialogElement;
@@ -81,7 +82,7 @@ const company = offer.facts.A1.value ?? '';
   const err = document.getElementById('if-error')!;
   const submit = document.getElementById('if-submit') as HTMLButtonElement;
   const q = document.getElementById('if-q') as HTMLTextAreaElement;
-  const { offer, member, ir, label, legal } = dlg.dataset as Record<string, string>;
+  const { offer, ir, label } = dlg.dataset as Record<string, string>;
   const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-open-interest]')];
   let prior: InterestRecord | null = null;
   let editing = false;
@@ -110,7 +111,7 @@ const company = offer.facts.A1.value ?? '';
   };
 
   // IF-8: the saved state shows on every button, including after reload.
-  getInterest(offer!, member!).then((r) => { if (r) { prior = r; fillForm(r); markShared(); } });
+  getInterest(offer!).then((r) => { if (r) { prior = r; fillForm(r); markShared(); } });
 
   for (const b of buttons()) {
     b.addEventListener('click', () => {
@@ -144,7 +145,6 @@ const company = offer.facts.A1.value ?? '';
       email: String(fd.get('email') ?? '').trim().slice(0, 160),
       amount: String(fd.get('amount') ?? ''),
       questions: String(fd.get('questions') ?? '').trim().slice(0, 600),
-      legalVersion: legal!,
     };
     const eligibility = form.querySelector<HTMLInputElement>('input[name="eligible"]');
     const bad = !rec.name ? 'Please enter your name.'
@@ -156,13 +156,15 @@ const company = offer.facts.A1.value ?? '';
     submit.disabled = true;
     submit.textContent = 'Sending…';
     try {
-      const { record, updated } = await submitInterest(rec, member!);
+      const { record, updated } = await submitInterest({ ...rec, ...(eligibility ? { eligible: eligibility.checked } : {}) });
       prior = record;
       editing = false;
       markShared();
       track(updated ? 'interest_updated' : 'interest_submitted', { amountBand: rec.amount, hasQuestions: !!rec.questions });
       show('thanks');
     } catch (x) {
+      // A problem the member can fix (e.g. a field the server rejected) shows inline (IF-6).
+      if (x instanceof InterestError && x.inline) { err.textContent = x.message; err.hidden = false; return; }
       console.error('[interest] submission failed after retry', x);
       (document.getElementById('if-fallback') as HTMLTextAreaElement).value =
         `${label}: expression of interest\nName: ${rec.name}\nEmail: ${rec.email}\nPotential amount: ${rec.amount}${rec.questions ? `\nQuestions: ${rec.questions}` : ''}\n\nSend to: ${ir}`;

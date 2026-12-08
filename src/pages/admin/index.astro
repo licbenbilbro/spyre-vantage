@@ -1,0 +1,21 @@
+---
+/** /admin: staff only (the middleware returns 404 to members). Interest exports per offer (IF-14). */
+import Placeholder from '../../components/Placeholder.astro';
+import { allOffers, sortOffers } from '../../lib/offers';
+
+export const prerender = false;
+
+const offers = sortOffers(await allOffers()).filter((o) => o.page);
+---
+<Placeholder title="Staff tools" eyebrow="Spyre staff" text="Download every expression of interest for an offer as a spreadsheet. Each download is recorded in the audit log, and the file contains investor data: keep it in an approved location and delete it when you no longer need it.">
+  <ul class="exports">
+    {offers.map((o) => (
+      <li><a href={`/admin/interest/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: interest (CSV)</a>{o.draft && <span class="tag"> draft</span>}</li>
+    ))}
+  </ul>
+</Placeholder>
+<style>
+  .exports { padding-left: 1.2em; }
+  .exports li { margin: 6px 0; }
+  .tag { color: var(--mute); font-size: 14px; }
+</style>

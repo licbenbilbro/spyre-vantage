@@ -1,21 +1,13 @@
 /**
  * First-party engagement tracking (PRD § Member engagement tracking, ET-1).
  * Events are queued and sent in batches, with sendBeacon on page exit, so tracking never
- * blocks the reader. STAND-IN: until /api/events exists (Phase 4) the sink keeps events in
- * window.__vcEvents and logs them with console.debug.
+ * blocks the reader. The endpoint comes from the page's data-track-endpoint (/api/events);
+ * without one, events stay in window.__vcEvents for debugging.
+ * Every event carries props.view, one ID per page load, so the database can add up active
+ * time per visit.
  */
-export type EventName =
-  | 'offer_view_start'
-  | 'offer_view_end'
-  | 'section_view'
-  | 'read_more_open'
-  | 'calculator_use'
-  | 'chart_interaction'
-  | 'source_open'
-  | 'cta_click'
-  | 'interest_submitted'
-  | 'interest_updated'
-  | 'document_open';
+import type { EventName } from '../lib/interest';
+export type { EventName };
 
 export interface TrackedEvent {
   name: EventName;
@@ -43,17 +35,27 @@ const sessionId = (() => {
     return 'no-session';
   }
 })();
+const viewId = (() => {
+  try {
+    return crypto.randomUUID().slice(0, 8);
+  } catch {
+    return String(Date.now());
+  }
+})();
 let offerSlug = document.body.dataset.offer ?? '';
 let timer: number | undefined;
 
 function flush(useBeacon = false) {
   if (!queue.length) return;
   const batch = queue.splice(0);
-  const endpoint = window.__vcTrackEndpoint; // Phase 4: '/api/events'
+  const endpoint = window.__vcTrackEndpoint ?? document.querySelector<HTMLElement>('[data-track-endpoint]')?.dataset.trackEndpoint;
   if (endpoint) {
-    const body = JSON.stringify({ events: batch });
-    if (useBeacon && navigator.sendBeacon) navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }));
-    else fetch(endpoint, { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});
+    // The server accepts up to 50 events per request.
+    for (let i = 0; i < batch.length; i += 50) {
+      const body = JSON.stringify({ events: batch.slice(i, i + 50) });
+      if (useBeacon && navigator.sendBeacon) navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }));
+      else fetch(endpoint, { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true, credentials: 'same-origin' }).catch(() => {});
+    }
     return;
   }
   (window.__vcEvents ??= []).push(...batch);
@@ -61,7 +63,7 @@ function flush(useBeacon = false) {
 }
 
 export function track(name: EventName, props: Record<string, unknown> = {}) {
-  queue.push({ name, offer: offerSlug, session: sessionId, at: new Date().toISOString(), props });
+  queue.push({ name, offer: offerSlug, session: sessionId, at: new Date().toISOString(), props: { ...props, view: viewId } });
   window.clearTimeout(timer);
   timer = window.setTimeout(() => flush(), 2000);
 }

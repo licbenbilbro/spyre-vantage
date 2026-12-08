@@ -1,4 +1,62 @@
 ---
-import Placeholder from '../components/Placeholder.astro';
+/** /sign-in: invite-only email-link sign-in (the only public page, with the link callback). */
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { safeNext } from '../lib/server/http';
+
+export const prerender = false;
+
+const q = Astro.url.searchParams;
+const next = safeNext(q.get('next'));
+if (Astro.locals.viewer && !q.has('signedOut')) return Astro.redirect(next, 303);
+const local = Astro.locals.backend.kind === 'local';
+const message =
+  q.has('sent') ? 'If that address belongs to a Vantage Club member, a sign-in link is on its way. It works once and expires within the hour.'
+  : q.get('error') === 'email' ? 'Please enter a valid email address.'
+  : q.get('error') === 'send' ? 'We could not send a sign-in link just now. Please try again shortly.'
+  : q.get('error') === 'link' ? 'That sign-in link has expired or was already used. Enter your email for a new one.'
+  : q.has('signedOut') ? 'You are signed out.'
+  : '';
 ---
-<Placeholder title="Sign in" eyebrow="Members only" text="Vantage Club is invitation-only. Sign-in with an email link arrives in Phase 4; this preview uses a stand-in member." />
+<Base title="Sign in" minimal>
+  <main id="main" class="band cream si">
+    <div class="wrap">
+      <span class="eyebrow">Members only</span>
+      <h1>Sign in to Vantage Club</h1>
+      <p class="lede">Vantage Club is by invitation. Enter the email address Spyre invited, and we'll send you a link to sign in. No password needed.</p>
+      {message && <p class="msg" role="status">{message}</p>}
+      {local ? (
+        <form method="post" action="/api/auth/sign-in" class="stub-form">
+          <p class="note">Preview build: stand-in sign-in as the fictional member. No email is sent.</p>
+          <input type="hidden" name="next" value={next} />
+          <button class="btn" type="submit" name="role" value="staff">Continue as Spyre staff</button>
+          <button class="btn alt" type="submit" name="role" value="member">Continue as a member</button>
+        </form>
+      ) : (
+        <form method="post" action="/api/auth/sign-in">
+          <input type="hidden" name="next" value={next} />
+          <label for="si-email">Email address</label>
+          <div class="row">
+            <input id="si-email" type="email" name="email" autocomplete="email" required maxlength="160" />
+            <button class="btn" type="submit">Email me a sign-in link</button>
+          </div>
+        </form>
+      )}
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .si { min-height: 60vh; border-bottom: 1px solid var(--line); padding: clamp(40px, 6vw, 88px) var(--side); }
+  .wrap { max-width: 640px; }
+  h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  .msg { background: var(--card); border: 1px solid var(--line); padding: 12px 16px; }
+  form { margin-top: 24px; display: grid; gap: 10px; }
+  label { font-weight: 600; font-size: 15px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type='email'] { flex: 1 1 260px; min-height: var(--tap); padding: 10px 12px; font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .btn { font: inherit; font-weight: 600; font-size: 15px; padding: 12px 22px; background: var(--black); color: #fff; min-height: var(--tap); border: 1px solid #ffffff22; cursor: pointer; }
+  .btn.alt { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .stub-form { justify-items: start; }
+  .note { font-size: 14px; color: var(--mute); margin: 0; }
+</style>

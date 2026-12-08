@@ -6,6 +6,7 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 import { ROOT } from '../src/lib/load';
@@ -25,7 +26,7 @@ for (const width of [1280, 390]) {
     await p.close();
     return PNG.sync.read(buf);
   };
-  const ref = await shot(`file://${join(ROOT, 'reference', `${slug}.html`)}`, false);
+  const ref = await shot(pathToFileURL(join(ROOT, 'reference', `${slug}.html`)).href, false);
   const now = await shot(`${base}/offerings/${slug}/`, true);
   const h = Math.min(ref.height, now.height);
   const crop = (img: PNG) => {

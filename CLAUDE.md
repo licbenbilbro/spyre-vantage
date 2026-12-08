@@ -4,10 +4,11 @@ A members-only site where Spyre presents private investment offers to family-off
 
 ## Commands
 
-- `npm run dev`: local dev server. `npm run build`: type check and static build (staff view). `npm run build:member`: member view in `dist-member/`.
+- `npm run dev`: local dev server with the stand-in back end. `npm run build`: type check and server build (Node server in `dist/`, or the Vercel adapter when `VERCEL` is set). `npm start`: run the built server (reads `.env`; set `VANTAGE_STANDIN=1` there for the stand-in).
+- `npm run invite -- --email … --name … [--role staff]`: invite a member (staff computer only; needs the service-role key in `.env`).
 - `npm run report [slug] [--all] [--strict]`: the readiness report (55 facts by source). `--strict` exits 1 if a published offer has blockers.
-- `npm test`: unit tests. `npm run test:e2e`: Playwright and axe against the built site (build first).
-- `npm run compare [slug]`: screenshot the build beside `reference/{slug}.html` into `compare-output/` (needs `npm run preview` running).
+- `npm test`: unit tests, including the Supabase migration run in PGlite (`tests/unit/db.test.ts`). `npm run test:e2e`: Playwright and axe against the built server with the stand-in back end (build first).
+- `npm run compare [slug]`: screenshot the build beside `reference/{slug}.html` into `compare-output/` (needs `npm run preview` running, with `VANTAGE_STANDIN=1` in `.env`).
 - `npm run covers`: regenerate cover SVGs in `src/covers/` from the prototypes.
 
 ## How content works
@@ -28,5 +29,13 @@ A members-only site where Spyre presents private investment offers to family-off
 - **Legal text** (site.yaml disclaimers, interest notice, privacy and terms) changes only with Spyre's sign-off and counsel's approval. Bump `legalVersion` whenever it changes.
 - Use the design tokens in `src/styles/tokens.css` (--bg --ink --mute --cream --line --card --gold --gold-light --gold-deep --black --peach --charcoal). Body text must meet 4.5:1 contrast.
 - Keep every page noindex. Never commit `.env` files, member data or real email addresses.
-- STAND-IN marks code to replace in Phase 4 (auth in `src/lib/session.ts`, interest in `src/scripts/interest-client.ts`, tracking sink in `src/scripts/track.ts`) and the stand-in logo in `src/components/Logo.astro`.
+- STAND-IN marks the local back end (`src/lib/server/local-backend.ts`: fictional member, in-memory data, for dev and tests) and the stand-in logo in `src/components/Logo.astro`.
+
+## Server, sign-in and data (Phase 4)
+
+- Every page renders per request. `src/middleware.ts` is the sign-in gate: only `/sign-in`, `/auth/confirm` and `/api/auth/sign-in` are public; `/admin` is staff only; every response gets the security headers in `src/lib/server/http.ts` (strict CSP: same-origin scripts only, no inline scripts).
+- Pages read the viewer from `Astro.locals.viewer` and data through `Astro.locals.backend` (`src/lib/server/backend.ts`). `config.ts` picks Supabase when `SUPABASE_URL`/`SUPABASE_ANON_KEY` are set, the stand-in only in `astro dev` or with `VANTAGE_STANDIN=1` and never on Vercel, and otherwise fails closed (503).
+- The site never holds the Supabase service-role key. Queries run as the signed-in member, so row-level security applies; writes go through the SQL functions in `supabase/migrations/`. Change the database only with a new migration file, and extend `tests/unit/db.test.ts`.
+- Server code must not read files at request time (Vercel has no `content/` folder): import them at build time, as `src/lib/site.ts` does with `?raw`.
+- Secrets and email addresses live in environment variables (`.env.example` lists them), never in code.
 - `reference/` holds the original prototypes. They are the visual reference; do not edit them.

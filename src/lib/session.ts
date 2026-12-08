@@ -1,11 +1,8 @@
 /**
- * STAND-IN for sign-in (Phase 4 replaces this with the auth provider's session).
- * The static build renders for one viewer role, chosen by the STUB_ROLE env var:
- *  - staff (default): sees drafts and staff-only offers, with a "Draft — not visible to members" banner
- *  - member: sees only published offers visible to members
+ * Who is viewing. The middleware (src/middleware.ts) resolves the viewer on every request and
+ * puts it on Astro.locals.viewer: from Supabase sign-in in production, or from the local
+ * stand-in (src/lib/server/local-backend.ts) in development and tests.
  */
-import { getSite } from './site';
-
 export type Role = 'staff' | 'member';
 
 export interface Viewer {
@@ -14,11 +11,6 @@ export interface Viewer {
   firstName: string;
   fullName: string;
   email: string;
-  stub: true;
-}
-
-export function getViewer(): Viewer {
-  const role: Role = (import.meta.env.STUB_ROLE ?? process.env.STUB_ROLE) === 'member' ? 'member' : 'staff';
-  const m = getSite().stubMember;
-  return { role, memberId: 'stub-member-1', firstName: m.firstName, fullName: m.fullName, email: m.email, stub: true };
+  /** True for the local stand-in viewer, never for a real signed-in member. */
+  stub: boolean;
 }

@@ -10,3 +10,4 @@ compare-output/
 !.env.example
 .DS_Store
 *.bundle
+.vercel/

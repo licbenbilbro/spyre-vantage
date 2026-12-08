@@ -1,59 +1,65 @@
 /**
- * Interest API client (IF-7 to IF-11).
- * STAND-IN: until /api/interest exists (Phase 4) submissions are kept in this browser's
- * localStorage, so "Interest shared ✓" survives a reload but not a second device.
- * Add ?interestFail=1 to the page URL to test the failure fallback (IF-10).
+ * Browser client for /api/interest (IF-7 to IF-10). The server stores the record, so
+ * "Interest shared ✓" shows after a reload and on other devices (IF-8).
+ * Add ?interestFail=1 to an offer URL to test the failure fallback (local stand-in only).
  */
-export interface InterestRecord {
+import type { InterestRecord } from '../lib/interest';
+
+export interface InterestPayload {
   offer: string;
   name: string;
   email: string;
   amount: string;
   questions: string;
-  submittedAt: string;
-  updatedAt: string;
-  legalVersion: string;
-  history?: Omit<InterestRecord, 'history'>[];
+  eligible?: boolean;
 }
 
-const key = (offer: string, member: string) => `vc.interest.${member}.${offer}`;
+/** inline: the member can fix it in the form. Otherwise the drawer shows the copyable fallback. */
+export class InterestError extends Error {
+  constructor(message: string, readonly status: number, readonly inline: boolean) {
+    super(message);
+  }
+}
+
 const failMode = () => new URLSearchParams(location.search).has('interestFail');
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function getInterest(offer: string, member: string): Promise<InterestRecord | null> {
+export async function getInterest(offer: string): Promise<InterestRecord | null> {
   try {
-    const raw = localStorage.getItem(key(offer, member));
-    return raw ? (JSON.parse(raw) as InterestRecord) : null;
+    const res = await fetch(`/api/interest?offer=${encodeURIComponent(offer)}`, { headers: { accept: 'application/json' }, credentials: 'same-origin' });
+    if (!res.ok) return null;
+    return ((await res.json()) as { record: InterestRecord | null }).record;
   } catch {
     return null;
   }
 }
 
-async function attempt(rec: Omit<InterestRecord, 'submittedAt' | 'updatedAt' | 'history'>, member: string): Promise<InterestRecord> {
-  await wait(350);
-  if (failMode()) throw new Error('Simulated network failure');
-  const prior = await getInterest(rec.offer, member);
-  const now = new Date().toISOString();
-  const { history: _h, ...priorFlat } = prior ?? ({} as InterestRecord);
-  // IF-9: one record per member per offer; an update overwrites it and keeps a history row.
-  const saved: InterestRecord = {
-    ...rec,
-    submittedAt: prior?.submittedAt ?? now,
-    updatedAt: now,
-    history: prior ? [...(prior.history ?? []), priorFlat as InterestRecord] : [],
-  };
-  localStorage.setItem(key(rec.offer, member), JSON.stringify(saved));
-  return saved;
+async function attempt(rec: InterestPayload): Promise<{ record: InterestRecord; updated: boolean }> {
+  let res: Response;
+  try {
+    res = await fetch(failMode() ? '/api/interest?fail=1' : '/api/interest', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(rec),
+    });
+  } catch {
+    throw new InterestError('Network error', 0, false);
+  }
+  const body = (await res.json().catch(() => ({}))) as { error?: string; record?: InterestRecord; updated?: boolean };
+  if (res.ok && body.record) return { record: body.record, updated: !!body.updated };
+  if (res.status === 400) throw new InterestError(body.error ?? 'Please check the form.', 400, true);
+  if (res.status === 401) throw new InterestError('Your session has ended. Please reload the page and sign in again.', 401, true);
+  throw new InterestError(body.error ?? `HTTP ${res.status}`, res.status, false);
 }
 
-/** Saves the record, retrying once before giving up (IF-10). */
-export async function submitInterest(rec: Omit<InterestRecord, 'submittedAt' | 'updatedAt' | 'history'>, member: string): Promise<{ record: InterestRecord; updated: boolean }> {
-  const prior = await getInterest(rec.offer, member);
+/** Saves the record, retrying once on a network or server error before giving up (IF-10). */
+export async function submitInterest(rec: InterestPayload): Promise<{ record: InterestRecord; updated: boolean }> {
   try {
-    return { record: await attempt(rec, member), updated: !!prior };
-  } catch {
+    return await attempt(rec);
+  } catch (e) {
+    if (e instanceof InterestError && (e.inline || e.status === 429 || e.status === 404)) throw e;
     await wait(600);
-    const record = await attempt(rec, member);
-    return { record, updated: !!prior };
+    return attempt(rec);
   }
 }

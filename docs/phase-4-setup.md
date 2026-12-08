@@ -1,0 +1,72 @@
+# Phase 4 setup: Supabase, Vercel and Resend
+
+*Written Dec 8, 2026. The code for sign-in, interest, tracking and the admin export is built and tested against a local stand-in. These are the account steps that connect it to the real services. Nothing here has been done yet.*
+
+Order matters: set up Supabase and invite yourself **before** importing the repo into Vercel, so the first deploy is already members-only. If Vercel is imported before the Supabase settings exist, the site answers every request with "Sign-in is not configured" (it fails closed), so nothing leaks, but nobody can use it either.
+
+## 1. Supabase project `spyre-vantage`
+
+1. **Run the migration.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
+2. **Turn off public sign-ups.** Authentication → Sign In / Providers → turn off "Allow new users to sign up". Keep the Email provider on. Members join only by invitation.
+3. **URLs.** Authentication → URL Configuration:
+   - Site URL: the site's address (for now the Vercel production URL; later the Spyre domain).
+   - Redirect URLs: add `https://<site>/auth/confirm` and, for local testing, `http://localhost:4321/auth/confirm`.
+4. **Email templates.** Authentication → Emails. So that a link opened on a phone works even if the member asked for it on a laptop, change the link in two templates:
+   - **Magic link:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/offerings`
+   - **Invite user:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/offerings`
+
+   The wording of these emails is member-facing copy: Spyre should review it.
+5. **Custom SMTP (needs the domain).** Supabase's built-in email is rate-limited and not for production. Once Resend is set up (section 3), Authentication → Emails → SMTP Settings → enter Resend's SMTP details, so sign-in links come from the Spyre domain.
+6. **Keys.** Project Settings → API keys. You need the project URL, the anon (publishable) key and, for inviting only, the service-role (secret) key.
+7. **Two-factor sign-in** on the Supabase account (data policy §7).
+
+## 2. Invite the first staff accounts
+
+On your own computer, in the repo, create `.env` (never committed) with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SITE_URL`, then:
+
+```bash
+npm run invite -- --email <ben's address> --name "Ben Bilbrough" --role staff
+npm run invite -- --email <rebecca's address> --name "Rebecca <surname>" --role staff
+```
+
+Members are invited the same way without `--role`, optionally with `--firm`, `--invited-by` and `--basis` (the accreditation basis, once counsel says what to record). The service-role key bypasses all security rules: keep it on staff computers only and never put it in Vercel.
+
+## 3. Resend (needs the domain)
+
+1. Add and verify the sending domain (DNS records).
+2. Create an API key with sending access only.
+3. Choose the sender, e.g. `Spyre Vantage Club <vantage@<domain>>`.
+
+Until this is done, interest is still saved and visible in the admin export; the notification and confirmation emails are skipped and logged.
+
+## 4. Vercel (team "Spyre Vantage")
+
+1. **Environment variables** (Project → Settings → Environment Variables), for Production and Preview:
+
+   | Name | Value |
+   | --- | --- |
+   | `SUPABASE_URL` | project URL |
+   | `SUPABASE_ANON_KEY` | anon / publishable key |
+   | `SITE_URL` | the site's public address, no trailing slash |
+   | `RESEND_API_KEY` | from Resend (when ready) |
+   | `EMAIL_FROM` | verified sender (when ready) |
+   | `INTEREST_NOTIFY_TO` | Rebecca's and Ben's addresses, comma-separated |
+
+   Do **not** add `SUPABASE_SERVICE_ROLE_KEY` or `VANTAGE_STANDIN`.
+2. **Import the repo** `licbenbilbro/spyre-vantage`. Framework preset: Astro. The build uses the Vercel adapter automatically (`astro.config.mjs` switches on `VERCEL`).
+3. **Deployment protection.** Leave Vercel Authentication on for Preview deployments, so pull-request previews are visible only to the Vercel team as well as being behind member sign-in.
+4. **Check after the first deploy:** opening any page signed out goes to /sign-in; your invite link signs you in; `/admin` works for staff; a test interest submission appears in the CSV and (once Resend is set up) in your inbox.
+
+## What each piece does
+
+| Piece | Where |
+| --- | --- |
+| Sign-in gate, security headers | `src/middleware.ts`, `src/lib/server/http.ts` |
+| Choice of back end (fails closed) | `src/lib/server/config.ts` |
+| Supabase sign-in and data | `src/lib/server/supabase-backend.ts` |
+| Local stand-in (dev and tests only) | `src/lib/server/local-backend.ts` |
+| Interest API | `src/pages/api/interest.ts` |
+| Tracking endpoint | `src/pages/api/events.ts` |
+| Admin export | `src/pages/admin/` |
+| Emails | `src/lib/server/email.ts` |
+| Database | `supabase/migrations/` |
