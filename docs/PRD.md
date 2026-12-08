@@ -4,16 +4,16 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 
 ## Build status, decisions and next steps (living section)
 
-*Updated Dec 7, 2026. This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
+*Updated Dec 8, 2026. This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
 
 ### Where the build is
 
 | Phase | Status | Notes |
 | --- | --- | --- |
-| 1. Foundation | Done (local) | Astro 5 + TypeScript strict, tokens, Base layout, Header, Footer, CLAUDE.md, CI workflow file. Not yet deployed: there is no GitHub repo or host yet. |
+| 1. Foundation | Done | Astro 5 + TypeScript strict, tokens, Base layout, Header, Footer, CLAUDE.md, CI workflow. On GitHub at licbenbilbro/spyre-vantage since Dec 8; CI passes. Not deployed yet (see Hosting below). |
 | 2. Content model and home | Done | Zod schema for all 55 facts, site.yaml, home cards from data, `npm run report`. The build fails when a non-draft offer is missing a Required fact or still contains a placeholder. |
 | 3. Offer page | Done | Every section component, the calculator, chapter bar, mobile bar, interest drawer (stand-in back end), Sources and disclaimer. Adventris migrated and compared with the prototype at 1280 px and 390 px. axe reports no serious issues on home or Adventris. |
-| 4. Sign-in and interest | Not started | Blocked on the accounts listed under "Needed from Spyre" below. |
+| 4. Sign-in and interest | Ready to start | Vercel and Supabase accounts exist. Resend waits for the domain. |
 | 5. Migrate and launch | Not started | Moonshot AI and Etched pages, Lights and Vertical, legal text, real logo, domain. |
 
 Tests: 12 unit tests (schema, readiness counts, calculator maths) and 20 end-to-end tests at desktop and mobile sizes (home, calculator presets, interest submit, persistence, failure fallback, sticky chapter bar, mobile bar, Read more without JavaScript, axe). All pass.
@@ -25,7 +25,7 @@ Each of these is in the code and marked STAND-IN, so it is easy to find and repl
 -   **Sign-in.** No real auth. The build is made for one role: `STUB_ROLE=staff` (default: drafts and staff-only offers are shown with a banner) or `STUB_ROLE=member` (`npm run build:member`). The member is a fictional "Alex Morgan".
 -   **Interest submissions.** Saved in the browser's localStorage only. Nothing reaches a database or an inbox. `?interestFail=1` on an offer URL shows the failure fallback.
 -   **Engagement tracking.** Events are collected in the page (`window.__vcEvents`) and not sent anywhere.
--   **Hosting.** Local preview only. Every page is noindex and robots.txt disallows everything.
+-   **Hosting.** Not deployed. The repo is deliberately not imported into Vercel yet, because importing publishes the site and it has no real sign-in. Every page is noindex and robots.txt disallows everything.
 -   **Logo.** A stand-in mark and wordmark drawn from the supplied PNG (stacked lockup; it can also be arranged horizontally with the icon on the left). Master vector files are needed before launch.
 
 ### Decisions made during the build
@@ -39,18 +39,31 @@ Each of these is in the code and marked STAND-IN, so it is easy to find and repl
 -   **Accessibility changes from the prototype.** The body gold was darkened from #9a6b2c to #8a5f24, and the grey journey bars from #8a8278 to #6f685f, so that text meets 4.5:1 contrast. The interest-amount options are single choice, so they now show round indicators instead of check boxes.
 -   **Legal text.** The offer disclaimer is one template in site.yaml filled per offer. The wording, and the broker-dealer, manager and investor-relations placeholders, need counsel's sign-off.
 -   **Prototype access.** Rebecca and Ben can both see all prototypes for now.
--   **Where the work lives.** In this Claude Code session (local git, no remote) until the Spyre GitHub repo is set up. The session container is temporary, so a git bundle backup is produced at each hand-off.
+-   **Where the work lives.** GitHub, `licbenbilbro/spyre-vantage` (Ben's personal account; may move to a Spyre organization later). Ben pushed the first history from his Windows computer on Dec 8. Claude Code sessions cannot push yet because Ben's GitHub account is not linked to Claude Code; until it is, Claude sends changes as pull requests through the GitHub plugin, which cannot carry binary files such as `PRD.docx`.
+-   **Hosting stack (decided Dec 8).** Vercel + Supabase + Resend, because Spyre expects well over 50 members and wants control of the branding, which rules out Cloudflare Access. This replaces the PRD's earlier recommendations of Clerk for sign-in and Neon for the database: Supabase provides both, with invite-only email-link sign-in.
+    -   **Vercel:** team "Spyre Vantage" on the Pro plan (the free plan is for non-commercial use only). Signed in with GitHub as licbenbilbro. Import the repo only once the sign-in check exists, so the first deploy is already members-only.
+    -   **Supabase:** project `spyre-vantage` in Ben's existing paid Supabase organization, which also holds an unrelated project. East US (North Virginia) region. Nobody else is added to that organization; move the project to a Spyre organization before Spyre staff need access.
+    -   **Resend:** not set up yet; it needs the sending domain.
+    -   **Accounts and billing:** Ben pays personally for now. Rough cost: about \$20 a month while building, about \$45 at launch, plus the domain.
+-   **Investor data policy.** Drafted in `docs/data-policy.md` (Dec 8): what is collected and never collected, where it is stored, who can see it, security, and the retention and legal questions for counsel and the broker-dealer. Not approved.
 
-### Needed from Spyre (next steps)
+### Next steps
 
-1.  **GitHub repository.** Then push this history and turn on CI.
-2.  **Hosting choice** (we will talk it through) and, later, the domain.
-3.  **Auth provider** and how members are invited.
-4.  **Database and email accounts** for interest capture and notifications.
-5.  **Rebecca's and Ben's notification email addresses**, set as environment settings, not in code.
-6.  **Broker-dealer and manager entity names, and the investor-relations email.**
-7.  **The Adventris SPV memo**, to verify the page and fill its missing facts.
-8.  **Logo master files** (SVG) for the stacked and horizontal lockups.
+**Claude (Phase 4):**
+
+1.  Switch Astro to server output with the Vercel adapter; add the sign-in check (middleware) using Supabase invite-only email links, with member and staff roles.
+2.  Database tables for members, interest, events, summaries and the audit log, with row-level security; the interest API, tracking endpoint and admin CSV.
+3.  Then import the repo into Vercel and deploy, members-only from the first deploy.
+
+**Needed from Spyre:**
+
+1.  **Domain** for the site and for sending email (Resend needs it).
+2.  **Rebecca's and Ben's notification email addresses**, set as environment settings, not in code.
+3.  **Broker-dealer and manager entity names, and the investor-relations email.**
+4.  **Counsel and the broker-dealer** to answer the questions in `docs/data-policy.md`, chiefly the retention periods, and to sign off all legal text.
+5.  **The Adventris SPV memo**, to verify the page and fill its missing facts.
+6.  **Logo master files** (SVG) for the stacked and horizontal lockups.
+7.  Optional: link Ben's GitHub account to Claude Code (`/web-setup` in the Claude Code app) so sessions can push directly. Phase 4 touches many files.
 
 ## Overview
 
