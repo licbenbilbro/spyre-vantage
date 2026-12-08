@@ -18,4 +18,9 @@ const layers = (offer.facts.B8.value ?? []).filter((l) => l.kind === 'layer');
       ))}
     </tbody>
   </table>
+  {s.notice && <div class="notice" role="note"><b>{s.notice.title}</b> <span set:html={inline(s.notice.text)} /></div>}
 </Section>
+<style>
+  .notice { margin-top: 22px; padding: 16px 20px; border-left: 4px solid var(--gold-deep); background: var(--card); border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.5; }
+  .notice b { margin-right: 4px; }
+</style>

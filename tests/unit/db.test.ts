@@ -13,12 +13,14 @@ import { ROOT } from '../../src/lib/load';
 const STAFF = '00000000-0000-4000-8000-000000000001';
 const ALEX = '00000000-0000-4000-8000-000000000002';
 const SAM = '00000000-0000-4000-8000-000000000003';
+const NEW = '00000000-0000-4000-8000-000000000004';
+const UNCONFIRMED = '00000000-0000-4000-8000-000000000005';
 
 const SUPABASE_STANDIN = `
   create role anon nologin;
   create role authenticated nologin;
   create schema auth;
-  create table auth.users (id uuid primary key);
+  create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated;
@@ -173,5 +175,86 @@ describe('page views and export', () => {
     expect(rows.map((r) => r.member_id).sort()).toEqual([ALEX, SAM].sort());
     const log = await db.query<{ detail: { rows: number } }>(`select detail from public.audit_log where member_id = $1 and action = 'admin_export'`, [STAFF]);
     expect(log.rows[0]!.detail.rows).toBe(2);
+  });
+});
+
+describe('open sign-in (Dec 8, 2026)', () => {
+  const begin = (entered: string, email: string | null, client = 'c1') =>
+    as(null, () => db.query<{ r: { id: number | null; allowed: boolean; reason: string } }>(`select public.begin_sign_in_request($1, $2, $3) as r`, [entered, email, client])).then((q) => q.rows[0]!.r);
+
+  it('records every address entered, valid or not, and anonymous callers can do it', async () => {
+    const ok = await begin(' Pat@Example.com ', 'Pat@Example.com');
+    expect(ok.allowed).toBe(true);
+    await as(null, () => db.query(`select public.finish_sign_in_request($1, 'sent')`, [ok.id]));
+    const bad = await begin('pat@example', null);
+    expect(bad).toMatchObject({ allowed: false, reason: 'invalid_format' });
+    const rows = (await db.query<{ email_entered: string; email: string | null; outcome: string }>(`select email_entered, email, outcome from public.sign_in_requests order by id`)).rows;
+    expect(rows).toEqual([
+      { email_entered: 'Pat@Example.com', email: 'pat@example.com', outcome: 'sent' },
+      { email_entered: 'pat@example', email: null, outcome: 'invalid_format' },
+    ]);
+  });
+
+  it('finish only changes a pending request', async () => {
+    const r = await begin('lee@example.com', 'lee@example.com');
+    await as(null, () => db.query(`select public.finish_sign_in_request($1, 'send_failed')`, [r.id]));
+    await as(null, () => db.query(`select public.finish_sign_in_request($1, 'sent')`, [r.id]));
+    expect((await db.query(`select outcome from public.sign_in_requests where id = $1`, [r.id])).rows).toEqual([{ outcome: 'send_failed' }]);
+  });
+
+  it('limits links to 5 an hour per address and 20 per network address', async () => {
+    for (let i = 0; i < 5; i++) expect((await begin('kim@example.com', 'kim@example.com', 'c2')).allowed).toBe(true);
+    expect(await begin('kim@example.com', 'kim@example.com', 'c3')).toMatchObject({ allowed: false, reason: 'rate_limited' });
+    for (let i = 0; i < 15; i++) await begin(`u${i}@example.com`, `u${i}@example.com`, 'c2');
+    expect(await begin('fresh@example.com', 'fresh@example.com', 'c2')).toMatchObject({ allowed: false, reason: 'rate_limited' });
+    expect((await begin('fresh@example.com', 'fresh@example.com', 'c4')).allowed).toBe(true);
+  });
+
+  it('nobody but staff can read the requests', async () => {
+    expect((await as(ALEX, () => db.query(`select 1 from public.sign_in_requests`))).rows).toHaveLength(0);
+    expect(await as(null, () => db.query(`select 1 from public.sign_in_requests`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect((await as(STAFF, () => db.query(`select 1 from public.sign_in_requests`))).rows.length).toBeGreaterThan(0);
+  });
+
+  it('a confirmed sign-up becomes a member; an unconfirmed one cannot', async () => {
+    await db.exec(`insert into auth.users values ('${NEW}', 'Pat@Example.com', now()), ('${UNCONFIRMED}', 'kim@example.com', null)`);
+    expect((await as(NEW, () => db.query<{ s: string }>(`select public.register_self() as s`))).rows[0]!.s).toBe('active');
+    expect((await as(NEW, () => db.query<{ s: string }>(`select public.register_self() as s`))).rows[0]!.s).toBe('active');
+    const m = (await db.query(`select email, role, source, full_name from public.members where id = $1`, [NEW])).rows;
+    expect(m).toEqual([{ email: 'pat@example.com', role: 'member', source: 'self_sign_up', full_name: '' }]);
+    expect((await db.query(`select 1 from public.audit_log where member_id = $1 and action = 'self_sign_up'`, [NEW])).rows).toHaveLength(1);
+    expect(await as(UNCONFIRMED, () => db.query(`select public.register_self()`).catch((e: Error) => e.message))).toMatch(/not_confirmed/);
+  });
+
+  it('a suspended member stays suspended when they sign in again', async () => {
+    await db.exec(`update public.members set status = 'suspended' where id = '${NEW}'`);
+    expect((await as(NEW, () => db.query<{ s: string }>(`select public.register_self() as s`))).rows[0]!.s).toBe('suspended');
+    await db.exec(`update public.members set status = 'active' where id = '${NEW}'`);
+  });
+
+  it('records terms acceptance with the version', async () => {
+    await as(NEW, () => db.query(`select public.accept_terms('2026-12-07-draft')`));
+    const m = (await db.query<{ terms_version: string; terms_accepted_at: string | null }>(`select terms_version, terms_accepted_at from public.members where id = $1`, [NEW])).rows[0]!;
+    expect(m.terms_version).toBe('2026-12-07-draft');
+    expect(m.terms_accepted_at).not.toBeNull();
+    expect(await as(null, () => db.query(`select public.accept_terms('x')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+  });
+
+  it('the visitor list is staff only, covers every address, and downloads are logged', async () => {
+    expect(await as(ALEX, () => db.query(`select * from public.list_visitors()`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+    const rows = (await as(STAFF, () => db.query<{ email: string; status: string; link_requests: number }>(`select * from public.list_visitors(true)`))).rows;
+    const by = Object.fromEntries(rows.map((r) => [r.email, r]));
+    expect(by['pat@example.com']).toMatchObject({ status: 'Accepted terms', link_requests: 1 });
+    expect(by['lee@example.com']).toMatchObject({ status: 'Link not sent' });
+    expect(by['kim@example.com']).toMatchObject({ status: 'Link sent, not confirmed', link_requests: 6 });
+    expect(by['pat@example']).toMatchObject({ status: 'Not a valid email address' });
+    expect(by['alex@example.com']).toMatchObject({ status: 'Confirmed, terms not accepted', link_requests: 0 });
+    const log = await db.query<{ detail: { rows: number } }>(`select detail from public.audit_log where member_id = $1 and action = 'visitor_export'`, [STAFF]);
+    expect(log.rows[0]!.detail.rows).toBe(rows.length);
+  });
+
+  it('members cannot make themselves staff or read the visitor list', async () => {
+    expect(await as(NEW, () => db.query(`update public.members set role = 'staff' where id = $1`, [NEW]).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(NEW, () => db.query(`select public.list_visitors()`).catch((e: Error) => e.message))).toMatch(/forbidden/);
   });
 });

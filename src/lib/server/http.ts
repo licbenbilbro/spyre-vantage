@@ -19,7 +19,7 @@ export async function readJson(request: Request, maxBytes = 32_000): Promise<unk
 /** A same-site path to return to after sign-in: must start with a single "/", never "//" or "/\". */
 export function safeNext(next: string | null | undefined, fallback = '/offerings'): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback;
-  if (next.startsWith('/sign-in') || next.startsWith('/auth/') || next.startsWith('/api/')) return fallback;
+  if (next.startsWith('/sign-in') || next.startsWith('/auth/') || next.startsWith('/api/') || next.startsWith('/welcome')) return fallback;
   return next;
 }
 

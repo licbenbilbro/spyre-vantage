@@ -9,6 +9,8 @@ export const Site = z
     home: z
       .object({
         welcomeEyebrow: z.string(),
+        /** For people who signed themselves up and have not given a name. */
+        welcomeEyebrowNoName: z.string(),
         headline: z.string(),
         subhead: z.string(),
         vantagePointLabel: z.string(),

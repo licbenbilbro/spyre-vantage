@@ -29,7 +29,30 @@ export interface InterestExportRow {
   legalVersion: string;
 }
 
-export type SignInResult = { ok: true } | { ok: false; error: string };
+/** What was typed on the sign-in form. email is the lower-cased address when it is valid, else null. */
+export interface SignInInput {
+  entered: string;
+  email: string | null;
+  /** A one-way hash of the requester's network address, for the rate limit. */
+  client: string | null;
+}
+
+/** previewLink: the stand-in only, which sends no email and shows the link instead. */
+export type SignInResult = { ok: true; previewLink?: string } | { ok: false; error: 'invalid' | 'rate_limited' | 'send' };
+
+/** One row of the staff visitor list: every address entered on the sign-in form, and every member. */
+export interface VisitorRow {
+  email: string;
+  status: string;
+  role: string;
+  source: string;
+  firstSeen: string;
+  lastRequest: string;
+  linkRequests: number;
+  confirmedAt: string;
+  termsVersion: string;
+  termsAcceptedAt: string;
+}
 
 /** Thrown for the IF-9 rate limit (5 submissions per member per hour). */
 export class RateLimitedError extends Error {
@@ -42,11 +65,18 @@ export interface Backend {
   readonly kind: Exclude<BackendKind, 'unconfigured'>;
   /** The signed-in, active member, or null. */
   getViewer(): Promise<Viewer | null>;
-  /** Sends the email sign-in link. Never reveals whether the address belongs to a member. */
-  requestSignIn(email: string, redirectTo: string): Promise<SignInResult>;
+  /**
+   * Records what was typed (valid or not) and, for a valid address within the rate limits,
+   * emails a sign-in link. Anyone may sign up (open sign-in, Dec 8, 2026).
+   */
+  requestSignIn(input: SignInInput, redirectTo: string): Promise<SignInResult>;
   /** Completes sign-in from the email link (token_hash + type, or a PKCE code). */
   completeSignIn(params: URLSearchParams): Promise<boolean>;
   signOut(): Promise<void>;
+  /** Records that the viewer accepted the Terms and Privacy notice at this legal text version. */
+  acceptTerms(viewer: Viewer, version: string): Promise<void>;
+  /** Staff only. With download: true the call is logged as an export (CS-9). */
+  listVisitors(viewer: Viewer, opts: { download: boolean }): Promise<VisitorRow[]>;
   getInterest(viewer: Viewer, offer: string): Promise<InterestRecord | null>;
   /** IF-9: one record per member and offer; an update overwrites it and keeps a history row. */
   saveInterest(viewer: Viewer, input: InterestSave): Promise<{ record: InterestRecord; updated: boolean }>;

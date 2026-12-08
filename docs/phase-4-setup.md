@@ -6,14 +6,17 @@ Order matters: set up Supabase and invite yourself **before** importing the repo
 
 ## 1. Supabase project `spyre-vantage`
 
-1. **Run the migration.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
-2. **Turn off public sign-ups.** Authentication → Sign In / Providers → turn off "Allow new users to sign up". Keep the Email provider on. Members join only by invitation.
+1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
+2. **Sign-ups on (open sign-in, Dec 8).** Authentication → Sign In / Providers: keep "Allow new users to sign up" **on**, the Email provider on, and "Confirm email" on. Anyone who confirms an email address can enter the site. To go back to invite-only later, turn sign-ups off: existing members keep working and new addresses get no link (the site still records them).
 3. **URLs.** Authentication → URL Configuration:
    - Site URL: the site's address (for now the Vercel production URL; later the Spyre domain).
    - Redirect URLs: add `https://<site>/auth/confirm` and, for local testing, `http://localhost:4321/auth/confirm`.
 4. **Email templates.** Authentication → Emails. So that a link opened on a phone works even if the member asked for it on a laptop, change the link in two templates:
-   - **Magic link:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/offerings`
-   - **Invite user:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/offerings`
+   - **Magic link** (returning people): `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+   - **Confirm signup** (first sign-in): `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+   - **Invite user** (`npm run invite`): `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
+
+   The link opens a page with a **Confirm sign-in** button, so email scanners that open links cannot use them up. When the link is opened in the browser that asked for it, the member lands on the page they were trying to reach; on another device, on the home page. Suggested subject: "Your Vantage Club sign-in link"; body: the button, "The link works once and expires within the hour", and "Didn't ask for this? You can ignore this email."
 
    The wording of these emails is member-facing copy: Spyre should review it.
 5. **Custom SMTP (needs the domain).** Supabase's built-in email is rate-limited and not for production. Once Resend is set up (section 3), Authentication → Emails → SMTP Settings → enter Resend's SMTP details, so sign-in links come from the Spyre domain.

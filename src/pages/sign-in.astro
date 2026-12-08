@@ -1,8 +1,13 @@
 ---
-/** /sign-in: invite-only email-link sign-in (the only public page, with the link callback). */
+/**
+ * /sign-in: email-link sign-in, open to anyone who confirms their address (Dec 8, 2026).
+ * Two screens: the email form, and "Check your email" after a link is sent (?sent=1), which
+ * shows the address from a cookie (never the URL), a resend button and a spam hint.
+ */
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import { safeNext } from '../lib/server/http';
+import { readCheckNote, RESEND_SECONDS } from '../lib/server/sign-in';
 
 export const prerender = false;
 
@@ -10,53 +15,115 @@ const q = Astro.url.searchParams;
 const next = safeNext(q.get('next'));
 if (Astro.locals.viewer && !q.has('signedOut')) return Astro.redirect(next, 303);
 const local = Astro.locals.backend.kind === 'local';
+const note = q.has('sent') ? readCheckNote(Astro.cookies) : null;
+const checking = q.has('sent');
 const message =
-  q.has('sent') ? 'If that address belongs to a Vantage Club member, a sign-in link is on its way. It works once and expires within the hour.'
-  : q.get('error') === 'email' ? 'Please enter a valid email address.'
+  q.get('error') === 'email' ? 'Please enter a valid email address.'
+  : q.get('error') === 'rate' ? 'Too many sign-in links have been requested. Please wait a few minutes and try again.'
   : q.get('error') === 'send' ? 'We could not send a sign-in link just now. Please try again shortly.'
   : q.get('error') === 'link' ? 'That sign-in link has expired or was already used. Enter your email for a new one.'
   : q.has('signedOut') ? 'You are signed out.'
   : '';
+const resendAt = note ? note.sentAt + RESEND_SECONDS * 1000 : 0;
+const changeHref = `/sign-in?next=${encodeURIComponent(next)}`;
 ---
-<Base title="Sign in" minimal>
+<Base title={checking ? 'Check your email' : 'Sign in'} minimal>
   <main id="main" class="band cream si">
     <div class="wrap">
-      <span class="eyebrow">Members only</span>
-      <h1>Sign in to Vantage Club</h1>
-      <p class="lede">Vantage Club is by invitation. Enter the email address Spyre invited, and we'll send you a link to sign in. No password needed.</p>
-      {message && <p class="msg" role="status">{message}</p>}
-      {local ? (
-        <form method="post" action="/api/auth/sign-in" class="stub-form">
-          <p class="note">Preview build: stand-in sign-in as the fictional member. No email is sent.</p>
-          <input type="hidden" name="next" value={next} />
-          <button class="btn" type="submit" name="role" value="staff">Continue as Spyre staff</button>
-          <button class="btn alt" type="submit" name="role" value="member">Continue as a member</button>
-        </form>
-      ) : (
-        <form method="post" action="/api/auth/sign-in">
-          <input type="hidden" name="next" value={next} />
-          <label for="si-email">Email address</label>
-          <div class="row">
-            <input id="si-email" type="email" name="email" autocomplete="email" required maxlength="160" />
-            <button class="btn" type="submit">Email me a sign-in link</button>
+      {checking ? (
+        <>
+          <span class="eyebrow">Vantage Club</span>
+          <h1>Check your email</h1>
+          <p class="lede">
+            {note ? <>We sent a sign-in link to <b class="addr">{note.email}</b>.</> : <>We sent you a sign-in link.</>}
+            {' '}Open it on any device and press <b>Confirm sign-in</b>. The link works once and expires within the hour.
+          </p>
+          {message && <p class="msg" role="status">{message}</p>}
+          {note?.previewLink && (
+            <p class="preview" role="note">Preview build: no email is sent. <a href={note.previewLink}>Open the sign-in link</a></p>
+          )}
+          <p class="hint">Can't find it? Check your spam or junk folder, or wait a minute and send another.</p>
+          <div class="actions">
+            {note && (
+              <form method="post" action="/api/auth/sign-in" data-resend={resendAt}>
+                <input type="hidden" name="email" value={note.email} />
+                <input type="hidden" name="next" value={next} />
+                <button class="btn alt" type="submit">Resend link</button>
+              </form>
+            )}
+            <a class="change" href={changeHref}>Use a different email</a>
           </div>
-        </form>
+        </>
+      ) : (
+        <>
+          <span class="eyebrow">Vantage Club</span>
+          <h1>Sign in to Vantage Club</h1>
+          <p class="lede">Enter your email address and we'll send you a link to sign in. No password needed.</p>
+          {message && <p class="msg" role="status">{message}</p>}
+          <form method="post" action="/api/auth/sign-in" novalidate>
+            <input type="hidden" name="next" value={next} />
+            <label for="si-email">Email address</label>
+            <div class="row">
+              <input id="si-email" type="email" name="email" autocomplete="email" required maxlength="160" aria-invalid={q.get('error') === 'email' ? 'true' : undefined} />
+              <button class="btn" type="submit">Email me a sign-in link</button>
+            </div>
+          </form>
+          {local && (
+            <form method="post" action="/api/auth/sign-in" class="stub-form">
+              <p class="note">Preview build: shortcuts that skip the email and the Terms step.</p>
+              <input type="hidden" name="next" value={next} />
+              <div class="row">
+                <button class="btn alt" type="submit" name="role" value="staff">Continue as Spyre staff</button>
+                <button class="btn alt" type="submit" name="role" value="member">Continue as a member</button>
+              </div>
+            </form>
+          )}
+        </>
       )}
     </div>
   </main>
   <Footer variant="home" />
 </Base>
+<script>
+  // "Resend link" waits until a minute after the last link (Supabase's limit), counting down.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-resend]')) {
+    const at = Number(form.dataset.resend);
+    const btn = form.querySelector<HTMLButtonElement>('button')!;
+    const label = btn.textContent ?? 'Resend link';
+    const tick = () => {
+      const left = Math.ceil((at - Date.now()) / 1000);
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = `Resend link in ${left}s`;
+        setTimeout(tick, 1000);
+      } else {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    };
+    tick();
+  }
+</script>
 <style>
   .si { min-height: 60vh; border-bottom: 1px solid var(--line); padding: clamp(40px, 6vw, 88px) var(--side); }
   .wrap { max-width: 640px; }
   h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  .addr { overflow-wrap: anywhere; }
   .msg { background: var(--card); border: 1px solid var(--line); padding: 12px 16px; }
+  .preview { background: #2a251f; color: #efe6d8; padding: 10px 14px; font-size: 14px; }
+  .preview a { color: #fff; }
+  .hint { color: var(--mute); font-size: 15px; }
+  .actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
+  .actions form { margin: 0; }
+  .change { min-height: var(--tap); display: inline-flex; align-items: center; }
   form { margin-top: 24px; display: grid; gap: 10px; }
   label { font-weight: 600; font-size: 15px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   input[type='email'] { flex: 1 1 260px; min-height: var(--tap); padding: 10px 12px; font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  input[aria-invalid='true'] { border-color: #a33; }
   .btn { font: inherit; font-weight: 600; font-size: 15px; padding: 12px 22px; background: var(--black); color: #fff; min-height: var(--tap); border: 1px solid #ffffff22; cursor: pointer; }
   .btn.alt { background: transparent; color: var(--ink); border-color: var(--ink); }
-  .stub-form { justify-items: start; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .stub-form { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); }
   .note { font-size: 14px; color: var(--mute); margin: 0; }
 </style>

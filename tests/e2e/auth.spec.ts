@@ -78,6 +78,29 @@ test.describe('Etched page draft (staff)', () => {
     await expect(opts.nth(0)).toHaveClass(/win/);
   });
 
+  test('the hero shows the Sequoia quote, and the wire deadline sits under the offer at a glance', async ({ page }) => {
+    await page.goto('/offerings/etched/');
+    await expect(page.locator('.hero .quote blockquote')).toContainText('Etched is that company');
+    await expect(page.locator('.hero .quote figcaption')).toHaveText(/Sonya Huang, Partner, Sequoia Capital · Sequoia is an Etched investor/);
+    await expect(page.locator('.hero .alert')).toHaveCount(0);
+    await expect(page.locator('section#terms .notice')).toContainText('Wire deadline: December 24, 2026.');
+  });
+
+  test('the Competition section introduces the key points, with the detail in Read more', async ({ page }) => {
+    await page.goto('/offerings/etched/');
+    const comp = page.locator('section#competition');
+    await expect(comp.locator('h2')).toContainText('most valuable independent inference-chip company');
+    await expect(comp.locator('details > summary')).toHaveText([
+      "Read more: how Etched's valuation compares",
+      'Read more: what supports the premium',
+      'Read more: how far along Etched is',
+    ]);
+    await comp.locator('summary', { hasText: 'valuation compares' }).click();
+    await expect(comp.locator('.hb')).toHaveCount(8);
+    // The comparables are shown here, so the returns section does not repeat them.
+    await expect(page.locator('section#returns table')).toHaveCount(0);
+  });
+
   test('the hero video loads the YouTube player only when play is pressed', async ({ page }) => {
     await page.route(/youtube|ytimg/, (r) => r.abort());
     await page.goto('/offerings/etched/');

@@ -1,5 +1,5 @@
 /**
- * Production back end: Supabase Auth (invite-only email links) and Postgres.
+ * Production back end: Supabase Auth (email links; open sign-in since Dec 8, 2026) and Postgres.
  *
  * Every query runs as the signed-in member, with the publishable (anon) key and the member's
  * session, so row-level security decides what each request can read or write. The site never
@@ -8,10 +8,10 @@
  */
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
-import type { Viewer } from '../session';
+import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInResult } from './backend';
+import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -58,34 +58,65 @@ export class SupabaseBackend implements Backend {
     });
   }
 
+  private async member(id: string) {
+    const { data, error } = await this.sb
+      .from('members')
+      .select('id, email, full_name, first_name, role, status, terms_version')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) console.error('[auth] member lookup failed', error.message);
+    return data;
+  }
+
   getViewer(): Promise<Viewer | null> {
     this.viewer ??= (async () => {
       // getUser() checks the session with Supabase Auth, so a revoked session stops working at once.
       const { data, error } = await this.sb.auth.getUser();
       if (error || !data.user) return null;
-      const { data: m, error: mErr } = await this.sb
-        .from('members')
-        .select('id, email, full_name, first_name, role, status')
-        .eq('id', data.user.id)
-        .maybeSingle();
-      if (mErr) console.error('[auth] member lookup failed', mErr.message);
+      let m = await this.member(data.user.id);
+      if (!m && data.user.email_confirmed_at) {
+        // Open sign-in: a confirmed address with no member row joins as a member.
+        const { error: rErr } = await this.sb.rpc('register_self');
+        if (rErr) console.error('[auth] register_self failed', rErr.message);
+        m = await this.member(data.user.id);
+      }
       if (!m || m.status !== 'active') return null;
-      return { role: m.role === 'staff' ? 'staff' : 'member', memberId: m.id, firstName: m.first_name, fullName: m.full_name, email: m.email, stub: false };
+      const role = m.role === 'staff' ? 'staff' : 'member';
+      // Session length (src/lib/session.ts) counts from the last time this person used an email link.
+      const at = data.user.last_sign_in_at ? Date.parse(data.user.last_sign_in_at) : null;
+      if (sessionExpired(role, at)) {
+        await this.sb.auth.signOut({ scope: 'local' });
+        return null;
+      }
+      return { role, memberId: m.id, firstName: m.first_name ?? '', fullName: m.full_name ?? '', email: m.email, termsVersion: m.terms_version ?? null, stub: false };
     })();
     return this.viewer;
   }
 
-  async requestSignIn(email: string, redirectTo: string): Promise<SignInResult> {
-    const { error } = await this.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });
-    if (!error) return { ok: true };
-    // Unknown addresses fail with "Signups not allowed"; report success anyway so the form
-    // never reveals who is a member. Rate limits and outages are worth surfacing.
-    if (error.status === 429) return { ok: false, error: 'Too many sign-in requests. Please wait a minute and try again.' };
-    if (error.status && error.status >= 500) {
-      console.error('[auth] sign-in link failed', error.message);
-      return { ok: false, error: 'We could not send a sign-in link just now. Please try again shortly.' };
+  async requestSignIn(input: SignInInput, redirectTo: string): Promise<SignInResult> {
+    // Record the address first (valid or not); this also applies the rate limits. If recording
+    // fails, still send the link: Supabase's own limits remain.
+    const { data: gate, error: gErr } = await this.sb.rpc('begin_sign_in_request', { p_entered: input.entered, p_email: input.email, p_client: input.client });
+    if (gErr) console.error('[auth] sign-in request not recorded', gErr.message);
+    const g = (gate ?? null) as { id: number | null; allowed: boolean; reason?: string } | null;
+    if (!input.email) return { ok: false, error: 'invalid' };
+    if (g && !g.allowed) return { ok: false, error: g.reason === 'invalid_format' ? 'invalid' : 'rate_limited' };
+
+    const { error } = await this.sb.auth.signInWithOtp({ email: input.email, options: { shouldCreateUser: true, emailRedirectTo: redirectTo } });
+    const result: SignInResult = !error
+      ? { ok: true }
+      : error.status === 429
+        ? { ok: false, error: 'rate_limited' }
+        : error.code === 'email_address_invalid'
+          ? { ok: false, error: 'invalid' }
+          : { ok: false, error: 'send' };
+    if (error) console.warn('[auth] sign-in link not sent', error.status, error.code ?? error.message);
+    if (g?.id) {
+      const outcome = result.ok ? 'sent' : result.error === 'rate_limited' ? 'rate_limited' : result.error === 'invalid' ? 'rejected' : 'send_failed';
+      const { error: fErr } = await this.sb.rpc('finish_sign_in_request', { p_id: g.id, p_outcome: outcome });
+      if (fErr) console.error('[auth] sign-in outcome not recorded', fErr.message);
     }
-    return { ok: true };
+    return result;
   }
 
   async completeSignIn(params: URLSearchParams): Promise<boolean> {
@@ -107,6 +138,28 @@ export class SupabaseBackend implements Backend {
 
   async signOut() {
     await this.sb.auth.signOut();
+  }
+
+  async acceptTerms(_viewer: Viewer, version: string) {
+    const { error } = await this.sb.rpc('accept_terms', { p_version: version });
+    if (error) throw new Error(`accept_terms failed: ${error.message}`);
+  }
+
+  async listVisitors(_viewer: Viewer, opts: { download: boolean }): Promise<VisitorRow[]> {
+    const { data, error } = await this.sb.rpc('list_visitors', { p_export: opts.download });
+    if (error) throw new Error(`list_visitors failed: ${error.message}`);
+    return (data as Record<string, string | number | null>[]).map((r) => ({
+      email: String(r.email ?? ''),
+      status: String(r.status ?? ''),
+      role: String(r.role ?? ''),
+      source: String(r.source ?? ''),
+      firstSeen: String(r.first_seen ?? ''),
+      lastRequest: String(r.last_request ?? ''),
+      linkRequests: Number(r.link_requests ?? 0),
+      confirmedAt: String(r.confirmed_at ?? ''),
+      termsVersion: String(r.terms_version ?? ''),
+      termsAcceptedAt: String(r.terms_accepted_at ?? ''),
+    }));
   }
 
   async getInterest(viewer: Viewer, offer: string): Promise<InterestRecord | null> {

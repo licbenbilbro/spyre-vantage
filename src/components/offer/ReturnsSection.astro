@@ -6,7 +6,7 @@ import Calculator from './Calculator.astro';
 import FeeOptionsCalculator from './FeeOptionsCalculator.astro';
 interface Props { section: SectionOf<'returns'>; offer: Offer }
 const { section: s, offer } = Astro.props;
-const comps = offer.facts.E2.value ?? [];
+const comps = s.showComparables ? (offer.facts.E2.value ?? []) : [];
 const hasExtra = comps.some((c) => c.extra);
 ---
 <Section section={s}>

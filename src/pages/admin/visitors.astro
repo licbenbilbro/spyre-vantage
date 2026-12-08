@@ -1,0 +1,57 @@
+---
+/** /admin/visitors: staff only. Everyone who has entered an email address on the sign-in form, and every member. */
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer!;
+let rows: Awaited<ReturnType<typeof Astro.locals.backend.listVisitors>> = [];
+let failed = false;
+try {
+  rows = await Astro.locals.backend.listVisitors(viewer, { download: false });
+} catch (e) {
+  console.error('[admin] visitor list failed', e instanceof Error ? e.message : e);
+  failed = true;
+}
+const day = (iso: string) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '—');
+const counts = rows.reduce<Record<string, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
+---
+<Base title="Visitors" nav="">
+  <main id="main" class="band cream vis">
+    <div class="wrap">
+      <span class="eyebrow">Spyre staff</span>
+      <h1>Visitors</h1>
+      <p class="lede">Every address entered on the sign-in form, valid or not, and every member. Times are US Eastern.</p>
+      <p><a href="/admin/visitors.csv" download>Download as CSV</a> · <a href="/admin">Staff tools</a></p>
+      {failed ? <p class="msg" role="alert">The visitor list could not be loaded. Please try again.</p> : (
+        <>
+          <p class="sum">{rows.length} {rows.length === 1 ? 'address' : 'addresses'}{Object.entries(counts).map(([k, n]) => ` · ${n} ${k.toLowerCase()}`)}</p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Visitor list">
+            <table>
+              <thead><tr><th scope="col">Email (as entered)</th><th scope="col">Status</th><th scope="col">Role</th><th scope="col">First seen</th><th scope="col">Last link</th><th scope="col">Links</th><th scope="col">Terms accepted</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr><td class="em">{r.email}</td><td>{r.status}</td><td>{r.role || '—'}</td><td>{day(r.firstSeen)}</td><td>{day(r.lastRequest)}</td><td class="n">{r.linkRequests}</td><td>{r.termsAcceptedAt ? `${day(r.termsAcceptedAt)} (${r.termsVersion})` : '—'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .vis { min-height: 60vh; border-bottom: 1px solid var(--line); }
+  h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  .sum { color: var(--mute); font-size: 15px; }
+  .msg { background: var(--card); border: 1px solid #a33; padding: 12px 16px; }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; background: #fff; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+  th { font-weight: 600; background: var(--card); }
+  .em { white-space: normal; overflow-wrap: anywhere; min-width: 200px; }
+  .n { text-align: right; }
+</style>

@@ -1,9 +1,9 @@
 # Etched next-round SPV. Migrated Dec 8, 2026 from the prototype page (reference/etched.html,
 # the same page as the claude.ai artifact "Etched Next-Round SPV").
 #
-# FIGURES ARE THE PROTOTYPE'S AND HAVE NOT BEEN CHECKED against the sponsor's deal memo
-# (Nov 2026) or note (Dec 2026), which are not in this repo. "provided" means the prototype
-# attributes the figure to the sponsor; "researched" points to a public source in G5.
+# Spyre confirmed the page's figures on Dec 8, 2026 (Ben, after the prototype figures were checked
+# against the sponsor's materials). "provided" means the figure comes from the sponsor or Spyre;
+# "researched" points to a source in G5.
 #
 # The card stays published to members. The full page is a page draft (staff only) until the
 # sponsor, broker-dealer and manager names, minimum, wire date, Spyre vehicle and the other
@@ -12,6 +12,9 @@
 # Dec 8, 2026: Spyre's copy review (Etched_Offer_Page_Copy.docx, comments by Rebecca Zhang) applied.
 # It supplied the $1M minimum, the Dec 24 wire deadline, the ~$500M round size, the allocation
 # being above pro-rata, and that there is no Spyre vehicle (tagged "Spyre copy review, Dec 2026").
+#
+# Dec 8, 2026: Competition section added from Spyre's research note "Etched Competitive Landscape -
+# Dec 2026" (v5, Rebecca Zhang, Dec 6, 2026), source s16. It also fills E2 and updates E3.
 slug: etched
 draft: false
 page: true
@@ -44,7 +47,7 @@ facts:
     source: provided
     ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026"
   A7: { value: "A gold inference chip in a server rack", source: drafted }
-  A8: { value: "2026-12-03", source: provided, ref: "Prototype page date" }
+  A8: { value: "2026-12-08", source: provided, ref: "Figures confirmed and competition section added, Dec 8, 2026" }
 
   # B. Deal terms and structure
   B1: { value: "Primary round SPV", source: provided, ref: "Sponsor's note, Dec 2026" }
@@ -136,8 +139,19 @@ facts:
     value: "Nvidia fiscal Q3 revenue $115.8B (up 103%), $107.6B from data centers, ~$130B guidance; Nvidia paid $20B to license Groq’s technology and hire its leaders (Dec 2025)"
     source: researched
     ref: "s8 s7"
-  E2: { source: missing, note: "No comparables table on the prototype" }
-  E3: { value: "Nvidia (and Groq, licensed to Nvidia), other chip startups and the big clouds’ own chips", source: researched, ref: "s8 s7" }
+  E2:
+    value:
+      - { company: "Etched", stage: "Next round, being finalized", value: "$40B pre-money", highlight: true }
+      - { company: "Cerebras", stage: "Public, early Dec 2026", value: "$24–28B" }
+      - { company: "SambaNova", stage: "Series F, Jul 2026", value: "$11B" }
+      - { company: "Tenstorrent", stage: "Series E, Oct 2026", value: "$6.2B" }
+      - { company: "Positron", stage: "Series C, Sep 2026", value: "$5B" }
+      - { company: "MatX", stage: "Series B, Feb 2026", value: "$4.65B" }
+      - { company: "Groq", stage: "Round, Aug 2026", value: "$3.5B" }
+      - { company: "d-Matrix", stage: "Series C, Nov 2025", value: "$2B" }
+    source: researched
+    ref: "s16"
+  E3: { value: "Nvidia (with Groq's technology), AMD (with Cerebras), Amazon (Trainium3SR), the big buyers' own chips (Google, Amazon, Microsoft, Meta, OpenAI) and startups including Cerebras, SambaNova, Tenstorrent, Positron, MatX and d-Matrix", source: researched, ref: "s16 s8 s7" }
 
   # F. Liquidity and returns
   F1: { source: missing, note: "Not covered on the prototype" }
@@ -195,6 +209,8 @@ facts:
       - { id: s13, text: "Sponsor’s deal memo, November 2026: round labels and team composition" }
       - { id: s14, text: "Sponsor’s note, December 2026: allocation, fees, timeline, team size, purchase orders, 44-day ramp and management growth case" }
       - { id: s15, text: "Return math: exit value ÷ $40B pre-money, less assumed dilution, less each option’s fees and carry" }
+      - { id: s16, text: "Spyre research: Etched Competitive Landscape, Dec 6, 2026 (competitor valuations, market values, product launches and company-reported performance)" }
+      - { id: s17, text: "Sonya Huang, Partner, Sequoia Capital: quote on Etched, supplied by Spyre, Dec 2026" }
     source: provided
     ref: "Prototype sources list"
 
@@ -209,9 +225,12 @@ content:
     headline: "Etched is building AI compute systems to rival Nvidia, and its next round is open to us"
     lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year. A long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
     ctaNote: "Non-binding · Receive an invitation to the investor Q&A"
-    alert:
-      title: "Wire deadline: December 24, 2026."
-      text: "Two fee options: a 1% annual management fee with no carry listed, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
+    quote:
+      text: "We have spent years studying the space and waiting for a company with the technical ambition, operational excellence, and execution required to define it. Etched is that company… What the team has accomplished in less than three years is extremely rare in the semiconductor world."
+      name: "Sonya Huang"
+      role: "Partner, Sequoia Capital"
+      note: "Sequoia is an Etched investor"
+      ref: "s17"
     illustrationLabel: "Illustration: a rack of inference servers with one chip highlighted"
     video:
       youtubeId: "IewsHHOI7Gs"
@@ -238,6 +257,9 @@ content:
       heading: "The offer at a glance"
       showOwnership: false
       caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
+      notice:
+        title: "Wire deadline: December 24, 2026."
+        text: "Two fee options: a 1% annual management fee with no carry listed, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
       rows:
         - { term: "Company", detail: "Etched, San Jose, California (founded 2022)", facts: [A1, C1] }
         - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
@@ -317,8 +339,52 @@ content:
         - { value: "~$130B", label: "Nvidia's revenue guidance for the current quarter" }
 
     - type: factsGrid
-      id: traction
+      id: competition
       band: cream
+      nav: "Competition"
+      kicker: "Competition"
+      heading: "The most valuable independent inference-chip company, in a field that is filling up"
+      paragraphs:
+        - "**Etched is priced well above its startup peers.** Its next round, at $40 billion pre-money, is the highest valuation of any independent inference-chip company. The closest, Cerebras, is publicly traded at about $24 to $28 billion."
+        - "**The incumbents moved into its niche in 2026.** Etched's approach gives the slow, step-by-step work of writing an answer to a chip built for speed. Nvidia (which paid about $20 billion for Groq's technology), AMD (paired with Cerebras) and Amazon now ship systems built the same way."
+        - "**The biggest buyers design their own chips.** Google, Amazon, Microsoft, Meta and OpenAI all have inference chips of their own, which shrinks the market for independent suppliers at the very top."
+        - "**Etched's edge is speed and supply.** Its first chip worked first time, ran customer workloads 44 days after samples arrived, and is backed by more than $1 billion of signed contracts and production capacity reserved at TSMC and SK hynix, both Etched investors."
+      facts:
+        - { value: "$40B", label: "Etched's next round, pre-money: the highest of any independent inference-chip company" }
+        - { value: "$24–28B", label: "Cerebras, the closest peer, publicly traded (early December 2026)" }
+        - { value: "~$20B", label: "Paid by Nvidia for Groq's technology" }
+        - { value: "~1%", label: "Etched's value next to Nvidia's $3.2 trillion market value" }
+      readMore:
+        - summary: "Read more: how Etched's valuation compares"
+          paragraphs:
+            - "Latest private round, or public market value for Cerebras. For scale, the incumbents are far larger: Nvidia about $3.2 trillion, Broadcom $1.5 trillion, AMD $676 billion, Intel $335 billion and Qualcomm $172 billion (market values, Nov 25 to Dec 6, 2026). At $40 billion, Etched would be worth about 1% of Nvidia and 6% of AMD."
+          bars:
+            - { label: "Etched · next round, pre-money", value: "$40B", pct: 100 }
+            - { label: "Cerebras · public, early Dec 2026", value: "$24–28B", pct: 65 }
+            - { label: "SambaNova · Series F, Jul 2026", value: "$11B", pct: 27.5 }
+            - { label: "Tenstorrent · Series E, Oct 2026", value: "$6.2B", pct: 15.5 }
+            - { label: "Positron · Series C, Sep 2026", value: "$5B", pct: 12.5 }
+            - { label: "MatX · Series B, Feb 2026", value: "$4.65B", pct: 11.6 }
+            - { label: "Groq · round, Aug 2026", value: "$3.5B", pct: 8.75 }
+            - { label: "d-Matrix · Series C, Nov 2025", value: "$2B", pct: 5 }
+          caption: "Bar length is proportional to value. Cerebras shown at the midpoint of its range. Source: Spyre research, Dec 2026."
+        - summary: "Read more: what supports the premium"
+          paragraphs:
+            - "The premium is a bet on Etched's 2027 plan and on its standing as the leading independent inference-chip company, not on current revenue."
+            - "**It is executing fastest.** Jane Street tested the hardware, bought it, led the last round and runs a rack in its own data center. Etched has a working chip, more than $1 billion of signed contracts, a sold-out production run, and a management base case of about 12× revenue growth in 2027."
+            - "**Its backers are also buyers.** Four proprietary trading firms back Etched. For them, faster answers turn directly into money."
+            - "**Supply is the constraint, and Etched has secured it.** It has reserved TSMC wafers and SK hynix memory for its 2027 plan, and both companies are Etched investors."
+            - "**Strategic buyers want these companies.** Arm and SoftBank approached Cerebras before its IPO, Anthropic explored buying MatX for about $7 billion, and Qualcomm reportedly discussed buying Tenstorrent for $8 to $10 billion. Few independent inference-chip companies remain."
+            - "**Buyers want an alternative to Nvidia.** Jensen Huang resigned as Nvidia's CEO on Nov 12, 2026 and was reinstated on Nov 23; the board's investigation is still running. Rivals' shares rose during the crisis on bets that customers will spread their purchases, which helps Etched even though Nvidia now sells a similar design."
+        - summary: "Read more: how far along Etched is"
+          paragraphs:
+            - "**Ahead of its own cohort.** Etched is the only company founded since 2022 with its own chip running in a customer's data center. MatX has not finished a chip design, and Positron's custom chip is due to finish at the end of 2026."
+            - "**The fastest pace.** Its first chip, on a leading-edge process, worked first time and ran live workloads 44 days after samples arrived. A second generation was finished within months of the first."
+            - "**Catching up on scale.** Cerebras, SambaNova, Tenstorrent, Groq (now through Nvidia) and d-Matrix are on their third to fifth generation or in volume production. Each of Etched's three generations is designed for about 10× the volume of the one before, with the third at gigawatt scale."
+            - "**Performance, as reported by the company.** Etched says its chip delivers about 3 to 5 times the performance of Nvidia's Blackwell on a chat demo, and 2.4 million tokens a second for one cloud customer; Sequoia, an investor, describes its results as \"Pareto-dominant\". The closest rival, Cerebras, reports about 2.4 times Blackwell. No independent benchmarks of Etched's chip are public."
+
+    - type: factsGrid
+      id: traction
       nav: "Traction"
       kicker: "Traction"
       layout: wide
@@ -336,6 +402,7 @@ content:
 
     - type: valuation
       id: valuation
+      band: cream
       nav: "Valuation"
       kicker: "Valuation"
       heading: "Etched's valuation has doubled at each round in 2026"
@@ -343,7 +410,7 @@ content:
 
     - type: returns
       id: returns
-      band: cream
+      showComparables: false
       nav: "Returns"
       kicker: "Potential returns"
       heading: "Compare the two fee options at different outcomes"
@@ -363,6 +430,7 @@ content:
 
     - type: risks
       id: risks
+      band: cream
       nav: "Risks"
       kicker: "Key risks"
       heading: "Hardware is hard"

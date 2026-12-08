@@ -22,6 +22,12 @@ const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSe
       <span class="eyebrow tag">{h.dealLabel} · Updated {formatDate(offer.facts.A8.value)}</span>
       <h1>{h.headline}</h1>
       <p class="lede" set:html={inline(h.lede)} />
+      {h.quote && (
+        <figure class="quote">
+          <blockquote><p>“{h.quote.text}”</p></blockquote>
+          <figcaption><b>{h.quote.name}</b>, {h.quote.role}{h.quote.note && <span class="qnote"> · {h.quote.note}</span>}</figcaption>
+        </figure>
+      )}
       {h.alert && (
         <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
       )}
@@ -72,6 +78,11 @@ const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSe
   .lede { font-size: 18px; }
   .alert { margin-top: 18px; padding: 12px 14px; border-left: 3px solid var(--gold-light); background: var(--card); font-size: 15px; max-width: 60ch; }
   .alert a { color: var(--gold); font-weight: 600; }
+  .quote { margin: 22px 0 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--gold-deep); max-width: 60ch; }
+  .quote blockquote { margin: 0; }
+  .quote p { margin: 0; font-size: 17px; line-height: 1.5; font-style: italic; color: var(--ink); }
+  .quote figcaption { margin-top: 10px; font-size: 14px; color: var(--mute); }
+  .quote figcaption b { color: var(--ink); font-weight: 600; }
   .hcta { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .hcta small { font-size: 14px; color: var(--mute); }
   .art { position: relative; aspect-ratio: 1.1; width: 100%; background: var(--charcoal); border: 1px solid var(--line); margin: 0; }

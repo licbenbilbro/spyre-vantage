@@ -6,12 +6,18 @@
  * Each browser gets its own stand-in member ID (cookie vc_dev_member), so parallel test
  * browsers don't see each other's interest. The role comes from the vc_dev_role cookie (set
  * on the stand-in sign-in page) or STUB_ROLE, default staff.
+ *
+ * Two ways in: the preview shortcuts ("Continue as staff / as a member"), which skip the email
+ * and the Terms step; and the real flow with any email address, where no email is sent and
+ * the sign-in page shows the link instead. That flow signs in as a member, keeps the address in
+ * vc_dev_email and needs the Terms step, like production. vc_dev_signed_in_at enforces the
+ * session length once someone has signed in.
  */
-import type { Viewer, Role } from '../session';
+import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInResult } from './backend';
+import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -22,6 +28,9 @@ const store = {
   interest: new Map<string, StoredInterest>(),
   events: [] as (EventInput & { memberId: string; staff: boolean })[],
   audit: [] as { memberId: string; action: string; offer: string; at: number }[],
+  signIns: [] as { entered: string; email: string | null; outcome: string; at: number }[],
+  tokens: new Map<string, { email: string; at: number }>(),
+  joined: new Map<string, { confirmedAt: number; termsVersion: string | null; termsAt: number | null }>(),
 };
 
 const COOKIE_OPTS = { path: '/', httpOnly: true, sameSite: 'lax' as const, maxAge: 60 * 60 * 24 * 30 };
@@ -34,29 +43,107 @@ export class LocalBackend implements Backend {
   async getViewer(): Promise<Viewer | null> {
     const { cookies } = this.ctx;
     if (cookies.get('vc_dev_signed_out')?.value === '1') return null;
+    const email = cookies.get('vc_dev_email')?.value;
+    const signedInAt = cookies.get('vc_dev_signed_in_at')?.value;
     let memberId = cookies.get('vc_dev_member')?.value;
     if (!memberId || !/^[\w-]{1,64}$/.test(memberId)) {
       memberId = `stub-${crypto.randomUUID()}`;
       cookies.set('vc_dev_member', memberId, COOKIE_OPTS);
     }
     const cookieRole = cookies.get('vc_dev_role')?.value;
-    const role: Role = (cookieRole ?? env('STUB_ROLE')) === 'member' ? 'member' : 'staff';
+    const role: Role = email ? 'member' : (cookieRole ?? env('STUB_ROLE')) === 'member' ? 'member' : 'staff';
+    if (signedInAt !== undefined && sessionExpired(role, Number(signedInAt))) return null;
+    if (email) {
+      return { role, memberId, firstName: '', fullName: '', email, termsVersion: cookies.get('vc_dev_terms')?.value ?? null, stub: true };
+    }
     const m = getSite().stubMember;
-    return { role, memberId, firstName: m.firstName, fullName: m.fullName, email: m.email, stub: true };
+    return { role, memberId, firstName: m.firstName, fullName: m.fullName, email: m.email, termsVersion: getSite().legalVersion, stub: true };
   }
 
-  /** Stand-in sign-in: no email; the sign-in page posts the role to use. */
-  async requestSignIn(): Promise<SignInResult> {
-    return { ok: true };
+  /** Stand-in: records the request like production and returns the link instead of emailing it. */
+  async requestSignIn(input: SignInInput): Promise<SignInResult> {
+    const now = Date.now();
+    const record = (outcome: string) => {
+      store.signIns.push({ entered: input.entered.slice(0, 160), email: input.email, outcome, at: now });
+      if (store.signIns.length > 5000) store.signIns.splice(0, store.signIns.length - 5000);
+    };
+    if (!input.entered) return { ok: false, error: 'invalid' };
+    if (!input.email) {
+      record('invalid_format');
+      return { ok: false, error: 'invalid' };
+    }
+    const recent = store.signIns.filter((r) => r.email === input.email && r.outcome === 'sent' && r.at > now - ONE_HOUR).length;
+    if (recent >= 5) {
+      record('rate_limited');
+      return { ok: false, error: 'rate_limited' };
+    }
+    record('sent');
+    const token = crypto.randomUUID();
+    store.tokens.set(token, { email: input.email, at: now });
+    return { ok: true, previewLink: `/auth/confirm?token_hash=${token}&type=email` };
   }
 
+  /** Preview shortcut: signs in as the fictional member with the chosen role. */
   signInAs(role: Role) {
-    this.ctx.cookies.delete('vc_dev_signed_out', { path: '/' });
-    this.ctx.cookies.set('vc_dev_role', role, COOKIE_OPTS);
+    const { cookies } = this.ctx;
+    cookies.delete('vc_dev_signed_out', { path: '/' });
+    cookies.delete('vc_dev_email', { path: '/' });
+    cookies.delete('vc_dev_terms', { path: '/' });
+    cookies.set('vc_dev_role', role, COOKIE_OPTS);
+    cookies.set('vc_dev_signed_in_at', String(Date.now()), COOKIE_OPTS);
   }
 
-  async completeSignIn(): Promise<boolean> {
+  /** The emailed link: single use, valid for an hour. */
+  async completeSignIn(params: URLSearchParams): Promise<boolean> {
+    const token = params.get('token_hash') ?? '';
+    const t = store.tokens.get(token);
+    store.tokens.delete(token);
+    if (!t || Date.now() - t.at > ONE_HOUR) return false;
+    const { cookies } = this.ctx;
+    const joined = store.joined.get(t.email) ?? { confirmedAt: Date.now(), termsVersion: null, termsAt: null };
+    store.joined.set(t.email, joined);
+    cookies.delete('vc_dev_signed_out', { path: '/' });
+    cookies.set('vc_dev_email', t.email, COOKIE_OPTS);
+    cookies.set('vc_dev_role', 'member', COOKIE_OPTS);
+    cookies.set('vc_dev_member', `stub-${crypto.randomUUID()}`, COOKIE_OPTS);
+    cookies.set('vc_dev_signed_in_at', String(Date.now()), COOKIE_OPTS);
+    if (joined.termsVersion) cookies.set('vc_dev_terms', joined.termsVersion, COOKIE_OPTS);
+    else cookies.delete('vc_dev_terms', { path: '/' });
     return true;
+  }
+
+  async acceptTerms(viewer: Viewer, version: string) {
+    this.ctx.cookies.set('vc_dev_terms', version, COOKIE_OPTS);
+    const joined = store.joined.get(viewer.email);
+    if (joined) Object.assign(joined, { termsVersion: version, termsAt: Date.now() });
+  }
+
+  async listVisitors(viewer: Viewer, opts: { download: boolean }): Promise<VisitorRow[]> {
+    if (viewer.role !== 'staff') throw new Error('forbidden');
+    const iso = (n: number | null | undefined) => (n ? new Date(n).toISOString() : '');
+    const rows = new Map<string, VisitorRow & { last: number }>();
+    for (const r of store.signIns) {
+      const key = r.email ?? `invalid:${r.entered}`;
+      const row = rows.get(key) ?? {
+        email: r.email ?? r.entered, status: r.email ? 'Link not sent' : 'Not a valid email address', role: '', source: '',
+        firstSeen: iso(r.at), lastRequest: '', linkRequests: 0, confirmedAt: '', termsVersion: '', termsAcceptedAt: '', last: 0,
+      };
+      row.linkRequests++;
+      row.lastRequest = iso(r.at);
+      row.last = r.at;
+      if (r.outcome === 'sent' && row.status === 'Link not sent') row.status = 'Link sent, not confirmed';
+      rows.set(key, row);
+    }
+    for (const [email, j] of store.joined) {
+      const row = rows.get(email);
+      if (!row) continue;
+      Object.assign(row, {
+        status: j.termsAt ? 'Accepted terms' : 'Confirmed, terms not accepted', role: 'member', source: 'self_sign_up',
+        confirmedAt: iso(j.confirmedAt), termsVersion: j.termsVersion ?? '', termsAcceptedAt: iso(j.termsAt),
+      });
+    }
+    if (opts.download) store.audit.push({ memberId: viewer.memberId, action: 'visitor_export', offer: '', at: Date.now() });
+    return [...rows.values()].sort((a, b) => b.last - a.last).map(({ last: _l, ...r }) => r);
   }
 
   async signOut() {

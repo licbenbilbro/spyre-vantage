@@ -5,6 +5,7 @@ import { safeNext } from '../../src/lib/server/http';
 import { backendKind, notifyRecipients } from '../../src/lib/server/config';
 import { interestEmails } from '../../src/lib/server/email';
 import { loadOffers } from '../../src/lib/load';
+import { sessionExpired } from '../../src/lib/session';
 
 const adventris = loadOffers().find((o) => o.offer.slug === 'adventris')!.offer;
 const valid = { offer: 'adventris', name: ' Alex Morgan ', email: 'alex@example.com', amount: '$5M – $10M', questions: '', eligible: true };
@@ -59,6 +60,22 @@ describe('return URL after sign-in', () => {
     expect(safeNext('https://evil.example')).toBe('/offerings');
     expect(safeNext('/api/auth/sign-out')).toBe('/offerings');
     expect(safeNext(null)).toBe('/offerings');
+    expect(safeNext('/welcome?next=/x')).toBe('/offerings');
+  });
+});
+
+describe('session length (Dec 8, 2026)', () => {
+  const H = 60 * 60 * 1000;
+  const now = Date.UTC(2026, 11, 8, 12);
+  it('members stay signed in for 30 days, staff for 12 hours', () => {
+    expect(sessionExpired('member', now - 29 * 24 * H, now)).toBe(false);
+    expect(sessionExpired('member', now - 31 * 24 * H, now)).toBe(true);
+    expect(sessionExpired('staff', now - 11 * H, now)).toBe(false);
+    expect(sessionExpired('staff', now - 13 * H, now)).toBe(true);
+  });
+  it('an unknown sign-in time counts as expired', () => {
+    expect(sessionExpired('member', null, now)).toBe(true);
+    expect(sessionExpired('member', Number.NaN, now)).toBe(true);
   });
 });
 
@@ -93,7 +110,7 @@ describe('interest emails', () => {
     const [staff, member] = interestEmails({
       record: { offer: 'adventris', name: 'Alex\r\nBcc: x@evil.example', email: 'alex@example.com', amount: '$5M – $10M', questions: '', submittedAt: 't', updatedAt: 't', legalVersion: 'v1' },
       updated: false,
-      viewer: { role: 'member', memberId: 'm1', firstName: 'Alex', fullName: 'Alex Morgan', email: 'alex@example.com', stub: false },
+      viewer: { role: 'member', memberId: 'm1', firstName: 'Alex', fullName: 'Alex Morgan', email: 'alex@example.com', termsVersion: 'v1', stub: false },
       offerLabel: 'Adventris',
       pageUrl: 'https://site/offerings/adventris',
       interestNotice: 'Non-binding.',

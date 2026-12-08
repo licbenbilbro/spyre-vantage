@@ -19,6 +19,7 @@ stubMember:
 
 home:
   welcomeEyebrow: "Welcome back, {firstName}"
+  welcomeEyebrowNoName: "Welcome to Vantage Club"
   headline: "Vetted private opportunities, direct from the source."
   subhead: "Every deal we share has been reviewed by independent experts, comes straight from the company or its lead investor, and is structured so members can actually get in."
   vantagePointLabel: "Your Vantage Point"

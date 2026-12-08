@@ -70,7 +70,7 @@ These are the decisions for counsel and the broker-dealer. Context for that disc
 
 ## 7. Security
 
-- Sign-in is invite-only, with no passwords to manage. Staff accounts are separate from member accounts.
+- Sign-in is by emailed link, with no passwords to manage. Since Dec 8, 2026 anyone who confirms an email address can sign in, and **every address typed on the sign-in form is kept, even if it is invalid or never confirmed**, with the time and a salted hash of the network address (for the rate limit) †. Staff accounts are separate from member accounts and are signed out after 12 hours; members after 30 days.
 - HTTPS only, HSTS, strict content security policy and secure cookies (CS-8).
 - The database uses row-level security, so the site's server code can read only what each request is allowed to see.
 - Two-factor sign-in is required on the GitHub, Vercel, Supabase and Resend accounts.

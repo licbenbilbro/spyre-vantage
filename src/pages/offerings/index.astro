@@ -22,7 +22,7 @@ const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review
   <main id="main">
     <section class="band welcome">
       <div class="wrap">
-        <span class="eyebrow">{fill(site.home.welcomeEyebrow, { firstName: viewer.firstName })}</span>
+        <span class="eyebrow">{viewer.firstName ? fill(site.home.welcomeEyebrow, { firstName: viewer.firstName }) : site.home.welcomeEyebrowNoName}</span>
         <h1>{site.home.headline}</h1>
         <Benefits />
       </div>

@@ -6,7 +6,7 @@ const { viewer } = Astro.props;
 ---
 {viewer.stub && (
   <div class="stub" role="note">
-    Preview build · stand-in sign-in as <b>{viewer.fullName}</b> ({viewer.role === 'staff' ? 'Spyre staff view: drafts and staff-only offers shown' : 'member view'}) · data is kept in this preview server's memory only
+    Preview build · stand-in sign-in as <b>{viewer.fullName || viewer.email}</b> ({viewer.role === 'staff' ? 'Spyre staff view: drafts and staff-only offers shown' : 'member view'}) · data is kept in this preview server's memory only
   </div>
 )}
 <style>

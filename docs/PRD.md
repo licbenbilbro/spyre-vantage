@@ -4,7 +4,7 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 
 ## Build status, decisions and next steps (living section)
 
-*Updated Dec 8, 2026 (Phase 4 built; Etched page migrated as a page draft). This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
+*Updated Dec 8, 2026 (Phase 4 built; Etched page migrated as a page draft; open sign-in with a Terms step). This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
 
 ### Where the build is
 
@@ -13,14 +13,14 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 | 1. Foundation | Done | Astro 5 + TypeScript strict, tokens, Base layout, Header, Footer, CLAUDE.md, CI workflow. On GitHub at licbenbilbro/spyre-vantage since Dec 8; CI passes. Not deployed yet (see Hosting below). |
 | 2. Content model and home | Done | Zod schema for all 55 facts, site.yaml, home cards from data, `npm run report`. The build fails when a non-draft offer is missing a Required fact or still contains a placeholder. |
 | 3. Offer page | Done | Every section component, the calculator, chapter bar, mobile bar, interest drawer (stand-in back end), Sources and disclaimer. Adventris migrated and compared with the prototype at 1280 px and 390 px. axe reports no serious issues on home or Adventris. |
-| 4. Sign-in and interest | Code built and tested; not connected | Server output (Node locally, Vercel adapter on Vercel), sign-in gate, Supabase invite-only email links with member and staff roles, interest API, tracking endpoint, admin CSV, notification and confirmation emails (Resend), security headers, database migration with row-level security, invite script. Everything is tested against a local stand-in and the migration is tested in an in-process Postgres. Next: Ben's account steps in `docs/phase-4-setup.md`, then the first deploy. |
+| 4. Sign-in and interest | Code built and tested; not connected | Server output (Node locally, Vercel adapter on Vercel), sign-in gate, Supabase email-link sign-in (open to any confirmed address since Dec 8) with member and staff roles, a Confirm sign-in button, a Terms step, session limits, a staff visitor list, interest API, tracking endpoint, admin CSV, notification and confirmation emails (Resend), security headers, database migration with row-level security, invite script. Everything is tested against a local stand-in and the migration is tested in an in-process Postgres. Next: Ben's account steps in `docs/phase-4-setup.md`, then the first deploy. |
 | 5. Migrate and launch | Started | Etched page migrated from the prototype as a page draft (staff only; members still see the card). Still to do: Moonshot AI page, Lights and Vertical, legal text, real logo, domain. |
 
-Tests: 42 unit tests (schema, readiness counts, calculator maths including the Etched fee-option comparison; interest and event validation, CSV escaping, sign-in return URLs, fail-closed back-end choice, emails; and 12 database tests that run the Supabase migration in PGlite and check row-level security, history rows, the rate limit, staff flagging, summaries and export logging). 54 end-to-end tests at desktop and mobile sizes (the original 20, the Etched page draft for members and staff, its fee calculator and axe, plus the sign-in gate, sign-out and back in, the member view, interest on a second device, the CSV export and formula escaping, API validation and rate limit, event filtering, security headers, no CSP violations, cross-site form posts refused, staff tools, axe on sign-in); 2 more are skipped by design (desktop-only or mobile-only). All pass, on Linux CI and on Ben's Windows machine.
+Tests: 53 unit tests (schema, readiness counts, calculator maths including the Etched fee-option comparison; interest and event validation, CSV escaping, sign-in return URLs, fail-closed back-end choice, emails; session lengths; and 21 database tests that run both Supabase migrations in PGlite and check row-level security, history rows, the rate limits, staff flagging, summaries, export logging, sign-in requests, joining, Terms acceptance and the visitor list). 78 end-to-end tests at desktop and mobile sizes (the Etched hero quote and wire-deadline box; the Etched Competition section and its Read more panels; open sign-in from the email through Confirm and the Terms step, single-use links, invalid addresses recorded, the visitor list and its CSV, staff and member session lengths, axe on the new pages; the original 20, the Etched page draft for members and staff, its fee calculator and axe, plus the sign-in gate, sign-out and back in, the member view, interest on a second device, the CSV export and formula escaping, API validation and rate limit, event filtering, security headers, no CSP violations, cross-site form posts refused, staff tools, axe on sign-in); 2 more are skipped by design (desktop-only or mobile-only). All pass, on Linux CI and on Ben's Windows machine.
 
 ### Stand-ins in use
 
--   **Local back end (development and tests only).** `src/lib/server/local-backend.ts`: a fictional member ("Alex Morgan"), data kept in the server's memory, no emails. The stand-in sign-in page offers "Continue as Spyre staff" or "as a member". It runs only in `npm run dev` or with `VANTAGE_STANDIN=1`, and is refused on Vercel. `?interestFail=1` on an offer URL still shows the failure fallback, with the stand-in only.
+-   **Local back end (development and tests only).** `src/lib/server/local-backend.ts`: a fictional member ("Alex Morgan"), data kept in the server's memory, no emails. The stand-in sign-in page takes any email address and shows the sign-in link instead of emailing it, and also offers shortcuts ("Continue as Spyre staff" or "as a member") that skip the email and the Terms step. It runs only in `npm run dev` or with `VANTAGE_STANDIN=1`, and is refused on Vercel. `?interestFail=1` on an offer URL still shows the failure fallback, with the stand-in only.
 -   **Hosting.** Not deployed. The repo is deliberately not imported into Vercel yet, because importing publishes the site and it has no real sign-in. Every page is noindex and robots.txt disallows everything.
 -   **Logo.** A stand-in mark and wordmark drawn from the supplied PNG (stacked lockup; it can also be arranged horizontally with the icon on the left). Master vector files are needed before launch.
 
@@ -31,7 +31,9 @@ Tests: 42 unit tests (schema, readiness counts, calculator maths including the E
 -   **Adventris memo not yet received.** The Adventris page uses the figures from the prototype, which have not been checked against the SPV memo. **Revisit when the memo arrives:** check every figure, fill A2, B3, B6, B13, C6 and H1, and add the broker-dealer and manager names. Until then Adventris stays a draft and is visible only in the staff preview.
 -   **Moonshot AI** is published as a home card only ("Offer page coming soon") and is staff-only while it is pending legal review. Its full page migrates in Phase 5.
 -   **Etched page draft (Dec 8).** The full Etched page was migrated from the prototype (reference/etched.html) with the prototype's figures, which have **not** been checked against the sponsor's deal memo (Nov 2026) or note (Dec 2026). A new `pageDraft: true` setting keeps the page staff-only while members keep seeing the published card ("Offer page coming soon"); the publishing checks then cover only the card. New content features built for it: a `deal` section (access paragraphs, the B8 ownership chain and fee-option cards), a wide layout for `factsGrid` (traction and market), and a returns calculator that compares two fee options net of fees and carry (`feeOptions`). **Before members can see the page:** check every figure against the sponsor's materials and fill B3, B9, B11, B12, B16, E2, F1, F2, G2, G4 and H1 (`npm run report etched`), replace the `[TBD]` and `[Sponsor name]` terms rows, confirm Option 1's carry, then remove `pageDraft`. The disclaimer slots came from the prototype and need counsel's review.
--   **Etched copy review (Dec 8).** Rebecca Zhang's comments on the page copy (Etched_Offer_Page_Copy.docx) are applied: new headline, intro, label and hero notice; wire deadline Dec 24, 2026 (not a commitment window); about $500M total round; allocation above the sponsor's pro-rata; $1M minimum, so the amount bands start at $1M; no Spyre vehicle; inference explained before the company; section order Deal terms, The deal, The company, Team, Market, Traction, Valuation, Returns, Risks. Site-wide: every button now reads **Express soft interest**, the hero's back link is gone, and Reports and Account are hidden from the menu. **Still open from the review:** an investment highlights section, Product and Competition sections and the risks (all from the investment memo, which we do not have); a market section on the size and growth of AI inference compute (needs sourced figures); the Cerebral Valley video in the hero; and due-diligence focus checkboxes on the interest form (a database change).
+-   **Etched figures confirmed; Competition section (Dec 8).** Spyre (Ben) confirmed the Etched page's figures on Dec 8, so the "not checked" caveat above no longer applies. A Competition section now follows Market, summarising Spyre's research note "Etched Competitive Landscape - Dec 2026" (v5, Rebecca Zhang): four headline figures and four key points on the page, with three Read more panels (how the valuation compares, with bars for eight inference-chip startups and the incumbents' market values; what supports the premium; how far along Etched is). Performance claims are labelled as company-reported, since no independent benchmarks are public. The note also fills E2 (comparables) and updates E3, sourced as s16. Section bands were re-alternated. **Still blocking members from seeing the page:** B3 (security), B9 (sponsor name, also the `[Sponsor name]` terms row), F1 (exit paths), F2 (milestones), G2 (regulatory), G4 (sponsor, broker-dealer and manager names) and H1 (investor-relations email); then remove `pageDraft`. The note's "value per dollar raised" figure for Etched (11.7×) does not match the ~$1.9B raised shown on the page and was left out until Spyre reconciles it.
+-   **Etched hero quote (Dec 8).** A recommendation quote from Sonya Huang, Partner at Sequoia Capital, now sits under the hero intro where the wire-deadline notice was, with the disclosure "Sequoia is an Etched investor" (source s17, supplied by Spyre). The wire deadline and fee-options notice moved to a box under the Deal terms table (`notice` on the terms section). Spyre should confirm the quote is public or that Sequoia has agreed to its use.
+-   **Etched copy review (Dec 8).** Rebecca Zhang's comments on the page copy (Etched_Offer_Page_Copy.docx) are applied: new headline, intro, label and hero notice; wire deadline Dec 24, 2026 (not a commitment window); about $500M total round; allocation above the sponsor's pro-rata; $1M minimum, so the amount bands start at $1M; no Spyre vehicle; inference explained before the company; section order Deal terms, The deal, The company, Team, Market, Traction, Valuation, Returns, Risks. Site-wide: every button now reads **Express soft interest**, the hero's back link is gone, and Reports and Account are hidden from the menu. **Still open from the review:** an investment highlights section, a Product section and the risks (from the investment memo, which we do not have); a market section on the size and growth of AI inference compute (needs sourced figures); the Cerebral Valley video in the hero; and due-diligence focus checkboxes on the interest form (a database change).
 -   **Project Lights and Vertical Semiconductor** are drafts because their "last updated" date (A8) is not known.
 -   **Calculator example.** The PRD's example said \$500K → \$4.9M gross. The prototype and calc.ts show \$5M (9.93× rounded). The prototype is the reference.
 -   **Accessibility changes from the prototype.** The body gold was darkened from #9a6b2c to #8a5f24, and the grey journey bars from #8a8278 to #6f685f, so that text meets 4.5:1 contrast. The interest-amount options are single choice, so they now show round indicators instead of check boxes.
@@ -52,7 +54,16 @@ Tests: 42 unit tests (schema, readiness counts, calculator maths including the E
     -   **Session cookies are httpOnly**, because the browser never talks to Supabase directly.
     -   **Confirmation email goes to the member's account email**, not the address typed in the form, so the form cannot be used to send email to others. The address typed is in the staff notification. The confirmation wording is a draft for Spyre to review.
     -   **Security headers** on every response: strict content security policy (same-origin scripts only), HSTS, no framing, noindex, and `no-store` caching so per-member pages are never cached by Vercel's CDN or shown after sign-out.
-    -   **Not built yet:** "invited list" visibility for an offer (H3 `invited`; such offers stay hidden from members), the Spyre dashboard, and a retention job (waits for counsel).
+    -   **Not built yet:** restricted deals with an approved list (H3 `invited`, CS-3; until it is built such offers stay hidden from members), the Spyre dashboard, and a retention job (waits for counsel).
+-   **Open sign-in (decided by Ben, Dec 8).** For this stage anyone who enters an email address and confirms it can enter the site; the site is no longer invite-only. This replaces the PRD's invite-only rule (CS-1, CS-2) until Spyre decides otherwise.
+    -   **Check with Spyre and counsel before going live:** offer pages show deal terms (valuation, round size, fees, wire deadline) to anyone who confirms an email. If Spyre relies on Rule 506(b), showing terms to people it has not vetted may count as general solicitation. One option is an accredited-investor confirmation in the Terms step, with wording from counsel.
+    -   **Confirm sign-in button.** The emailed link opens a page with a Confirm sign-in button; opening the link alone signs nobody in, so email security scanners at investors' firms cannot use up the one-time link.
+    -   **Every address is saved.** Each address typed on the sign-in form is recorded with what happened (not a valid address, link sent, rate-limited, send failed), and confirmed addresses become members. Staff see them all at /admin/visitors, with a CSV download that is logged. Addresses are kept in a cookie for the "Check your email" screen, never in the URL.
+    -   **Rate limits.** 5 links an hour to one address and 20 an hour from one network address (stored only as a salted hash); Supabase also allows one link a minute per address, which the Resend button counts down.
+    -   **Terms step.** After confirming, a first-time visitor must tick "I have read and agree to the Terms of use and the Privacy notice" before any other page or API works. The version accepted (site.yaml `legalVersion`) and the time are recorded, and the step comes back whenever `legalVersion` changes. The checkbox wording, the Terms of use and the Privacy notice (which should say unconfirmed addresses are kept) need counsel.
+    -   **Session length.** Members are signed out 30 days after they last used an email link, staff after 12 hours, because staff can download investor data. Enforced by the site from Supabase's last sign-in time, so it does not depend on a paid Supabase setting.
+    -   **Restricted deals (decided by Ben, Dec 8; not built).** Anyone who signs in can see the site, but a deal the sponsor restricts needs a second level of permission: the viewer must be on that offer's approved list. Spec: CS-3 below. The Etched sponsor has lifted its restrictions, so Etched is open to every member (H3 `members`); its page is still a page draft only because its figures have not been checked against the sponsor's materials.
+    -   **Invitations.** For now Spyre just sends people the site's address. A branded welcome email sent from a staff page can come later; `npm run invite` still creates staff.
 -   **Astro 5 kept.** Phase 4 stays on Astro 5.18 with `@astrojs/vercel` 9 and `@astrojs/node` 9, the last versions for Astro 5. Moving to a newer Astro is a separate change.
 -   **Investor data policy.** Drafted in `docs/data-policy.md` (Dec 8): what is collected and never collected, where it is stored, who can see it, security, and the retention and legal questions for counsel and the broker-dealer. Not approved.
 
@@ -60,7 +71,7 @@ Tests: 42 unit tests (schema, readiness counts, calculator maths including the E
 
 **Ben (to connect Phase 4; steps in `docs/phase-4-setup.md`):**
 
-1.  Supabase: run the migration, turn off public sign-ups, set the URLs and the two email templates, turn on two-factor sign-in.
+1.  Supabase: run both migrations, keep sign-ups on (open sign-in), set the URLs and the two email templates (Magic link and Confirm signup), turn on two-factor sign-in.
 2.  Invite Ben and Rebecca as staff with `npm run invite`.
 3.  Vercel: add the environment variables, then import the repo. Members-only from the first deploy.
 4.  Resend, once the domain exists; then Supabase's SMTP settings so sign-in emails come from the Spyre domain.
@@ -68,18 +79,19 @@ Tests: 42 unit tests (schema, readiness counts, calculator maths including the E
 **Claude (after the first deploy):**
 
 1.  Check the live sign-in, interest, email and export flows end to end and record the results here.
-2.  "Invited list" visibility (H3) if Spyre needs it before launch.
+2.  Restricted deals with an approved list (CS-3) before the first restricted deal is published. Not needed for Etched.
 3.  Re-export `docs/PRD.docx` (pandoc was not available on Ben's Windows machine on Dec 8).
 
 **Needed from Spyre:**
 
-1.  **Domain** for the site and for sending email (Resend needs it).
-2.  **Rebecca's and Ben's notification email addresses**, set as environment settings, not in code.
-3.  **Broker-dealer and manager entity names, and the investor-relations email.**
-4.  **Counsel and the broker-dealer** to answer the questions in `docs/data-policy.md`, chiefly the retention periods, and to sign off all legal text.
-5.  **The Adventris SPV memo**, to verify the page and fill its missing facts.
-6.  **Logo master files** (SVG) for the stacked and horizontal lockups.
-7.  Optional: link Ben's GitHub account to Claude Code (`/web-setup` in the Claude Code app) so sessions can push directly. Phase 4 touches many files.
+1.  **Open sign-in check:** Spyre and counsel to confirm that showing offer pages to anyone who confirms an email is acceptable, and to approve the Terms checkbox wording, the Terms of use and the Privacy notice.
+2.  **Domain** for the site and for sending email (Resend needs it).
+3.  **Rebecca's and Ben's notification email addresses**, set as environment settings, not in code.
+4.  **Broker-dealer and manager entity names, and the investor-relations email.**
+5.  **Counsel and the broker-dealer** to answer the questions in `docs/data-policy.md`, chiefly the retention periods, and to sign off all legal text.
+6.  **The Adventris SPV memo**, to verify the page and fill its missing facts.
+7.  **Logo master files** (SVG) for the stacked and horizontal lockups.
+8.  Optional: link Ben's GitHub account to Claude Code (`/web-setup` in the Claude Code app) so sessions can push directly. Phase 4 touches many files.
 
 ## Overview
 
@@ -918,6 +930,38 @@ items marked † before launch.
 -   CS-3 Per-offer visibility (fact H3): all members, an invited list,
     or staff only. Pending legal review offers are staff-only by default
     †.
+
+    **Restricted deals (approved list), decided Dec 8, 2026.** With open
+    sign-in, anyone who confirms an email can see the site. A deal whose
+    sponsor restricts who may see it uses H3 `invited` and needs a
+    second level of permission:
+
+    -   Spyre staff keep an approved list per restricted offer (email
+        addresses). Adding someone who has not signed in yet is allowed;
+        the approval applies once they confirm that address.
+    -   Approved viewers see the full card and page as normal.
+    -   Everyone else sees a restricted card on the home page (company
+        name, sector and a "Restricted: request access" label, with no
+        terms or figures) and, at the page URL, a short page with a
+        "Request access" button instead of the offer. The text on both
+        is for Spyre and the sponsor to approve. Option for the sponsor:
+        hide the card entirely from people not on the list.
+    -   A request records the member, the offer and the time, emails
+        Spyre staff, and appears on a staff page where staff approve or
+        decline. Approving adds the member to the list and emails them a
+        link to the offer.
+    -   Staff can remove someone from the list at any time; access ends
+        on their next page load. Every addition, removal, request and
+        decision is kept in the audit log.
+    -   The rule is enforced on the server and in the database (row-level
+        security), never only by hiding things on the page: a member not
+        on the list cannot load the page, its interest form, its events
+        or its exports.
+    -   Engagement tracking and interest work as for any other offer, for
+        approved viewers only.
+    -   Not built yet; needed before the first restricted deal is
+        published. Etched's sponsor lifted its restrictions (Dec 8), so
+        Etched is visible to all members.
 
 -   CS-4 Eligibility gates (fact B15/G2): when an offer has jurisdiction
     or person-type restrictions (e.g. US outbound-investment rules for a

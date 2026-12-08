@@ -1,0 +1,75 @@
+---
+/**
+ * /welcome: the Terms step. A signed-in viewer who has not accepted the current legal text
+ * version (site.yaml legalVersion) is sent here by the middleware before any other page, and
+ * again whenever legalVersion changes. The checkbox wording is legal text: counsel to approve.
+ */
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { getSite } from '../lib/site';
+import { safeNext } from '../lib/server/http';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer!;
+const version = getSite().legalVersion;
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const next = safeNext(form?.get('next')?.toString());
+  if (form?.get('agree') !== 'yes') {
+    error = 'Please tick the box to continue.';
+  } else if (form.get('version') !== version) {
+    error = 'The Terms were updated while this page was open. Please review them and confirm again.';
+  } else {
+    try {
+      await Astro.locals.backend.acceptTerms(viewer, version);
+      return Astro.redirect(next, 303);
+    } catch (e) {
+      console.error('[terms] not recorded', e instanceof Error ? e.message : e);
+      error = 'We could not record that just now. Please try again.';
+    }
+  }
+}
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (!error && viewer.termsVersion === version) return Astro.redirect(next, 303);
+---
+<Base title="Welcome" minimal>
+  <main id="main" class="band cream si">
+    <div class="wrap">
+      <span class="eyebrow">Welcome to Vantage Club</span>
+      <h1>Before you continue</h1>
+      <p class="lede">Please read the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a>, then confirm below.</p>
+      {error && <p class="msg" role="alert">{error}</p>}
+      <form method="post" action={`/welcome?next=${encodeURIComponent(next)}`}>
+        <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="version" value={version} />
+        <label class="check">
+          <input type="checkbox" name="agree" value="yes" required />
+          <span>I have read and agree to the Terms of use and the Privacy notice.</span>
+        </label>
+        <button class="btn" type="submit">Continue</button>
+      </form>
+      <p class="ver">Version {version}</p>
+      <form method="post" action="/api/auth/sign-out" class="out">
+        <button type="submit" class="link">Not you? Sign out</button>
+      </form>
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .si { min-height: 60vh; border-bottom: 1px solid var(--line); padding: clamp(40px, 6vw, 88px) var(--side); }
+  .wrap { max-width: 640px; }
+  h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  .msg { background: var(--card); border: 1px solid #a33; padding: 12px 16px; }
+  form { margin-top: 24px; display: grid; gap: 18px; justify-items: start; }
+  .check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; cursor: pointer; min-height: var(--tap); }
+  .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--black); }
+  .btn { font: inherit; font-weight: 600; font-size: 16px; padding: 14px 28px; background: var(--black); color: #fff; min-height: var(--tap); border: 1px solid #ffffff22; cursor: pointer; }
+  .ver { font-size: 13px; color: var(--mute); margin-top: 18px; }
+  .out { margin-top: 8px; }
+  .link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--mute); text-decoration: underline; cursor: pointer; min-height: var(--tap); }
+</style>

@@ -1,0 +1,61 @@
+---
+/**
+ * Where the emailed sign-in link lands. Opening the link does not sign anyone in: the member
+ * presses "Confirm sign-in", which posts back here. Email security scanners at many firms open
+ * every link in an email to check it; with a button, they can't use up the one-time link.
+ *
+ * Accepts token_hash + type (the email templates in docs/phase-4-setup.md, which work when the
+ * link is opened on another device) or a PKCE code (Supabase's default template, same browser only).
+ */
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import { forgetSignIn, returnUrl } from '../../lib/server/sign-in';
+
+export const prerender = false;
+
+const FIELDS = ['token_hash', 'type', 'code'] as const;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const params = new URLSearchParams();
+  for (const k of FIELDS) {
+    const v = form?.get(k)?.toString();
+    if (v) params.set(k, v.slice(0, 2000));
+  }
+  const next = returnUrl(Astro.cookies, form?.get('next')?.toString());
+  const ok = await Astro.locals.backend.completeSignIn(params);
+  if (!ok) return Astro.redirect(`/sign-in?error=link&next=${encodeURIComponent(next)}`, 303);
+  forgetSignIn(Astro.cookies);
+  return Astro.redirect(next, 303);
+}
+
+const q = Astro.url.searchParams;
+const hidden = FIELDS.filter((k) => q.get(k)).map((k) => [k, q.get(k)!.slice(0, 2000)] as const);
+const next = q.get('next') ?? '';
+if (!q.get('token_hash') && !q.get('code')) return Astro.redirect('/sign-in?error=link', 303);
+---
+<Base title="Confirm sign-in" minimal>
+  <main id="main" class="band cream si">
+    <div class="wrap">
+      <span class="eyebrow">Vantage Club</span>
+      <h1>Confirm sign-in</h1>
+      <p class="lede">Press the button to finish signing in. You can do this on any device.</p>
+      <form method="post" action="/auth/confirm">
+        {hidden.map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+        <input type="hidden" name="next" value={next} />
+        <button class="btn" type="submit">Confirm sign-in</button>
+      </form>
+      <p class="note">Didn't ask to sign in? Close this page. Nothing happens unless you press the button.</p>
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .si { min-height: 60vh; border-bottom: 1px solid var(--line); padding: clamp(40px, 6vw, 88px) var(--side); }
+  .wrap { max-width: 640px; }
+  h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  form { margin-top: 24px; }
+  .btn { font: inherit; font-weight: 600; font-size: 16px; padding: 14px 28px; background: var(--black); color: #fff; min-height: var(--tap); border: 1px solid #ffffff22; cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 2px; }
+  .note { font-size: 14px; color: var(--mute); margin-top: 20px; }
+</style>

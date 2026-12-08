@@ -291,6 +291,8 @@ const ReturnsSection = z
       })
       .strict()
       .optional(),
+    /** false when the comparables (E2) are shown elsewhere on the page, e.g. a Competition section. */
+    showComparables: z.boolean().default(true),
     comparablesHeading: z.string().default('What comparable companies were worth'),
     comparablesCaption: z.string().optional(),
   })
@@ -309,6 +311,8 @@ const TermsSection = z
     ...sectionBase,
     type: z.literal('terms'),
     rows: z.array(z.object({ term: z.string(), detail: z.string(), facts: z.array(z.string()).default([]) }).strict()).min(1),
+    /** A highlighted box under the table, e.g. the wire deadline and fee options. */
+    notice: z.object({ title: z.string(), text: z.string() }).strict().optional(),
     showOwnership: z.boolean().default(true),
   })
   .strict();
@@ -339,6 +343,8 @@ export const Page = z
         lede: z.string(),
         ctaNote: z.string().default('Non-binding · Request more information'),
         alert: z.object({ title: z.string(), text: z.string(), linkText: z.string().optional(), linkTo: z.string().optional() }).strict().optional(),
+        /** A recommendation quote shown under the intro. note: any disclosure, e.g. that the speaker is an investor. */
+        quote: z.object({ text: z.string(), name: z.string(), role: z.string(), note: z.string().optional(), ref: z.string().optional() }).strict().optional(),
         illustrationLabel: z.string(),
         /** Optional YouTube video shown in place of the cover illustration (click to play). */
         video: z
