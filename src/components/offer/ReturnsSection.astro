@@ -3,13 +3,14 @@
 import type { Offer, SectionOf } from '../../lib/schema';
 import Section from './Section.astro';
 import Calculator from './Calculator.astro';
+import FeeOptionsCalculator from './FeeOptionsCalculator.astro';
 interface Props { section: SectionOf<'returns'>; offer: Offer }
 const { section: s, offer } = Astro.props;
 const comps = offer.facts.E2.value ?? [];
 const hasExtra = comps.some((c) => c.extra);
 ---
 <Section section={s}>
-  <Calculator offer={offer} section={s} />
+  {s.feeOptions ? <FeeOptionsCalculator offer={offer} section={s} /> : s.calculator && <Calculator offer={offer} section={s} />}
   {comps.length > 0 && (
     <>
       <h3 class="ch">{s.comparablesHeading}</h3>

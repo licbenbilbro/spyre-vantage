@@ -7,7 +7,7 @@ const { offer } = Astro.props;
 const mb = offer.content!.mobileBar;
 const note = mb.note ?? `${offer.facts.B11.value?.display ?? '[TBD]'} minimum · Non-binding`;
 ---
-<div class="mbar" role="region" aria-label="Express interest">
+<div class="mbar" role="region" aria-label="Express soft interest">
   <span><b>{mb.title}</b>{note}</span>
   <CTAButton location="mobile_bar" variant="gold" />
 </div>

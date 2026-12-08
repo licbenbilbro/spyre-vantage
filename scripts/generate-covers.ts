@@ -24,7 +24,7 @@ const write = (name: string, viewBox: string, body: string, slug: string) => {
 // Card covers from the home page's `cov` object.
 const home = ref('home.html');
 const covSrc = home.slice(home.indexOf('const cov={'), home.indexOf('/* offers */'));
-const consts = "const G='#d9b47a',G2='#b8894a',C='#efe6d8',D='#2a251f',D2='#3a332b';";
+const consts = "const G='#d7ba87',G2='#be9550',C='#efe6d8',D='#2a251f',D2='#3a332b';";
 const cov = runInNewContext(`${consts}${covSrc};cov`) as Record<string, () => string>;
 const cards: Record<string, string> = { adv: 'adventris', etch: 'etched', moon: 'moonshot-ai', lights: 'project-lights', vert: 'vertical-semiconductor' };
 for (const [k, slug] of Object.entries(cards)) write(`${slug}-card.svg`, '0 0 500 208', cov[k]!(), `${slug}-card`);

@@ -17,7 +17,7 @@ test.describe('home', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/offerings\/?$/);
     await expect(page.locator('article.card')).toHaveCount(5);
-    await expect(page.locator('article[data-offer="etched"]')).toContainText('Offer page coming soon');
+    await expect(page.locator('article[data-offer="etched"]')).toContainText('Page draft — members see this card only');
     await page.locator('article[data-offer="adventris"] a', { hasText: 'View offer' }).click();
     await expect(page.locator('h1')).toContainText('A vaccine designed');
   });

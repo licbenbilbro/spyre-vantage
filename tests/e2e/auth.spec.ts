@@ -43,6 +43,14 @@ test.describe('member view', () => {
     await expect(page.locator('article[data-offer="etched"]')).toBeVisible();
   });
 
+  test('page drafts show the card only, and the page is not found', async ({ page }) => {
+    await page.goto('/offerings/');
+    const card = page.locator('article[data-offer="etched"]');
+    await expect(card).toContainText('Offer page coming soon');
+    await expect(card.getByRole('link')).toHaveCount(0);
+    expect((await page.goto('/offerings/etched/'))?.status()).toBe(404);
+  });
+
   test('draft offer pages are not found', async ({ page }) => {
     const res = await page.goto(OFFER);
     expect(res?.status()).toBe(404);
@@ -52,6 +60,40 @@ test.describe('member view', () => {
   test('cannot export interest or open staff tools', async ({ page }) => {
     expect((await page.request.get('/admin/interest/adventris.csv')).status()).toBe(404);
     expect((await page.request.get('/admin')).status()).toBe(404);
+  });
+});
+
+test.describe('Etched page draft (staff)', () => {
+  test('staff see the full page with the banner, and the fee calculator compares both options', async ({ page }) => {
+    const res = await page.goto('/offerings/etched/');
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('.draft')).toContainText('Page draft — members see the home card only.');
+    await expect(page.locator('h1')).toContainText('Etched is building AI compute systems');
+    const opts = page.locator('[data-feecalc] .opt');
+    await expect(opts.nth(0).locator('.m')).toHaveText('1.50×');
+    await expect(opts.nth(1).locator('.m')).toHaveText('1.50×');
+    await page.locator('[data-feecalc] .pre button', { hasText: '$150B' }).click();
+    await expect(opts.nth(0).locator('.m')).toHaveText('2.82×');
+    await expect(opts.nth(1).locator('.m')).toHaveText('2.72×');
+    await expect(opts.nth(0)).toHaveClass(/win/);
+  });
+
+  test('the hero video loads the YouTube player only when play is pressed', async ({ page }) => {
+    await page.route(/youtube|ytimg/, (r) => r.abort());
+    await page.goto('/offerings/etched/');
+    const fig = page.locator('.hero figure[data-video]');
+    await expect(fig.locator('iframe')).toHaveCount(0);
+    await expect(fig.locator('a.poster')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=IewsHHOI7Gs');
+    await fig.getByRole('link', { name: /Play video/ }).click();
+    await expect(fig.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/IewsHHOI7Gs\?autoplay=1/);
+    await expect(fig.locator('a.poster')).toHaveCount(0);
+  });
+
+  test('has no serious accessibility violations', async ({ page }) => {
+    await page.goto('/offerings/etched/');
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
+    const r = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });
 });
 

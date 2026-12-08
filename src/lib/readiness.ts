@@ -128,6 +128,15 @@ export function assess(offer: Offer): Readiness {
   };
 }
 
+/**
+ * What must be fixed before members can see the offer as it is set up now: the full-page
+ * checks, or only the card checks while the page is a draft (pageDraft) or there is no page.
+ * The build, `npm run report --strict` and the tests all use this.
+ */
+export function publishingBlockers(offer: Offer): string[] {
+  return assess(offer.pageDraft ? { ...offer, page: false } : offer).blockers;
+}
+
 /** Markdown report in the same shape as the Reports tab of the Offer Publishing Form. */
 export function toMarkdown(r: Readiness): string {
   const c = r.counts;

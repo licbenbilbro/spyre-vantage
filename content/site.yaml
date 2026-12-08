@@ -71,5 +71,4 @@ offerDisclaimer: >-
 nav:
   - { label: "Offerings", href: "/offerings", key: "offerings" }
   - { label: "My investments", href: "/investments", key: "investments" }
-  - { label: "Reports", href: "/reports", key: "reports" }
-  - { label: "Account", href: "/account", key: "account" }
+  # Reports and Account are hidden from the menu until those pages exist (Spyre copy review, Dec 2026).

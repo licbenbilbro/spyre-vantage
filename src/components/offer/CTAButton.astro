@@ -1,9 +1,9 @@
 ---
-/** Every Express interest button opens the same drawer (IF-1). location feeds cta_click. */
+/** Every Express soft interest button opens the same drawer (IF-1). location feeds cta_click. */
 interface Props { location: 'hero' | 'chapter_bar' | 'mobile_bar' | 'interest_band'; variant?: 'dark' | 'gold' }
 const { location, variant = 'dark' } = Astro.props;
 ---
-<button type="button" class:list={['cta', variant]} data-open-interest data-cta={location} aria-haspopup="dialog">Express interest</button>
+<button type="button" class:list={['cta', variant]} data-open-interest data-cta={location} aria-haspopup="dialog">Express soft interest</button>
 <style is:global>
   .cta { font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; border: 0; background: var(--black); color: #fff; padding: 12px 22px; min-height: var(--tap); border-radius: var(--radius-s); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
   .cta:hover { background: #2a2520; }

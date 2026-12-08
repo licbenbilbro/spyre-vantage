@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compute, explain, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
+import { compute, computeFeeOption, explain, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
 
 const adv: CalcConfig = { mode: 'gross', entryUsd: 141e6, sliderMinUsd: 0.5e9, sliderMaxUsd: 25e9 };
 
@@ -32,5 +32,28 @@ describe('returns calculator', () => {
     expect(fmtMoney(500_000)).toBe('$500K');
     expect(fmtMoney(12.5e6)).toBe('$12.5M');
     expect(fmtMoney(141e6)).toBe('$141M');
+  });
+});
+
+describe('fee-options calculator (Etched prototype maths)', () => {
+  const opt1 = { label: 'Option 1', adminFee: 0.02, annualFee: 0.01, annualFeeYears: 5, oneTimeFee: 0, carry: 0, largeCheck: { overUsd: 10e6, annualFeeCut: 0.01, carryCut: 0 } };
+  const opt2 = { label: 'Option 2', adminFee: 0.02, annualFee: 0, annualFeeYears: 10, oneTimeFee: 0.01, carry: 0.1, carryStep: { aboveMultiple: 3, extra: 0.05 }, largeCheck: { overUsd: 10e6, annualFeeCut: 0, carryCut: 0.025 } };
+  // Reference: the prototype's formulas, written out.
+  const proto = (v: number, Y: number, d: number, C: number) => {
+    const big = C > 10e6, g = (v / 40) * (1 - d);
+    const n1 = C * (1 - (0.02 + (big ? 0 : 0.01) * Math.min(Y, 5))) * g;
+    const p2 = C * 0.97 * g, n2 = p2 - ((big ? 0.075 : 0.1) * Math.max(p2 - C, 0) + 0.05 * Math.max(p2 - 3 * C, 0));
+    return [n1, n2];
+  };
+  for (const [v, Y, d, C] of [[80, 4, 0.2, 1e6], [20, 8, 0.2, 1e6], [150, 2, 0.3, 25e6], [300, 6, 0, 5e6], [40, 1, 0.5, 11e6]] as const) {
+    it(`matches at $${v}B, ${Y} years, ${d * 100}% dilution, $${C / 1e6}M`, () => {
+      const [n1, n2] = proto(v, Y, d, C);
+      expect(computeFeeOption(opt1, 40e9, v * 1e9, d, Y, C).net).toBeCloseTo(n1!, 2);
+      expect(computeFeeOption(opt2, 40e9, v * 1e9, d, Y, C).net).toBeCloseTo(n2!, 2);
+    });
+  }
+  it('default view: $80B, 4 years, 20% dilution, $1M gives 1.50× ($1.504M) and 1.50× ($1.497M)', () => {
+    expect(computeFeeOption(opt1, 40e9, 80e9, 0.2, 4, 1e6).multiple.toFixed(2)).toBe('1.50');
+    expect(computeFeeOption(opt2, 40e9, 80e9, 0.2, 4, 1e6).net).toBeCloseTo(1_496_800, 0);
   });
 });

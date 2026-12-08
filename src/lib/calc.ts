@@ -57,3 +57,46 @@ export function explain(c: CalcConfig, r: CalcResult, exitUsd: number, dilution:
   if (c.mode === 'carry') s += ` · after ${Math.round((c.carry ?? 0) * 100)}% carry = ${r.multiple.toFixed(2)}×`;
   return s;
 }
+
+/* ---------- Fee-options calculator (Etched): net multiples under two fee structures ---------- */
+
+export interface FeeOptionRule {
+  label: string;
+  adminFee: number;
+  annualFee: number;
+  annualFeeYears: number;
+  oneTimeFee: number;
+  carry: number;
+  carryStep?: { aboveMultiple: number; extra: number } | undefined;
+  largeCheck?: { overUsd: number; annualFeeCut: number; carryCut: number } | undefined;
+}
+
+export interface FeeOptionResult {
+  label: string;
+  /** Fees taken from the commitment, as a fraction of it. */
+  feeShare: number;
+  /** Value after fees, before carry. */
+  beforeCarry: number;
+  carryUsd: number;
+  net: number;
+  multiple: number;
+  largeCheck: boolean;
+}
+
+/**
+ * Fees come out of the commitment, so only the rest is invested; carry is charged on profit
+ * over the commitment, with any step-up charged on gains above the step's multiple.
+ * Same maths as the Etched prototype (reference/etched.html).
+ */
+export function computeFeeOption(o: FeeOptionRule, entryUsd: number, exitUsd: number, dilution: number, years: number, investment: number): FeeOptionResult {
+  const big = !!o.largeCheck && investment > o.largeCheck.overUsd;
+  const annual = Math.max(0, o.annualFee - (big ? o.largeCheck!.annualFeeCut : 0));
+  const feeShare = o.adminFee + o.oneTimeFee + annual * Math.min(years, o.annualFeeYears);
+  const gross = (exitUsd / entryUsd) * (1 - dilution);
+  const beforeCarry = investment * (1 - feeShare) * gross;
+  const carry = Math.max(0, o.carry - (big ? o.largeCheck!.carryCut : 0));
+  let carryUsd = carry * Math.max(beforeCarry - investment, 0);
+  if (o.carryStep) carryUsd += o.carryStep.extra * Math.max(beforeCarry - o.carryStep.aboveMultiple * investment, 0);
+  const net = beforeCarry - carryUsd;
+  return { label: o.label, feeShare, beforeCarry, carryUsd, net, multiple: net / investment, largeCheck: big };
+}

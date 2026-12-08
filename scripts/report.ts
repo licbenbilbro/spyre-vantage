@@ -4,7 +4,7 @@
  * All-facts table in the same shape as the Reports tab of the Offer Publishing Form.
  * --strict exits non-zero if any non-draft offer has blockers (used in CI).
  */
-import { assess, toMarkdown } from '../src/lib/readiness';
+import { assess, publishingBlockers, toMarkdown } from '../src/lib/readiness';
 import { loadOffers } from '../src/lib/load';
 
 const args = process.argv.slice(2);
@@ -24,11 +24,11 @@ if (!slug && !args.includes('--all')) {
 }
 for (const { offer } of chosen) {
   const r = assess(offer);
-  if (!offer.draft && r.blockers.length) failures++;
+  if (!offer.draft && publishingBlockers(offer).length) failures++;
   if (slug || args.includes('--all')) console.log(toMarkdown(r));
   else {
     const c = r.counts;
-    console.log(`| ${r.name} | ${offer.draft ? 'yes' : 'no'} | ${offer.page ? 'yes' : 'card only'} | ${c.provided} | ${c.researched} | ${c.drafted} | ${c.missing} | ${c.na} | ${r.blockers.length} |`);
+    console.log(`| ${r.name} | ${offer.draft ? 'yes' : 'no'} | ${offer.page ? (offer.pageDraft ? 'page draft' : 'yes') : 'card only'} | ${c.provided} | ${c.researched} | ${c.drafted} | ${c.missing} | ${c.na} | ${r.blockers.length} |`);
   }
 }
 if (!slug && !args.includes('--all')) console.log('\nRun `npm run report <slug>` for one offer\'s full report.');

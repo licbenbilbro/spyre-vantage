@@ -22,7 +22,7 @@ const company = offer.facts.A1.value ?? '';
   <div class="dlg">
     <div class="dh">
       <span class="eyebrow">{c.interest.offerLabel}</span>
-      <h2 id="interest-h">Express interest</h2>
+      <h2 id="interest-h">Express soft interest</h2>
       <p>Share your details and a member of the Spyre team will follow up with more information.</p>
       <button type="button" class="x" data-close aria-label="Close">×</button>
     </div>
@@ -38,7 +38,7 @@ const company = offer.facts.A1.value ?? '';
       </fieldset>
       <div class="fl">
         <label for="if-q">Questions <span class="opt">(optional)</span></label>
-        <textarea id="if-q" name="questions" maxlength="600" rows="3" placeholder="Anything you'd like us to cover" aria-describedby="if-count"></textarea>
+        <textarea id="if-q" name="questions" maxlength="600" rows="3" placeholder={c.interest.questionsPlaceholder ?? "Anything you'd like us to cover"} aria-describedby="if-count"></textarea>
         <div class="cnt" id="if-count" aria-live="polite">0 / 600</div>
       </div>
       {needsEligibility && (
@@ -50,7 +50,7 @@ const company = offer.facts.A1.value ?? '';
     </form>
 
     <div class="thanks" data-view="thanks" hidden tabindex="-1">
-      <div class="tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d9b47a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <div class="tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d7ba87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
       <h3>Thank you</h3>
       <p id="if-thanks">We've received your interest in {company}. A member of the Spyre team will be in touch shortly.</p>
       <button type="button" class="cta ghost" id="if-edit">Update my response</button>
@@ -186,7 +186,7 @@ const company = offer.facts.A1.value ?? '';
   .intband :global(.cta:focus-visible) { outline-color: var(--gold-light); }
 
   dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100%; max-height: none; width: min(460px, 100%); max-width: 100%; background: var(--bg); color: var(--ink); box-shadow: -20px 0 50px -20px #0008; }
-  dialog::backdrop { background: #0a0a0a99; }
+  dialog::backdrop { background: #03020199; }
   dialog[open] { animation: slin 0.25s ease-out; }
   @keyframes slin { from { transform: translateX(40px); opacity: 0; } }
   .dlg { display: flex; flex-direction: column; min-height: 100%; }
@@ -199,7 +199,7 @@ const company = offer.facts.A1.value ?? '';
   .fl > label, legend { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
   .opt { font-weight: 400; color: var(--mute); }
   input[type="text"], input[type="email"], textarea { font: inherit; font-size: 16px; width: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-s); background: var(--bg); color: var(--ink); }
-  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px #d9b47a55; }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px #d7ba8755; }
   textarea { resize: vertical; min-height: 84px; }
   fieldset { border: 0; padding: 0; margin: 0; }
   .amts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }

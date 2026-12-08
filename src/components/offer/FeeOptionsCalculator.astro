@@ -1,0 +1,127 @@
+---
+/**
+ * OP-12 variant: compares two fee options net of fees and carry (Etched). Scenario presets from
+ * F3, entry valuation from B5, default dilution from F4. Maths in src/lib/calc.ts.
+ */
+import type { Offer, SectionOf } from '../../lib/schema';
+import { computeFeeOption, fmtBillions, fmtMoney, valueToSlider, sliderToValue, type FeeOptionRule } from '../../lib/calc';
+interface Props { offer: Offer; section: SectionOf<'returns'> }
+const { offer, section } = Astro.props;
+const cfg = section.feeOptions!;
+const presets = offer.facts.F3.value ?? [];
+const entryUsd = offer.facts.B5.value?.usd ?? 1;
+const entryDisplay = fmtBillions(entryUsd);
+const range = { sliderMinUsd: cfg.sliderMinUsd, sliderMaxUsd: cfg.sliderMaxUsd };
+const options = cfg.options as FeeOptionRule[];
+const config = { entryUsd, entryDisplay, ...range, options, minInvestment: cfg.investment.min };
+const exit = presets[cfg.defaultPreset]?.exitUsd ?? cfg.sliderMinUsd;
+const dilution = offer.facts.F4.value ?? 0;
+const years = cfg.years.default;
+const inv = cfg.investment.default;
+const results = options.map((o) => computeFeeOption(o, entryUsd, exit, dilution, years, inv));
+const win = (i: number) => results[i]!.net > results[1 - i]!.net + 1;
+---
+<div class="calc" data-feecalc={JSON.stringify(config)} data-chart="calculator">
+  <div class="inputs">
+    <span class="lbl" id="fc-scn">Scenario</span>
+    <div class="pre" role="group" aria-labelledby="fc-scn">
+      {presets.map((p, i) => <button type="button" data-exit={p.exitUsd} aria-pressed={i === cfg.defaultPreset ? 'true' : 'false'}>{p.label}</button>)}
+    </div>
+    <label for="fc-exit">{cfg.exitLabel} <output id="fc-exit-o" for="fc-exit">{fmtBillions(exit)}</output></label>
+    <input type="range" id="fc-exit" min="0" max="1000" step="1" value={valueToSlider(exit, range)} aria-valuetext={fmtBillions(sliderToValue(valueToSlider(exit, range), range))} />
+    <label for="fc-yrs">Years until exit <output id="fc-yrs-o" for="fc-yrs">{years} {years === 1 ? 'year' : 'years'}</output></label>
+    <input type="range" id="fc-yrs" min="1" max={cfg.years.max} step="1" value={years} aria-valuetext={`${years} years`} />
+    <label for="fc-dil">Dilution from this and later rounds <output id="fc-dil-o" for="fc-dil">{Math.round(dilution * 100)}%</output></label>
+    <input type="range" id="fc-dil" min="0" max={Math.round(cfg.dilutionMax * 100)} step="1" value={Math.round(dilution * 100)} aria-valuetext={`${Math.round(dilution * 100)}%`} />
+    <label for="fc-inv">Your investment (USD)</label>
+    <input type="number" id="fc-inv" min={cfg.investment.min} step={cfg.investment.step} value={inv} inputmode="numeric" />
+  </div>
+  <div class="res">
+    <div class="cap">Illustrative net multiple</div>
+    <div class="cmp" aria-live="polite" aria-atomic="true">
+      {results.map((r, i) => (
+        <div class:list={['opt', win(i) && 'win']} data-opt={i}>
+          <span>{r.label}</span><b class="m">{r.multiple.toFixed(2)}×</b><em class="v">{fmtMoney(r.net)}</em>
+        </div>
+      ))}
+    </div>
+    <div class="math" id="fc-math"></div>
+    <p class="cap note">{cfg.note}</p>
+  </div>
+</div>
+<script>
+  import { computeFeeOption, fmtBillions, fmtMoney, sliderToValue, valueToSlider, type FeeOptionRule } from '../../lib/calc';
+  import { track } from '../../scripts/track';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-feecalc]')) {
+    const c = JSON.parse(root.dataset.feecalc!) as { entryUsd: number; entryDisplay: string; sliderMinUsd: number; sliderMaxUsd: number; options: FeeOptionRule[]; minInvestment: number };
+    const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
+    const ex = $<HTMLInputElement>('fc-exit');
+    const yrs = $<HTMLInputElement>('fc-yrs');
+    const dil = $<HTMLInputElement>('fc-dil');
+    const inv = $<HTMLInputElement>('fc-inv');
+    const presets = [...root.querySelectorAll<HTMLButtonElement>('.pre button')];
+    const boxes = [...root.querySelectorAll<HTMLElement>('.opt')];
+    let exact: number | null = Number(presets.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.exit ?? NaN);
+    if (Number.isNaN(exact)) exact = null;
+    let chosenPreset: string | null = presets.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? null;
+    let debounce: number | undefined;
+
+    const update = (fromUser: boolean) => {
+      const v = exact ?? sliderToValue(+ex.value, c);
+      const y = +yrs.value;
+      const d = +dil.value / 100;
+      const i = Math.max(c.minInvestment, +inv.value || c.minInvestment);
+      const rs = c.options.map((o) => computeFeeOption(o, c.entryUsd, v, d, y, i));
+      $('fc-exit-o').textContent = fmtBillions(v);
+      ex.setAttribute('aria-valuetext', fmtBillions(v));
+      $('fc-yrs-o').textContent = `${y} ${y === 1 ? 'year' : 'years'}`;
+      yrs.setAttribute('aria-valuetext', `${y} ${y === 1 ? 'year' : 'years'}`);
+      $('fc-dil-o').textContent = `${Math.round(d * 100)}%`;
+      dil.setAttribute('aria-valuetext', `${Math.round(d * 100)}%`);
+      rs.forEach((r, k) => {
+        const box = boxes[k]!;
+        box.querySelector('.m')!.textContent = `${r.multiple.toFixed(2)}×`;
+        box.querySelector('.v')!.textContent = fmtMoney(r.net);
+        box.classList.toggle('win', r.net > rs[1 - k]!.net + 1);
+      });
+      const gross = (v / c.entryUsd) * (1 - d);
+      const [a, b] = rs as [typeof rs[0], typeof rs[0]];
+      $('fc-math').textContent =
+        `${fmtBillions(v)} ÷ ${c.entryDisplay} = ${(v / c.entryUsd).toFixed(2)}× · after ${Math.round(d * 100)}% dilution = ${gross.toFixed(2)}× gross · ` +
+        `${a.label} fees: ${+(a.feeShare * 100).toFixed(1)}% of commitment${a.carryUsd ? ` plus carry of ${fmtMoney(a.carryUsd)}` : ''} · ` +
+        `${b.label}: ${+(b.feeShare * 100).toFixed(1)}%${b.carryUsd ? ` plus carry of ${fmtMoney(b.carryUsd)}` : ''}` +
+        (a.largeCheck || b.largeCheck ? ' · large-check discounts applied' : '');
+      for (const p of presets) p.setAttribute('aria-pressed', Math.abs(+p.dataset.exit! - v) / v < 0.005 ? 'true' : 'false');
+      if (fromUser) {
+        window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => track('calculator_use', { preset: chosenPreset, exitUsd: Math.round(v), dilution: d, years: y, investmentUsd: i, multiple: +a.multiple.toFixed(2), multiple2: +b.multiple.toFixed(2) }), 1000);
+      }
+    };
+    ex.addEventListener('input', () => { exact = null; chosenPreset = null; update(true); });
+    for (const el of [yrs, dil, inv]) el.addEventListener('input', () => update(true));
+    inv.addEventListener('change', () => { if (+inv.value < c.minInvestment) inv.value = String(c.minInvestment); update(true); });
+    for (const p of presets) p.addEventListener('click', () => { exact = +p.dataset.exit!; chosenPreset = p.textContent; ex.value = String(valueToSlider(exact, c)); update(true); });
+    update(false);
+  }
+</script>
+<style>
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); margin-top: 30px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 36px); }
+  label, .lbl { display: block; font-weight: 600; font-size: 15px; margin: 18px 0 8px; }
+  .lbl { margin-top: 0; }
+  output { float: right; font-weight: 600; color: var(--gold); }
+  .pre { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pre button { font: inherit; font-size: 14.5px; font-weight: 600; min-height: var(--tap); padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+  .pre button[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--gold-deep); height: var(--tap); margin: 0; }
+  input[type="number"] { font: inherit; font-size: 16px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); min-height: var(--tap); }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin: 10px 0 16px; }
+  .opt { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .opt.win { border-color: var(--gold-light); background: var(--cream); }
+  .opt span { font-size: 13px; font-weight: 600; color: var(--mute); }
+  .opt b { display: block; font: 700 clamp(40px, 6vw, 60px)/1.05 var(--font); letter-spacing: var(--track-head); color: var(--gold); }
+  .opt em { font-style: normal; font-size: 15px; font-weight: 600; }
+  .math { font-size: 14px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 12px; min-height: 3em; }
+  .note { margin-top: 10px; }
+  @media (max-width: 760px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+</style>

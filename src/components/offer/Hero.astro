@@ -1,5 +1,10 @@
 ---
-/** OP-2: hero on the cream band, cover illustration on a charcoal panel, 4-figure term strip. */
+/**
+ * OP-2: hero on the cream band, cover illustration on a charcoal panel, 4-figure term strip.
+ * With hero.video the panel shows the video's thumbnail instead; pressing play swaps in the
+ * YouTube player (youtube-nocookie), so nothing loads from YouTube's player before that. Without
+ * JavaScript the thumbnail links to the video on YouTube.
+ */
 import type { Offer } from '../../lib/schema';
 import { inline } from '../../lib/inline';
 import { formatDate } from '../../lib/format';
@@ -8,9 +13,10 @@ import CTAButton from './CTAButton.astro';
 interface Props { offer: Offer }
 const { offer } = Astro.props;
 const h = offer.content!.hero;
+const v = h.video;
+const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSeconds ? `&t=${v.startSeconds}s` : ''}`;
 ---
 <section class="hero">
-  <div class="crumb"><a href="/offerings">← All offerings</a></div>
   <div class="hgrid">
     <div>
       <span class="eyebrow tag">{h.dealLabel} · Updated {formatDate(offer.facts.A8.value)}</span>
@@ -21,16 +27,45 @@ const h = offer.content!.hero;
       )}
       <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
     </div>
-    <figure class="art" role="img" aria-label={h.illustrationLabel}><Cover slug={offer.slug} variant="hero" /></figure>
+    {v ? (
+      <figure class="video" data-video={v.youtubeId} data-start={v.startSeconds ?? 0} data-title={v.title}>
+        <div class="frame">
+          <a class="poster" href={watchUrl} target="_blank" rel="noopener noreferrer">
+            <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" width="480" height="360" />
+            <span class="play" aria-hidden="true"></span>
+            <span class="sr-only">Play video: {v.title}</span>
+          </a>
+        </div>
+        <figcaption>{v.title}</figcaption>
+      </figure>
+    ) : (
+      <figure class="art" role="img" aria-label={h.illustrationLabel}><Cover slug={offer.slug} variant="hero" /></figure>
+    )}
   </div>
   <dl class="terms">
     {h.termStrip.map((t) => <div><dt>{t.label}</dt><dd>{t.value}</dd></div>)}
   </dl>
 </section>
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.hero figure[data-video]')) {
+    const link = fig.querySelector<HTMLAnchorElement>('a.poster')!;
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      const start = Number(fig.dataset.start) || 0;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${fig.dataset.video}?autoplay=1&rel=0${start ? `&start=${start}` : ''}`;
+      f.title = fig.dataset.title ?? 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      link.replaceWith(f);
+      f.focus();
+    });
+  }
+</script>
 <style>
   .hero { background: var(--cream); border-bottom: 1px solid var(--line); padding: 0 var(--side); }
-  .crumb { max-width: var(--wrap); margin: 0 auto; padding-top: 22px; font-size: 14px; }
-  .crumb a { color: var(--mute); text-decoration: none; border-bottom: 1px solid var(--line); display: inline-block; padding: 10px 0 2px; }
   .hgrid { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(22px, 4vw, 48px) 0 clamp(24px, 4vw, 40px); }
   .tag { margin-bottom: 16px; }
   h1 { font-size: var(--fs-h1); }
@@ -40,11 +75,23 @@ const h = offer.content!.hero;
   .hcta { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .hcta small { font-size: 14px; color: var(--mute); }
   .art { position: relative; aspect-ratio: 1.1; width: 100%; background: var(--charcoal); border: 1px solid var(--line); margin: 0; }
+  .video { margin: 0; width: 100%; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--charcoal); border: 1px solid var(--line); overflow: hidden; }
+  .frame > :global(*) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .poster { display: block; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: var(--black); box-shadow: 0 6px 24px -6px #000a; transition: transform 0.15s; }
+  .play::after { content: ''; position: absolute; left: 29px; top: 23px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent var(--gold-light); }
+  .poster:hover .play, .poster:focus-visible .play { transform: scale(1.08); }
+  .poster:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -3px; }
+  figcaption { font-size: 14px; color: var(--mute); margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
   .art :global(svg) { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
   .terms { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
   .terms div { padding: 18px 16px 24px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   dd { display: block; margin: 0; font: 700 clamp(24px, 2.8vw, 32px)/1.1 var(--font); letter-spacing: var(--track-head); white-space: nowrap; }
   dt { font-size: 14px; color: var(--mute); }
   @media (max-width: 760px) { .hgrid { grid-template-columns: minmax(0, 1fr); } .art { max-width: 440px; margin: 0 auto; } }
+  @media (max-width: 760px) { .video { max-width: 560px; margin: 0 auto; } }
   @media (max-width: 600px) { .terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

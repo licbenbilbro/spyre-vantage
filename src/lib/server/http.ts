@@ -29,7 +29,9 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // YouTube: the video thumbnail, and the player, which loads only when a member presses play.
+    "img-src 'self' data: https://i.ytimg.com",
+    "frame-src https://www.youtube-nocookie.com",
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

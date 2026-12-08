@@ -34,10 +34,14 @@ export function sortOffers(list: Offer[]): Offer[] {
   return [...list].sort((a, b) => (a.sortOrder ?? 1e9) - (b.sortOrder ?? 1e9) || rank(a) - rank(b) || (a.facts.A1.value ?? '').localeCompare(b.facts.A1.value ?? ''));
 }
 
+/** Whether this viewer gets the full offer page (not just the card). Page drafts are staff only. */
+export const hasPageFor = (offer: Offer, viewer: Pick<Viewer, 'role'>): boolean =>
+  offer.page && !!offer.content && (!offer.pageDraft || viewer.role === 'staff');
+
 /** An offer with a full page that this viewer may see, or undefined (shown as 404). */
 export async function findVisiblePage(slug: string | undefined, viewer: Viewer): Promise<Offer | undefined> {
   const offer = (await allOffers()).find((o) => o.slug === slug);
-  return offer && offer.page && offer.content && canSee(offer, viewer) ? offer : undefined;
+  return offer && canSee(offer, viewer) && hasPageFor(offer, viewer) ? offer : undefined;
 }
 
 export async function visibleOffers(viewer: Viewer): Promise<Offer[]> {

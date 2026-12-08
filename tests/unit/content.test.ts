@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { loadOfferFile, loadOffers, loadSite, ROOT } from '../../src/lib/load';
-import { assess } from '../../src/lib/readiness';
+import { assess, publishingBlockers } from '../../src/lib/readiness';
 import { FACTS } from '../../src/lib/facts';
 
 describe('content', () => {
@@ -18,7 +18,7 @@ describe('content', () => {
 
   it('no published offer has blockers (same rule as the build)', () => {
     for (const { offer } of offers.filter((o) => !o.offer.draft)) {
-      expect(assess(offer).blockers, offer.slug).toEqual([]);
+      expect(publishingBlockers(offer), offer.slug).toEqual([]);
     }
   });
 });

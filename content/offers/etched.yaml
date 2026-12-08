@@ -1,25 +1,381 @@
-# Etched: home card only for now. The full page exists as a prototype (reference/etched.html)
-# and migrates in Phase 5; it still needs the sponsor name, minimum and wire date.
+# Etched next-round SPV. Migrated Dec 8, 2026 from the prototype page (reference/etched.html,
+# the same page as the claude.ai artifact "Etched Next-Round SPV").
+#
+# FIGURES ARE THE PROTOTYPE'S AND HAVE NOT BEEN CHECKED against the sponsor's deal memo
+# (Nov 2026) or note (Dec 2026), which are not in this repo. "provided" means the prototype
+# attributes the figure to the sponsor; "researched" points to a public source in G5.
+#
+# The card stays published to members. The full page is a page draft (staff only) until the
+# sponsor, broker-dealer and manager names, minimum, wire date, Spyre vehicle and the other
+# Required facts arrive: npm run report etched.
+#
+# Dec 8, 2026: Spyre's copy review (Etched_Offer_Page_Copy.docx, comments by Rebecca Zhang) applied.
+# It supplied the $1M minimum, the Dec 24 wire deadline, the ~$500M round size, the allocation
+# being above pro-rata, and that there is no Spyre vehicle (tagged "Spyre copy review, Dec 2026").
 slug: etched
 draft: false
-page: false
+page: true
+pageDraft: true
 sortOrder: 1
 publishedAt: "2026-12-03"
+tags:
+  sector: semiconductors
+  stage: late-stage
+  dealType: primary-spv
+  ticketSize: unknown
+  geography: us
+  riskLevel: very_high
+
 facts:
+  # A. Listing and home card
   A1: { value: "Etched", source: provided, ref: "Home page prototype" }
-  A3: { value: "Semiconductors · AI inference", source: drafted, ref: "Home page prototype" }
+  A2: { value: "https://www.etched.com/", source: researched, ref: "s10" }
+  A3: { value: "AI infrastructure · Inference", source: drafted, ref: "Spyre copy review, Dec 2026" }
   A4: { value: closing_soon, source: provided, ref: "Sponsor's note, Dec 2026" }
   A5:
-    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time investor’s pro-rata rights."
+    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time investor, above its pro-rata."
     source: drafted
     ref: "Home page prototype"
   A6:
     value:
       - { label: "Pre-money", value: "$40B" }
       - { label: "Allocation", value: "Up to $100M" }
-      - { label: "Window", value: "Dec 25" }
+      - { label: "Wire by", value: "Dec 24" }
+    source: provided
+    ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026"
+  A7: { value: "A gold inference chip in a server rack", source: drafted }
+  A8: { value: "2026-12-03", source: provided, ref: "Prototype page date" }
+
+  # B. Deal terms and structure
+  B1: { value: "Primary round SPV", source: provided, ref: "Sponsor's note, Dec 2026" }
+  B2:
+    value: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor"
+    source: provided
+    ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026 (round size)"
+  B3: { source: missing, note: "Share class not stated" }
+  B4: { source: missing, note: "Not given" }
+  B5: { value: { usd: 40000000000, basis: pre, display: "$40B pre-money (being finalized)" }, source: provided, ref: "Sponsor's note, Dec 2026" }
+  B6:
+    value: "$21B post-money, Series C-1 led by Jane Street (July 2026, per the sponsor’s memo; some press date it August)"
+    source: provided
+    ref: "Sponsor's deal memo, Nov 2026; s2"
+  B7: { value: { display: "Up to $100M", usd: 100000000 }, source: provided, ref: "Sponsor's note, Dec 2026", note: "Above the sponsor's pro-rata (Spyre copy review, Dec 2026)" }
+  B8:
+    value:
+      - { name: "Spyre investors", detail: "Choose fee option 1 or 2", kind: investors }
+      - { name: "Sponsor SPV", detail: "Run by the long-time investor’s GP", kind: layer }
+      - { name: "Etched", detail: "Shares in the next round, $40B pre-money", kind: company }
     source: provided
     ref: "Sponsor's note, Dec 2026"
-  A7: { value: "A gold inference chip with circuit traces", source: drafted }
-  A8: { value: "2026-12-03", source: provided, ref: "Prototype page date" }
+    note: "No Spyre vehicle (B16)"
+  B9: { source: missing, note: "Named only as the GP of a long-time Etched investor ([Sponsor name] in the prototype)" }
+  B10:
+    value: "Option 1: 2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); carry to be confirmed. Option 2: 2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)"
+    source: provided
+    ref: "Sponsor's note, Dec 2026"
+    note: "Option 1 carry not listed in the sponsor's summary"
+  B11: { value: { usd: 1000000, display: "$1M" }, source: provided, ref: "Spyre copy review, Dec 2026" }
+  B12: { value: "Wire deadline December 24, 2026", source: provided, ref: "Spyre copy review, Dec 2026", note: "Single or staged not stated" }
+  B13: { value: "December 24, 2026 (wire deadline)", source: provided, ref: "Spyre copy review, Dec 2026", note: "Spyre: the deadline is the wire date, not a commitment window" }
+  B14: { source: na, note: "Primary round" }
+  B15: { value: "Accredited investors", source: provided, ref: "Prototype disclaimer" }
+  B16: { value: "No Spyre vehicle; investors join the sponsor's SPV directly. Any compensation to Spyre to be disclosed in the offering documents", source: provided, ref: "Spyre copy review, Dec 2026" }
+  B17: { source: missing, note: "Deal memo goes to those who express interest; no documents linked" }
+
+  # C. The company
+  C1: { value: "Founded 2022, San Jose, California", source: researched, ref: "s10 s11" }
+  C2: { value: "Designs complete systems for running AI models: its own chips, the racks they sit in, and the software, built together", source: researched, ref: "s10" }
+  C3: { value: "Inference chip made by TSMC, sold as rack-scale systems; shipping in production", source: researched, ref: "s3 s4" }
+  C4: { value: "As AI use grows, most computing goes to inference, and the cost and speed of each answer become what matters", source: drafted, ref: "Prototype page" }
+  C5: { source: na, note: "Covered in the company section and its Read more" }
+  C6: { value: "Sells full rack-scale inference systems", source: researched, ref: "s10" }
+  C7: { value: "Jane Street, customer and lead investor in the last round; other customers not named", source: researched, ref: "s3" }
+  C8:
+    value:
+      - { monogram: "GU", name: "Gavin Uberti", role: "Co-founder & CEO", bio: "Thiel Fellow and world math champion. Built AI compilers at OctoML and developed the Cortex-M backend for TVM." }
+      - { monogram: "RW", name: "Robert Wachen", role: "Co-founder & President", bio: "Thiel Fellow. Co-founded Prod and Mentor Labs, which Crimson Education acquired." }
+      - { monogram: "CZ", name: "Chris Zhu", role: "Co-founder", bio: "Thiel Fellow. Mathematics and high-performance computing researcher with published combinatorics work." }
+      - { monogram: "MR", name: "Mark Ross", role: "CTO", bio: "Former CTO of Cypress, acquired for $9.4B. Shipped five systems generating more than $1B in revenue." }
+      - { monogram: "BL", name: "Brian Loiler", role: "VP of Platform", bio: "22 years at Nvidia leading platform engineering, including its HGX and DGX systems." }
+      - { monogram: "SP", name: "Saptadeep Pal", role: "VP of ASIC & Architecture", bio: "Co-founded Auradine. Previously on Nvidia’s V100, A100 and H100 architecture team." }
+      - { monogram: "DM", name: "David Munday", role: "VP of Software", bio: "Built Google’s TPU software team across five generations and led research for Project Astra at DeepMind." }
+      - { monogram: "WC", name: "Wayne Cao", role: "VP of Production", bio: "Led production and supply-chain ramps for 24 products, including the original iPhone, MacBook Air and Pixel." }
+      - { monogram: "TP", name: "Tim Perevozchikov", role: "VP of Finance", bio: "Former VP of Quant Trading and Chief of Staff to the CEO at Two Sigma Securities." }
+    source: researched
+    ref: "s10"
+  C9:
+    value: "Angels include Geoffrey Hinton, Andrej Karpathy, Tri Dao, Aidan Gomez and Peter Thiel; rounds led by Stripes, Sequoia and Jane Street"
+    source: provided
+    ref: "Prototype page; sponsor's deal memo, Nov 2026"
+    note: "Angel list not tied to a specific source in the prototype"
+
+  # D. Evidence and traction
+  D1:
+    value: "$1B+ signed customer contracts (per the company); $100M binding purchase orders from large financial institutions (per the sponsor)"
+    source: provided
+    ref: "Sponsor's note, Dec 2026; s6"
+    note: "Signed contracts are not revenue; not independently verified"
+  D2: { value: "44 days from factory samples to live customer workloads (per the sponsor); Jane Street tested the chip and installed a rack", source: provided, ref: "Sponsor's note, Dec 2026; s3" }
+  D3:
+    value:
+      summary: "About $1.9B raised to date; valuation has roughly doubled at each round in 2026"
+      rounds:
+        - { label: "Series A0 · Jun 2024", valueUsd: 330000000 }
+        - { label: "Series B · Dec 2025", sublabel: "Stripes led", valueUsd: 5000000000 }
+        - { label: "Series C · Jun 2026", sublabel: "Sequoia led", valueUsd: 10300000000 }
+        - { label: "Series C-1 · Jul 2026", sublabel: "Jane Street led", valueUsd: 21000000000 }
+        - { label: "Next round", sublabel: "pre-money", valueUsd: 40000000000, target: true }
+    source: provided
+    ref: "Sponsor's deal memo, Nov 2026"
+    note: "Post-money valuations as labelled in the memo; press dates some rounds differently"
+  D4: { source: missing, note: "Not given" }
+  D5: { value: "About 12× revenue growth next year in management’s base case", source: provided, ref: "Sponsor's note, Dec 2026", note: "Management forecast, unverified" }
+
+  # E. Market and comparables
+  E1:
+    value: "Nvidia fiscal Q3 revenue $115.8B (up 103%), $107.6B from data centers, ~$130B guidance; Nvidia paid $20B to license Groq’s technology and hire its leaders (Dec 2025)"
+    source: researched
+    ref: "s8 s7"
+  E2: { source: missing, note: "No comparables table on the prototype" }
+  E3: { value: "Nvidia (and Groq, licensed to Nvidia), other chip startups and the big clouds’ own chips", source: researched, ref: "s8 s7" }
+
+  # F. Liquidity and returns
+  F1: { source: missing, note: "Not covered on the prototype" }
+  F2: { source: missing, note: "No timeline on the prototype" }
+  F3:
+    value:
+      - { label: "Down 50% · $20B", exitUsd: 20000000000 }
+      - { label: "Flat · $40B", exitUsd: 40000000000 }
+      - { label: "Doubles · $80B", exitUsd: 80000000000 }
+      - { label: "$150B", exitUsd: 150000000000 }
+    source: drafted
+    ref: "Prototype calculator"
+  F4: { value: 0.2, source: drafted, ref: "Prototype calculator default" }
+  F5: { source: missing, note: "Not given" }
+
+  # G. Risks and compliance
+  G1:
+    value:
+      - title: "Execution"
+        risk: "Each new chip generation, manufacturing ramp at TSMC and customer deployment can slip or fail. Etched is building three hardware generations in parallel."
+      - title: "The round may not close as described"
+        risk: "The financing may not come together on these terms or this timeline, and the sponsor’s allocation could be cut."
+        mitigant: "Valuation, round size and terms will be confirmed before closing, and interest expressed here is non-binding."
+      - title: "Customers and contracts"
+        risk: "Jane Street is both Etched’s first customer and the lead investor in its last round. Other customers have not been named, and signed contracts are not yet revenue."
+        mitigant: "Ask for customer and contract detail in the deal memo."
+      - title: "Competition"
+        risk: "Nvidia earned $115.8B in its latest quarter and paid $20B to license inference technology from Groq. Other chip startups and the big clouds’ own chips compete too."
+      - title: "Valuation"
+        risk: "Etched’s valuation has roughly doubled at each round this year. At $40B pre-money it is eight times its December 2025 valuation, with little trailing revenue to measure it against."
+      - title: "Supply chain"
+        risk: "Etched depends on TSMC in Taiwan to make its chips, which exposes it to capacity limits and geopolitical risk."
+      - title: "Fees and timeline"
+        risk: "SPV fees reduce returns, and Option 1’s carry has not been confirmed. With a December 24, 2026 wire deadline, there is limited time for diligence."
+    source: drafted
+    ref: "Prototype page"
+    note: "Seven risks, two with mitigants. Spyre wants these replaced with the investment memo's risks"
+  G2: { source: missing, note: "Not covered on the prototype" }
+  G3: { value: "Confidential; may not be reproduced or distributed without Spyre’s consent", source: provided, ref: "Prototype disclaimer" }
+  G4: { source: missing, note: "Sponsor, broker-dealer and manager entity not named" }
+  G5:
+    value:
+      - { id: s1, text: "TechCrunch: Etched fields funding offers at $40B valuation, Oct 5, 2026", url: "https://techcrunch.com/2026/10/05/etched-fields-funding-offers-at-40b-valuation-sources-say/" }
+      - { id: s2, text: "TechCrunch: Etched’s valuation doubles to $21B, Aug 18, 2026", url: "https://techcrunch.com/2026/08/18/etcheds-valuation-doubles-to-21b-in-a-month/" }
+      - { id: s3, text: "HPCwire: Etched’s announcement of the $700M round and first delivery", url: "https://www.hpcwire.com/aiwire/2026/08/18/etched-raises-700m-at-21b-valuation-and-completes-1st-customer-delivery-to-jane-street" }
+      - { id: s4, text: "DatacenterDynamics: TSMC N4P chip and the July round", url: "https://www.datacenterdynamics.com/en/news/inference-chip-startup-etched-raises-700m-doubles-valuation-to-21bn/" }
+      - { id: s5, text: "SiliconANGLE: low-voltage chip design", url: "https://siliconangle.com/2026/08/18/inference-chip-startup-etched-raises-another-700m-at-21b-valuation/" }
+      - { id: s6, text: "eWeek: December 2025 round and contract caveats", url: "https://www.eweek.com/de/news/etched-ai-chip-contracts/" }
+      - { id: s7, text: "Dealroom: $21B round and Nvidia’s $20B Groq deal", url: "https://dealroom.co/news/145606-etched-hits-21b-valuation-with-700m-series-d-led-by-jane-street/" }
+      - { id: s8, text: "Nvidia: third-quarter fiscal 2027 results, Nov 17, 2026", url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/" }
+      - { id: s9, text: "Robert Wachen at Cerebral Valley AI Summit (video)", url: "https://www.youtube.com/watch?v=IewsHHOI7Gs" }
+      - { id: s10, text: "Etched: company website and leadership bios", url: "https://www.etched.com/" }
+      - { id: s11, text: "VnExpress: how the founders met and started Etched", url: "https://e.vnexpress.net/news/tech/personalities/how-three-harvard-dropouts-built-a-21b-ai-chip-challenger-to-nvidia-5113281.html" }
+      - { id: s12, text: "SEMI: Gavin Uberti biography", url: "https://www.semi.org/en/bio-gavin-uberti" }
+      - { id: s13, text: "Sponsor’s deal memo, November 2026: round labels and team composition" }
+      - { id: s14, text: "Sponsor’s note, December 2026: allocation, fees, timeline, team size, purchase orders, 44-day ramp and management growth case" }
+      - { id: s15, text: "Return math: exit value ÷ $40B pre-money, less assumed dilution, less each option’s fees and carry" }
+    source: provided
+    ref: "Prototype sources list"
+
+  # H. Page operations
+  H1: { source: missing, note: "Investor-relations email is a placeholder" }
+  H2: { value: ["$1M – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Spyre copy review, Dec 2026", note: "Bands start at the $1M minimum" }
   H3: { value: members, source: provided, ref: "Page settings" }
+
+content:
+  hero:
+    dealLabel: "Primary round SPV · AI infrastructure"
+    headline: "Etched is building AI compute systems to rival Nvidia, and its next round is open to us"
+    lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year. A long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
+    ctaNote: "Non-binding · Receive an invitation to the investor Q&A"
+    alert:
+      title: "Wire deadline: December 24, 2026."
+      text: "Two fee options: a 1% annual management fee with no carry listed, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
+    illustrationLabel: "Illustration: a rack of inference servers with one chip highlighted"
+    video:
+      youtubeId: "IewsHHOI7Gs"
+      title: "Etched co-founder and President Robert Wachen at the Cerebral Valley AI Summit"
+    termStrip:
+      - { value: "$40B", label: "Pre-money valuation" }
+      - { value: "$100M", label: "Allocation, up to" }
+      - { value: "~$500M", label: "Total round size" }
+      - { value: "Dec 24", label: "Wire deadline" }
+
+  mobileBar: { title: "Etched next round", note: "$40B pre-money · Wire by Dec 24" }
+
+  interest:
+    offerLabel: "Etched next-round SPV"
+    heading: "Interested in Etched?"
+    text: "Tell us roughly how much you're considering and what you'd like to know. We will follow up with a Q&A date."
+    questionsPlaceholder: "Any questions to include in the Q&A"
+
+  sections:
+    - type: terms
+      id: terms
+      nav: "Deal terms"
+      kicker: "Deal terms"
+      heading: "The offer at a glance"
+      showOwnership: false
+      caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
+      rows:
+        - { term: "Company", detail: "Etched, San Jose, California (founded 2022)", facts: [A1, C1] }
+        - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
+        - { term: "Valuation", detail: "$40B pre-money (being finalized)", facts: [B5] }
+        - { term: "Allocation", detail: "Up to $100M, above the sponsor’s pro-rata", facts: [B7] }
+        - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor [Sponsor name]", facts: [B8, B9] }
+        - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); carry to be confirmed", facts: [B10] }
+        - { term: "Fees, option 2", detail: "2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)", facts: [B10] }
+        - { term: "Minimum investment", detail: "$1M", facts: [B11] }
+        - { term: "Wire deadline", detail: "December 24, 2026", facts: [B12, B13] }
+        - { term: "Spyre vehicle", detail: "None; investors join the sponsor’s SPV directly", facts: [B16] }
+        - { term: "Deal memo", detail: "Shared with those who express interest", facts: [B17] }
+
+    - type: deal
+      id: deal
+      band: cream
+      nav: "The deal"
+      kicker: "The deal"
+      heading: "Access through an investor that has been in every round"
+      paragraphs:
+        - "Spyre has partnered with the general partner of a long-time Etched investor. They backed Etched when it had 18 employees, no product and no customers, and have taken part in every round open to them since. They expect to secure an allocation of up to $100 million in the next round, above their pro-rata, and are sharing this opportunity with new and existing investors through their SPV."
+        - "Khosla Ventures preempted the round, according to the sponsor, so it came together faster than expected. Valuation, round size and final terms will be confirmed before closing, and the deal memo will go to those who express interest."
+      optionsHeading: "Two fee options"
+      options:
+        - eyebrow: "Option 1"
+          title: "Annual fee, no carry listed"
+          points:
+            - "2% administrative fee"
+            - "1% management fee a year, capped at 5 years"
+            - "Checks above $10M: management fee reduced by 1%"
+            - "Carry: not listed in the sponsor's summary; to be confirmed"
+        - eyebrow: "Option 2"
+          title: "One-time fee, with carry"
+          points:
+            - "2% administrative fee"
+            - "1% one-time management fee"
+            - "10% carry, plus 5% more on gains above a 3× return"
+            - "Checks above $10M: carry reduced by 2.5%"
+
+    - type: factsGrid
+      id: company
+      nav: "The company"
+      kicker: "The company"
+      heading: "Chips, racks and software designed together for AI inference"
+      paragraphs:
+        - "Training builds an AI model once; **inference** runs it every time someone asks a question. As AI use grows, most computing goes to inference, and the cost and speed of each answer become what matters."
+        - "Etched was founded in 2022 by Gavin Uberti (CEO), Chris Zhu and Robert Wachen (President), three Harvard students who dropped out to start it. Its chip, made by TSMC, is built only for inference. Etched sells it as full rack-scale systems that can run any frontier model."
+        - "Etched is now shipping systems in production. It runs a 10-megawatt data center in Silicon Valley and a facility in Taiwan to coordinate production near TSMC. According to the sponsor, the team has grown past 500 people, with engineers from Nvidia, TSMC, AMD, SK Hynix, Anthropic, OpenAI and Anduril."
+      facts:
+        - { value: "2022", label: "Founded, San Jose, California" }
+        - { value: "500+", label: "Employees, per the sponsor (about 400 in October, per press)" }
+        - { value: "~$1.9B", label: "Raised to date" }
+        - { value: "10 MW", label: "Etched's own data center in Silicon Valley" }
+      readMore:
+        - summary: "Read more: how Etched's chips differ"
+          paragraphs:
+            - "Etched says its chips produce more answers (tokens) faster and more cheaply than Nvidia's. Part of the reason is that its math circuits run at under half the voltage of most AI accelerators, so they run cooler."
+
+    - type: team
+      id: team
+      band: cream
+      nav: "Team"
+      kicker: "The team"
+      heading: "Young founders, surrounded by chip-industry veterans"
+      lede: "The three co-founders met at Harvard, where Uberti and Zhu took Math 55 together, and all three left as Thiel Fellows. They have built a senior team from Nvidia, Google, Cypress and Apple's supply chain. Etched's 500+ employees include veterans of Nvidia (about 15% of staff), OpenAI's frontier compute team, Google's TPU program and SpaceX, according to the sponsor's memo."
+      caption: "Bios from Etched's website. Angel investors include Geoffrey Hinton, Andrej Karpathy, Tri Dao (FlashAttention), Aidan Gomez and Peter Thiel."
+
+    - type: factsGrid
+      id: market
+      nav: "Market"
+      kicker: "The market"
+      layout: wide
+      heading: "AI hardware is one of the largest markets in technology"
+      facts:
+        - { value: "$115.8B", label: "Nvidia revenue in its fiscal third quarter, up 103% from a year earlier" }
+        - { value: "$107.6B", label: "Of that, from Nvidia's data center business" }
+        - { value: "~$130B", label: "Nvidia's revenue guidance for the current quarter" }
+
+    - type: factsGrid
+      id: traction
+      band: cream
+      nav: "Traction"
+      kicker: "Traction"
+      layout: wide
+      heading: "Its first customer tested the system, then led the last round"
+      lede: "Jane Street, the quantitative trading firm, tested Etched's chip and installed a rack in its own data center. It then led the $700 million round at $21 billion. Jane Street is both an investor and a customer, so its vote counts twice."
+      facts:
+        - { value: "$1B+", label: "Signed customer contracts, per the company" }
+        - { value: "$100M", label: "Binding purchase orders from large financial institutions, per the sponsor" }
+        - { value: "44 days", label: "From factory samples to live customer workloads; six months or more is typical for the industry" }
+        - { value: "~12×", label: "Revenue growth next year in management's base case" }
+      readMore:
+        - summary: "Read more: how firm these numbers are"
+          paragraphs:
+            - "Signed contracts are not revenue. Etched has not named its customers beyond Jane Street or said when its contracts turn into revenue. The purchase-order and growth figures come from the sponsor and management and have not been independently verified. The deal memo, shared with those who express interest, should give more detail."
+
+    - type: valuation
+      id: valuation
+      nav: "Valuation"
+      kicker: "Valuation"
+      heading: "Etched's valuation has doubled at each round in 2026"
+      caption: "Post-money valuations by round, as labelled in the sponsor's memo; some press reports date the last two rounds to July and August 2026. The next round is at a $40B pre-money valuation, in line with the $40B to $50B offers TechCrunch reported on October 5. It may or may not come together on these terms or this timeline."
+
+    - type: returns
+      id: returns
+      band: cream
+      nav: "Returns"
+      kicker: "Potential returns"
+      heading: "Compare the two fee options at different outcomes"
+      lede: "Option 1 costs more the longer you hold. Option 2 costs more the bigger the gain. Try both."
+      feeOptions:
+        exitLabel: "Etched's value at exit"
+        sliderMinUsd: 10000000000
+        sliderMaxUsd: 300000000000
+        defaultPreset: 2
+        years: { default: 4, max: 8 }
+        dilutionMax: 0.5
+        investment: { default: 1000000, min: 1000000, step: 100000 }
+        options:
+          - { label: "Option 1", adminFee: 0.02, annualFee: 0.01, annualFeeYears: 5, carry: 0, largeCheck: { overUsd: 10000000, annualFeeCut: 0.01 } }
+          - { label: "Option 2", adminFee: 0.02, oneTimeFee: 0.01, carry: 0.10, carryStep: { aboveMultiple: 3, extra: 0.05 }, largeCheck: { overUsd: 10000000, carryCut: 0.025 } }
+        note: "Illustrative only, not a forecast. Assumes the administrative and management fees come out of your commitment, carry is charged on profit, and Option 1 has no carry, which still needs confirming. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically."
+
+    - type: risks
+      id: risks
+      nav: "Risks"
+      kicker: "Key risks"
+      heading: "Hardware is hard"
+      lede: "Building chips is capital-intensive, development cycles are long, and every new generation, manufacturing ramp and customer deployment carries execution risk. Etched's progress so far does not remove those risks, and investors could lose their entire investment."
+
+  # Legal text slots, from the prototype's disclaimer. Counsel to review with the rest of the legal text.
+  disclaimer:
+    provider: "Spyre, LLC and its affiliates"
+    shortName: "Spyre"
+    vehicle: "the relevant vehicle"
+    extraRisk: "The financing described may not occur on the terms or timeline shown, or at all, and the sponsor's allocation is not guaranteed."
+    forwardLooking: "management's growth case and illustrative returns"
+    compensation: "The sponsor will receive fees and carried interest, and any compensation to Spyre will be disclosed in the offering documents."
+    infoFrom: "the sponsor, company statements and public sources"
+
+  footerNote: "CONFIDENTIAL · Spyre Vantage Club"

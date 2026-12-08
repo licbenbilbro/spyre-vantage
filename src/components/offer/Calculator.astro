@@ -4,7 +4,7 @@ import type { Offer, SectionOf } from '../../lib/schema';
 import { compute, explain, fmtBillions, fmtMoney, fmtMultiple, valueToSlider, sliderToValue } from '../../lib/calc';
 interface Props { offer: Offer; section: SectionOf<'returns'> }
 const { offer, section } = Astro.props;
-const cfg = section.calculator;
+const cfg = section.calculator!;
 const presets = offer.facts.F3.value ?? [];
 const minimum = offer.facts.B11.value?.usd ?? cfg.investment.default;
 const config = {

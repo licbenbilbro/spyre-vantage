@@ -208,6 +208,8 @@ const FactsGridSection = z
   .object({
     ...sectionBase,
     type: z.literal('factsGrid'),
+    /** split: paragraphs left, facts right. wide: facts in a row of up to four, paragraphs below. */
+    layout: z.enum(['split', 'wide']).default('split'),
     paragraphs: z.array(z.string()).default([]),
     facts: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(8),
   })
@@ -219,10 +221,57 @@ const ValuationSection = z
 
 const TeamSection = z.object({ ...sectionBase, type: z.literal('team') }).strict();
 
+/** The deal: how the access came about, the ownership chain (B8) and the fee options (B10). */
+const DealSection = z
+  .object({
+    ...sectionBase,
+    type: z.literal('deal'),
+    paragraphs: z.array(z.string()).min(1),
+    optionsHeading: z.string().optional(),
+    options: z.array(z.object({ eyebrow: z.string(), title: z.string(), points: z.array(z.string()).min(1) }).strict()).max(3).default([]),
+  })
+  .strict();
+
+/** A fee option for the fee-options calculator. Rates are fractions (0.02 = 2%). */
+const FeeOption = z
+  .object({
+    label: z.string(),
+    /** Taken from the commitment up front. */
+    adminFee: z.number().min(0).max(0.2).default(0),
+    /** Taken from the commitment for each year held, up to annualFeeYears. */
+    annualFee: z.number().min(0).max(0.05).default(0),
+    annualFeeYears: z.number().int().min(1).max(20).default(10),
+    /** Taken from the commitment once. */
+    oneTimeFee: z.number().min(0).max(0.2).default(0),
+    /** Share of profit. */
+    carry: z.number().min(0).max(0.5).default(0),
+    /** Extra carry on gains above a multiple of the investment, e.g. 5% more above 3×. */
+    carryStep: z.object({ aboveMultiple: z.number().min(1), extra: z.number().min(0).max(0.5) }).strict().optional(),
+    /** Discounts for large checks. */
+    largeCheck: z.object({ overUsd: Usd, annualFeeCut: z.number().min(0).default(0), carryCut: z.number().min(0).default(0) }).strict().optional(),
+  })
+  .strict();
+export type FeeOption = z.infer<typeof FeeOption>;
+
 const ReturnsSection = z
   .object({
     ...sectionBase,
     type: z.literal('returns'),
+    /** Compares two fee options net of fees (Etched). Use instead of calculator. */
+    feeOptions: z
+      .object({
+        exitLabel: z.string().default("Value at exit"),
+        sliderMinUsd: Usd,
+        sliderMaxUsd: Usd,
+        defaultPreset: z.number().int().min(0).default(0),
+        years: z.object({ default: z.number().int().min(1), max: z.number().int().min(1) }).strict(),
+        dilutionMax: z.number().min(0).max(0.6).default(0.5),
+        investment: z.object({ default: Usd, min: Usd, step: Usd.default(50_000) }).strict(),
+        options: z.array(FeeOption).length(2),
+        note: z.string(),
+      })
+      .strict()
+      .optional(),
     calculator: z
       .object({
         mode: z.enum(['gross', 'carry']).default('gross'),
@@ -240,7 +289,8 @@ const ReturnsSection = z
         feeNote: z.string(),
         extraNote: z.string().optional(),
       })
-      .strict(),
+      .strict()
+      .optional(),
     comparablesHeading: z.string().default('What comparable companies were worth'),
     comparablesCaption: z.string().optional(),
   })
@@ -270,6 +320,7 @@ export const Section = z.discriminatedUnion('type', [
   FactsGridSection,
   ValuationSection,
   TeamSection,
+  DealSection,
   ReturnsSection,
   MilestonesSection,
   EligibilitySection,
@@ -289,11 +340,20 @@ export const Page = z
         ctaNote: z.string().default('Non-binding · Request more information'),
         alert: z.object({ title: z.string(), text: z.string(), linkText: z.string().optional(), linkTo: z.string().optional() }).strict().optional(),
         illustrationLabel: z.string(),
+        /** Optional YouTube video shown in place of the cover illustration (click to play). */
+        video: z
+          .object({
+            youtubeId: z.string().regex(/^[\w-]{11}$/, 'An 11-character YouTube video id'),
+            title: z.string(),
+            startSeconds: z.number().int().min(0).optional(),
+          })
+          .strict()
+          .optional(),
         termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).length(4),
       })
       .strict(),
     mobileBar: z.object({ title: z.string(), note: z.string().optional() }).strict(),
-    interest: z.object({ offerLabel: z.string(), heading: z.string(), text: z.string() }).strict(),
+    interest: z.object({ offerLabel: z.string(), heading: z.string(), text: z.string(), questionsPlaceholder: z.string().optional() }).strict(),
     sections: z.array(Section).min(1),
     disclaimer: z
       .object({
@@ -329,6 +389,11 @@ export const Offer = z
     draft: z.boolean().default(true),
     /** false = home card only ("Offer page coming soon"). */
     page: z.boolean().default(true),
+    /**
+     * true = the full page is still a draft: staff see it, members see the published card with
+     * "Offer page coming soon". Publishing checks then cover only the card facts.
+     */
+    pageDraft: z.boolean().default(false),
     sortOrder: z.number().optional(),
     publishedAt: isoDate.optional(),
     badge: z.enum(['auto', 'none']).default('auto'),

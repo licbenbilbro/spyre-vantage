@@ -15,8 +15,8 @@ A members-only site where Spyre presents private investment offers to family-off
 
 - One YAML file per offer in `content/offers/` (files starting with `_` are ignored). Site-wide copy, legal templates and nav are in `content/site.yaml`.
 - Every offer carries the 55 facts A1–H3 defined in `src/lib/facts.ts`. Each fact is `{ value, source, ref, note }`, and `source` is one of provided, researched, drafted, missing, na. An absent fact counts as missing.
-- `draft: true` hides an offer from members. The build **fails** if a non-draft offer has a missing Required fact, a placeholder such as `[TBD]`, a researched fact whose `ref` is not a G5 source id, or (for full pages) missing disclaimer entities. `page: false` means a home card only, which checks only the card facts (A1, A3–A8).
-- Page copy lives under `content:`: the hero, the mobile bar, the interest band, `sections` (types: problem, howItWorks, evidence, factsGrid, valuation, team, returns, milestones, eligibility, risks, terms) and the disclaimer slots. Copy supports `**bold**`, `*em*` and `[text](url)`.
+- `draft: true` hides an offer from members. The build **fails** if a non-draft offer has a missing Required fact, a placeholder such as `[TBD]`, a researched fact whose `ref` is not a G5 source id, or (for full pages) missing disclaimer entities. `page: false` means a home card only, which checks only the card facts (A1, A3–A8). `pageDraft: true` keeps a full page staff-only while members see the card, and the build then checks only the card facts.
+- Page copy lives under `content:`: the hero, the mobile bar, the interest band, `sections` (types: problem, howItWorks, evidence, factsGrid (split or wide), valuation, team, deal, returns (one-scenario `calculator` or two-option `feeOptions`), milestones, eligibility, risks, terms) and the disclaimer slots. Copy supports `**bold**`, `*em*` and `[text](url)`.
 
 ## Section to facts
 

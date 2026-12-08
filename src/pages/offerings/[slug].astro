@@ -34,8 +34,8 @@ const name = offer.facts.A1.value ?? offer.slug;
 ---
 <Base title={`${name} · ${c.hero.dealLabel.split(' · ')[0]}`} bodyClass="has-mbar">
   <StubNotice viewer={viewer} />
-  {viewer.role === 'staff' && isHiddenFromMembers(offer) && (
-    <div class="draft" role="note"><b>{offer.draft ? 'Draft' : 'Staff only'} — not visible to members.</b> Run <code>npm run report {offer.slug}</code> to see what is missing before publishing.</div>
+  {viewer.role === 'staff' && (isHiddenFromMembers(offer) || offer.pageDraft) && (
+    <div class="draft" role="note"><b>{offer.draft ? 'Draft — not visible to members.' : isHiddenFromMembers(offer) ? 'Staff only — not visible to members.' : 'Page draft — members see the home card only.'}</b> Run <code>npm run report {offer.slug}</code> to see what is missing before publishing.</div>
   )}
   <main id="main" data-offer-page={offer.slug} data-track-endpoint="/api/events">
     <Hero offer={offer} />
