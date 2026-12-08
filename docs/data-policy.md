@@ -28,7 +28,7 @@ If a member sends any of these through the Questions box, staff move it to the p
 
 ## 3. Where it is stored
 
-- **Database:** Supabase project `spyre-vantage`, in a US region, encrypted at rest and in transit. *(Record the exact region here: ______.)*
+- **Database:** Supabase project `spyre-vantage`, in the East US (North Virginia) region, encrypted at rest and in transit.
 - **Hosting:** Vercel. The site's server code runs there; Vercel keeps request logs for a limited period set by its plan.
 - **Email:** Resend sends sign-in links, interest notifications and member confirmations. Notifications put interest details into Rebecca's and Ben's inboxes, so **those mailboxes also hold investor data** and fall under this policy †.
 - **Exports:** admin CSV exports are files on a staff member's computer once downloaded. Keep them in an approved location and delete them when no longer needed †.
