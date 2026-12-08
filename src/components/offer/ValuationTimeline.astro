@@ -1,0 +1,153 @@
+---
+/**
+ * OP-10, timeline form: each round plotted at its date (D3 rounds need `date`, YYYY-MM), so the
+ * shrinking gaps between rounds show as well as the rising values. Under the axis, a bracket
+ * between each pair of rounds gives the gap in months.
+ *
+ * Drawn twice, wide and compact, and CSS shows the one that fits: an SVG scaled down to a phone
+ * would shrink its text below legible size. A table of the same data is there for screen readers.
+ */
+interface Round { label: string; sublabel?: string | undefined; valueUsd: number; target?: boolean | undefined; date?: string | undefined }
+interface Props { rounds: Round[] }
+const { rounds: all } = Astro.props;
+
+const rounds = all.filter((r): r is Round & { date: string } => !!r.date && /^\d{4}-\d{2}$/.test(r.date));
+const monthIndex = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1;
+const monthName = (d: string) => new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, 1)).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
+
+const m0 = Math.min(...rounds.map((r) => monthIndex(r.date))) - 1;
+const m1 = Math.max(...rounds.map((r) => monthIndex(r.date))) + 1;
+const top = Math.max(...rounds.map((r) => r.valueUsd));
+const step = top > 20e9 ? 10e9 : 5e9;
+const yMax = Math.ceil((top * 1.08) / step) * step;
+const gridValues = Array.from({ length: Math.round(yMax / step) }, (_, i) => (i + 1) * step);
+const years = Array.from({ length: Math.floor(m1 / 12) - Math.ceil(m0 / 12) + 1 }, (_, i) => Math.ceil(m0 / 12) + i).map((y) => ({ year: y, m: y * 12 }));
+
+type Variant = { W: number; H: number; L: number; R: number; T: number; plotB: number; fs: number; small: number; names: boolean };
+const variants: Record<'wide' | 'compact', Variant> = {
+  wide: { W: 880, H: 440, L: 58, R: 28, T: 30, plotB: 330, fs: 15, small: 13, names: true },
+  compact: { W: 360, H: 400, L: 40, R: 14, T: 22, plotB: 290, fs: 13, small: 11.5, names: false },
+};
+
+const gapText = (m: number, short: boolean) => (short ? `${m} mo` : `${m} month${m === 1 ? '' : 's'}`);
+function layout(v: Variant) {
+  const x = (m: number) => v.L + ((m - m0) / (m1 - m0)) * (v.W - v.L - v.R);
+  const y = (usd: number) => v.plotB - (usd / yMax) * (v.plotB - v.T);
+  const pts = rounds.map((r, i) => {
+    const px = x(monthIndex(r.date));
+    const py = y(r.valueUsd);
+    // Labels sit above a point, except where rounds come close together: a point followed
+    // closely by the next has its label below and to the right (the line climbs away from
+    // there), and a point that closely follows another, or the last point, has it on the left.
+    const next = rounds[i + 1];
+    const prev = rounds[i - 1];
+    const close = (a: string, b: string) => monthIndex(b) - monthIndex(a) <= 2;
+    const place: 'above' | 'left' | 'below' =
+      next && close(r.date, next.date) ? 'below' : (prev && close(prev.date, r.date)) || (i === rounds.length - 1 && px > v.W - 120) ? 'left' : 'above';
+    return { r, px, py, place };
+  });
+  const gaps = pts.slice(1).map((p, i) => {
+    const a = pts[i]!;
+    const months = monthIndex(p.r.date) - monthIndex(a.r.date);
+    // A label wider than its own gap drops to a second line, with a short leader to its bracket.
+    const textWidth = gapText(months, !v.names).length * v.fs * 0.56 + 8;
+    return { x1: a.px, x2: p.px, months, target: !!p.r.target, narrow: p.px - a.px < textWidth };
+  });
+  return { x, y, pts, gaps };
+}
+const L = { wide: layout(variants.wide), compact: layout(variants.compact) };
+const pathFor = (pts: { px: number; py: number; r: Round }[], target: boolean) => {
+  const seg = target ? pts.slice(-2) : pts.filter((p) => !p.r.target);
+  return seg.map((p, i) => `${i ? 'L' : 'M'}${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
+};
+const hasTarget = rounds.some((r) => r.target);
+---
+{rounds.length >= 2 && (
+  <figure class="vt" data-chart="valuation-timeline">
+    {(['wide', 'compact'] as const).map((k) => {
+      const v = variants[k];
+      const { x, y, pts, gaps } = L[k];
+      const gy = v.plotB + (v.names ? 44 : 40);
+      return (
+        <svg class={k} viewBox={`0 0 ${v.W} ${v.H}`} role="img" aria-labelledby={`vt-title-${k}`} style={`--fs:${v.fs}px;--sm:${v.small}px`}>
+          <title id={`vt-title-${k}`}>Valuation by round over time: {rounds.map((r) => `${r.label} ${fmt(r.valueUsd)} (${monthName(r.date)})`).join('; ')}</title>
+          {gridValues.map((g) => (
+            <g class="grid">
+              <line x1={v.L} x2={v.W - v.R} y1={y(g)} y2={y(g)} />
+              <text x={v.L - 8} y={y(g) + 4} text-anchor="end">{`$${g / 1e9}B`}</text>
+            </g>
+          ))}
+          <line class="base" x1={v.L} x2={v.W - v.R} y1={v.plotB} y2={v.plotB} />
+          {years.filter((yr) => yr.m >= m0 && yr.m <= m1).map((yr) => (
+            <g class="year">
+              <line x1={x(yr.m)} x2={x(yr.m)} y1={v.plotB} y2={v.plotB + 6} />
+              <text x={x(yr.m) + 4} y={v.plotB + 18}>{yr.year}</text>
+            </g>
+          ))}
+          <path class="line" d={pathFor(pts, false)} />
+          {hasTarget && <path class="line target" d={pathFor(pts, true)} />}
+          {gaps.map((g) => (
+            <g class:list={['gap', g.target && 'target']}>
+              <path d={`M${g.x1 + 2},${gy - 6} V${gy} H${g.x2 - 2} V${gy - 6}`} />
+              <text x={(g.x1 + g.x2) / 2} y={gy + (v.fs + 3) * (g.narrow ? 2.1 : 1)} text-anchor="middle">{gapText(g.months, !v.names)}</text>
+              {g.narrow && <line class="lead" x1={(g.x1 + g.x2) / 2} x2={(g.x1 + g.x2) / 2} y1={gy + 2} y2={gy + (v.fs + 3) * 2.1 - v.fs} />}
+            </g>
+          ))}
+          <text class="gaplabel" x={v.L} y={gy - 12}>{v.names ? 'Time between rounds' : 'Gap'}</text>
+          {pts.map((p) => (
+            <g class:list={['pt', p.r.target && 'target']}>
+              <title>{`${p.r.label}${p.r.sublabel ? ` (${p.r.sublabel})` : ''}: ${fmt(p.r.valueUsd)}, ${monthName(p.r.date)}`}</title>
+              <circle class="hit" cx={p.px} cy={p.py} r="18" />
+              <circle class="dot" cx={p.px} cy={p.py} r={v.names ? 7 : 6} />
+              {(() => {
+                const lx = p.place === 'left' ? p.px - 12 : p.place === 'below' ? p.px + 10 : p.px;
+                const anchor = p.place === 'left' ? 'end' : p.place === 'below' ? 'start' : 'middle';
+                const vy = p.place === 'left' ? p.py + (v.names ? -2 : 4) : p.place === 'below' ? p.py + v.fs + 8 : p.py - (v.names ? 30 : 14);
+                return (
+                  <>
+                    <text class="val" x={lx} y={vy} text-anchor={anchor}>{fmt(p.r.valueUsd)}</text>
+                    {v.names && <text class="name" x={lx} y={vy + 17} text-anchor={anchor}>{p.r.label.split(' · ')[0]}{p.r.target ? ' (target)' : ''}</text>}
+                  </>
+                );
+              })()}
+            </g>
+          ))}
+        </svg>
+      );
+    })}
+    <table class="sr-only">
+      <caption>Valuation by round</caption>
+      <thead><tr><th scope="col">Round</th><th scope="col">Date</th><th scope="col">Valuation</th><th scope="col">Months since the previous round</th></tr></thead>
+      <tbody>
+        {rounds.map((r, i) => (
+          <tr><th scope="row">{r.label}</th><td>{monthName(r.date)}</td><td>{fmt(r.valueUsd)}</td><td>{i ? monthIndex(r.date) - monthIndex(rounds[i - 1]!.date) : '—'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </figure>
+)}
+<style>
+  .vt { margin: 30px 0 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+  svg.compact { display: none; }
+  @media (max-width: 640px) { svg.wide { display: none; } svg.compact { display: block; } }
+  .grid line { stroke: var(--line); stroke-width: 1; }
+  .grid text, .year text { fill: var(--mute); font-size: var(--sm); }
+  .base { stroke: var(--ink); stroke-width: 1.5; }
+  .year line { stroke: var(--mute); stroke-width: 1; }
+  .line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .line.target { stroke: var(--gold-deep); stroke-dasharray: 6 6; }
+  .dot { fill: var(--ink); stroke: var(--cream); stroke-width: 2.5; }
+  .target .dot { fill: var(--cream); stroke: var(--gold-deep); stroke-width: 3; }
+  .hit { fill: transparent; }
+  .pt:hover .dot { r: 9; }
+  .val { fill: var(--ink); font-size: var(--fs); font-weight: 700; }
+  .name { fill: var(--mute); font-size: var(--sm); }
+  .gap path { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+  .gap text { fill: var(--gold); font-size: var(--fs); font-weight: 700; }
+  .gap.target path { stroke-dasharray: 4 4; }
+  .gap.target text { font-weight: 600; }
+  .lead { stroke: var(--gold); stroke-width: 1; }
+  .gaplabel { fill: var(--mute); font-size: var(--sm); }
+</style>

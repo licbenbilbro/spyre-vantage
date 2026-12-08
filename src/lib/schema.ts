@@ -76,7 +76,14 @@ const VehicleLayer = z
   .object({ name: z.string(), detail: z.string().optional(), jurisdiction: z.string().optional(), manager: z.string().optional(), kind: z.enum(['investors', 'layer', 'company']).default('layer') })
   .strict();
 const Round = z
-  .object({ label: z.string(), sublabel: z.string().optional(), valueUsd: Usd, target: z.boolean().optional() })
+  .object({
+    label: z.string(),
+    sublabel: z.string().optional(),
+    valueUsd: Usd,
+    target: z.boolean().optional(),
+    /** YYYY-MM. Needed for the timeline chart; for a target round, when it is expected to close. */
+    date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  })
   .strict();
 
 export const Facts = z
@@ -216,7 +223,14 @@ const FactsGridSection = z
   .strict();
 
 const ValuationSection = z
-  .object({ ...sectionBase, type: z.literal('valuation'), unit: z.string().default('$B'), entry: z.object({ label: z.string(), valueUsd: Usd }).strict().optional() })
+  .object({
+    ...sectionBase,
+    type: z.literal('valuation'),
+    unit: z.string().default('$B'),
+    entry: z.object({ label: z.string(), valueUsd: Usd }).strict().optional(),
+    /** bars: one bar per round. timeline: rounds at their dates, with the gaps between them (every round needs a date). */
+    chart: z.enum(['bars', 'timeline']).default('bars'),
+  })
   .strict();
 
 const TeamSection = z.object({ ...sectionBase, type: z.literal('team') }).strict();
@@ -236,6 +250,8 @@ const DealSection = z
 const FeeOption = z
   .object({
     label: z.string(),
+    /** Plain-English terms shown in the option's result box. */
+    summary: z.array(z.string()).max(6).optional(),
     /** Taken from the commitment up front. */
     adminFee: z.number().min(0).max(0.2).default(0),
     /** Taken from the commitment for each year held, up to annualFeeYears. */
@@ -344,7 +360,18 @@ export const Page = z
         ctaNote: z.string().default('Non-binding · Request more information'),
         alert: z.object({ title: z.string(), text: z.string(), linkText: z.string().optional(), linkTo: z.string().optional() }).strict().optional(),
         /** A recommendation quote shown under the intro. note: any disclosure, e.g. that the speaker is an investor. */
-        quote: z.object({ text: z.string(), name: z.string(), role: z.string(), note: z.string().optional(), ref: z.string().optional() }).strict().optional(),
+        quote: z
+          .object({
+            text: z.string(),
+            name: z.string(),
+            role: z.string(),
+            note: z.string().optional(),
+            ref: z.string().optional(),
+            /** A portrait under public/, e.g. /people/sonya-huang.jpg. Shown small and round beside the name. */
+            photo: z.string().regex(/^\/[\w\/.-]+\.(jpe?g|png|webp)$/).optional(),
+          })
+          .strict()
+          .optional(),
         illustrationLabel: z.string(),
         /** Optional YouTube video shown in place of the cover illustration (click to play). */
         video: z

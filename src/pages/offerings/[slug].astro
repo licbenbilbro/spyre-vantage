@@ -2,7 +2,6 @@
 /** /offerings/{slug}: one page per offer with page: true that the viewer may see; 404 otherwise. */
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
-import StubNotice from '../../components/StubNotice.astro';
 import Hero from '../../components/offer/Hero.astro';
 import ChapterBar from '../../components/offer/ChapterBar.astro';
 import ProblemSection from '../../components/offer/ProblemSection.astro';
@@ -17,7 +16,7 @@ import OtherSections from '../../components/offer/OtherSections.astro';
 import InterestDrawer from '../../components/offer/InterestDrawer.astro';
 import MobileBar from '../../components/offer/MobileBar.astro';
 import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.astro';
-import { findVisiblePage, isHiddenFromMembers } from '../../lib/offers';
+import { findVisiblePage } from '../../lib/offers';
 
 export const prerender = false;
 
@@ -33,10 +32,6 @@ const c = offer.content!;
 const name = offer.facts.A1.value ?? offer.slug;
 ---
 <Base title={`${name} · ${c.hero.dealLabel.split(' · ')[0]}`} bodyClass="has-mbar">
-  <StubNotice viewer={viewer} />
-  {viewer.role === 'staff' && (isHiddenFromMembers(offer) || offer.pageDraft) && (
-    <div class="draft" role="note"><b>{offer.draft ? 'Draft — not visible to members.' : isHiddenFromMembers(offer) ? 'Staff only — not visible to members.' : 'Page draft — members see the home card only.'}</b> Run <code>npm run report {offer.slug}</code> to see what is missing before publishing.</div>
-  )}
   <main id="main" data-offer-page={offer.slug} data-track-endpoint="/api/events">
     <Hero offer={offer} />
     <ChapterBar sections={c.sections} />
@@ -85,6 +80,5 @@ const name = offer.facts.A1.value ?? offer.slug;
   }
 </script>
 <style>
-  .draft { background: var(--peach); color: var(--ink); border-bottom: 1px solid var(--pill-soon-border); padding: 8px var(--side); font-size: 14px; text-align: center; }
   code { font-size: 13px; }
 </style>

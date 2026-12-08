@@ -30,7 +30,7 @@ test.describe('sign-in gate', () => {
     // Adventris is a draft, so the member is signed in but gets the 404 page.
     await expect(page.locator('h1')).toHaveText('Page not found');
     await page.goto('/offerings/');
-    await expect(page.locator('.stub')).toContainText('member view');
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   });
 });
 
@@ -67,7 +67,8 @@ test.describe('Etched page draft (staff)', () => {
   test('staff see the full page with the banner, and the fee calculator compares both options', async ({ page }) => {
     const res = await page.goto('/offerings/etched/');
     expect(res?.status()).toBe(200);
-    await expect(page.locator('.draft')).toContainText('Page draft — members see the home card only.');
+    await expect(page.getByText('Page draft')).toHaveCount(0);
+    await expect(page.getByText('Preview build')).toHaveCount(0);
     await expect(page.locator('h1')).toContainText('Etched is building AI compute systems');
     const opts = page.locator('[data-feecalc] .opt');
     await expect(opts.nth(0).locator('.m')).toHaveText('1.50×');
@@ -76,14 +77,37 @@ test.describe('Etched page draft (staff)', () => {
     await expect(opts.nth(0).locator('.m')).toHaveText('2.82×');
     await expect(opts.nth(1).locator('.m')).toHaveText('2.72×');
     await expect(opts.nth(0)).toHaveClass(/win/);
+    // Doubles is the preset, there is no down scenario, and each box restates its terms.
+    await expect(page.locator('[data-feecalc] .pre button')).toHaveText(['Baseline · $40B', 'Doubles · $80B', '$150B']);
+    await expect(opts.nth(0).locator('.terms')).toContainText('No carry');
+    // The investment amount is entered in dollars and the dollar result leads.
+    const inv = page.locator('#fc-inv');
+    await expect(inv).toHaveValue('$1,000,000');
+    await inv.fill('$12,500,000');
+    await inv.blur();
+    await expect(inv).toHaveValue('$12,500,000');
+    await expect(opts.nth(0).locator('.v')).toHaveText(/^\$\d{2},\d{3},000$/);
   });
 
-  test('the hero shows the Sequoia quote, and the wire deadline sits under the offer at a glance', async ({ page }) => {
+  test('the hero shows the Sequoia quote with her photo, and the wire deadline sits under the offer at a glance', async ({ page }) => {
     await page.goto('/offerings/etched/');
     await expect(page.locator('.hero .quote blockquote')).toContainText('Etched is that company');
     await expect(page.locator('.hero .quote figcaption')).toHaveText(/Sonya Huang, Partner, Sequoia Capital · Sequoia is an Etched investor/);
     await expect(page.locator('.hero .alert')).toHaveCount(0);
+    // The portrait is served without sign-in checks getting in the way, and the intro is in two columns.
+    const img = page.locator('.hero .quote figcaption img');
+    await expect(img).toHaveAttribute('src', '/people/sonya-huang.jpg');
+    expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await expect(page.locator('.hero .intro.cols .lede')).toHaveCount(2);
     await expect(page.locator('section#terms .notice')).toContainText('Wire deadline: December 24, 2026.');
+  });
+
+  test('the valuation chart shows the rounds on a timeline with the gaps between them', async ({ page }) => {
+    await page.goto('/offerings/etched/');
+    const chart = page.locator('section#valuation .vt svg:visible');
+    await expect(chart.locator('.pt')).toHaveCount(5);
+    await expect(chart.locator('.gap text')).toHaveText(page.viewportSize()!.width > 640 ? ['18 months', '6 months', '1 month', '5 months'] : ['18 mo', '6 mo', '1 mo', '5 mo']);
+    await expect(page.locator('section#valuation table.sr-only tbody tr')).toHaveCount(5);
   });
 
   test('the Competition section introduces the key points, with the detail in Read more', async ({ page }) => {

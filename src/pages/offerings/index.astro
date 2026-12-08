@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
 import OfferCard from '../../components/OfferCard.astro';
 import Benefits from '../../components/Benefits.astro';
-import StubNotice from '../../components/StubNotice.astro';
 import { getSite, fill } from '../../lib/site';
 import { visibleOffers, countLine } from '../../lib/offers';
 import { formatDate } from '../../lib/format';
@@ -18,7 +17,6 @@ const count = `${c.open} open ${c.open === 1 ? 'opportunity' : 'opportunities'}$
 const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review'] : []), 'Oversubscribed'].join(' · ');
 ---
 <Base title="Offerings" nav="offerings">
-  <StubNotice viewer={viewer} />
   <main id="main">
     <section class="band welcome">
       <div class="wrap">

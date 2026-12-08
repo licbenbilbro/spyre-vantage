@@ -7,6 +7,7 @@ import type { Offer, SectionOf } from '../../lib/schema';
 import { inline } from '../../lib/inline';
 import Section from './Section.astro';
 import OwnershipDiagram from './OwnershipDiagram.astro';
+import ValuationTimeline from './ValuationTimeline.astro';
 interface Props { section: SectionOf<'factsGrid'> | SectionOf<'valuation'> | SectionOf<'deal'> | SectionOf<'eligibility'>; offer: Offer }
 const { section: s, offer } = Astro.props;
 const rounds = s.type === 'valuation' ? (offer.facts.D3.value?.rounds ?? []) : [];
@@ -40,7 +41,8 @@ const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
       )}
     </>
   )}
-  {s.type === 'valuation' && (
+  {s.type === 'valuation' && s.chart === 'timeline' && <ValuationTimeline rounds={rounds} />}
+  {s.type === 'valuation' && s.chart === 'bars' && (
     <figure class="val" data-chart="valuation">
       <div class="cols" aria-hidden="true">
         {rounds.map((r) => <div><b>{fmt(r.valueUsd)}</b><i class:list={[r.target && 't']} style={`height:${(r.valueUsd / max) * 82}%`}></i></div>)}

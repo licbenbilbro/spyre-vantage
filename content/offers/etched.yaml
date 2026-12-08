@@ -15,6 +15,8 @@
 #
 # Dec 8, 2026: Competition section added from Spyre's research note "Etched Competitive Landscape -
 # Dec 2026" (v5, Rebecca Zhang, Dec 6, 2026), source s16. It also fills E2 and updates E3.
+#
+# Dec 8, 2026: Spyre confirmed Option 1 has no carry (Ben).
 slug: etched
 draft: false
 page: true
@@ -73,10 +75,9 @@ facts:
     note: "No Spyre vehicle (B16)"
   B9: { source: missing, note: "Named only as the GP of a long-time Etched investor ([Sponsor name] in the prototype)" }
   B10:
-    value: "Option 1: 2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); carry to be confirmed. Option 2: 2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)"
+    value: "Option 1: 2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); no carry. Option 2: 2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)"
     source: provided
-    ref: "Sponsor's note, Dec 2026"
-    note: "Option 1 carry not listed in the sponsor's summary"
+    ref: "Sponsor's note, Dec 2026; Spyre (Option 1 has no carry), Dec 8, 2026"
   B11: { value: { usd: 1000000, display: "$1M" }, source: provided, ref: "Spyre copy review, Dec 2026" }
   B12: { value: "Wire deadline December 24, 2026", source: provided, ref: "Spyre copy review, Dec 2026", note: "Single or staged not stated" }
   B13: { value: "December 24, 2026 (wire deadline)", source: provided, ref: "Spyre copy review, Dec 2026", note: "Spyre: the deadline is the wire date, not a commitment window" }
@@ -123,11 +124,11 @@ facts:
     value:
       summary: "About $1.9B raised to date; valuation has roughly doubled at each round in 2026"
       rounds:
-        - { label: "Series A0 · Jun 2024", valueUsd: 330000000 }
-        - { label: "Series B · Dec 2025", sublabel: "Stripes led", valueUsd: 5000000000 }
-        - { label: "Series C · Jun 2026", sublabel: "Sequoia led", valueUsd: 10300000000 }
-        - { label: "Series C-1 · Jul 2026", sublabel: "Jane Street led", valueUsd: 21000000000 }
-        - { label: "Next round", sublabel: "pre-money", valueUsd: 40000000000, target: true }
+        - { label: "Series A0 · Jun 2024", valueUsd: 330000000, date: "2024-06" }
+        - { label: "Series B · Dec 2025", sublabel: "Stripes led", valueUsd: 5000000000, date: "2025-12" }
+        - { label: "Series C · Jun 2026", sublabel: "Sequoia led", valueUsd: 10300000000, date: "2026-06" }
+        - { label: "Series C-1 · Jul 2026", sublabel: "Jane Street led", valueUsd: 21000000000, date: "2026-07" }
+        - { label: "Next round", sublabel: "pre-money", valueUsd: 40000000000, target: true, date: "2026-12" }
     source: provided
     ref: "Sponsor's deal memo, Nov 2026"
     note: "Post-money valuations as labelled in the memo; press dates some rounds differently"
@@ -158,8 +159,7 @@ facts:
   F2: { source: missing, note: "No timeline on the prototype" }
   F3:
     value:
-      - { label: "Down 50% · $20B", exitUsd: 20000000000 }
-      - { label: "Flat · $40B", exitUsd: 40000000000 }
+      - { label: "Baseline · $40B", exitUsd: 40000000000 }
       - { label: "Doubles · $80B", exitUsd: 80000000000 }
       - { label: "$150B", exitUsd: 150000000000 }
     source: drafted
@@ -185,7 +185,7 @@ facts:
       - title: "Supply chain"
         risk: "Etched depends on TSMC in Taiwan to make its chips, which exposes it to capacity limits and geopolitical risk."
       - title: "Fees and timeline"
-        risk: "SPV fees reduce returns, and Option 1’s carry has not been confirmed. With a December 24, 2026 wire deadline, there is limited time for diligence."
+        risk: "SPV fees reduce returns. With a December 24, 2026 wire deadline, there is limited time for diligence."
     source: drafted
     ref: "Prototype page"
     note: "Seven risks, two with mitigants. Spyre wants these replaced with the investment memo's risks"
@@ -223,7 +223,7 @@ content:
   hero:
     dealLabel: "Primary round SPV · AI infrastructure"
     headline: "Etched is building AI compute systems to rival Nvidia, and its next round is open to us"
-    lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year. A long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
+    lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year.\n\nA long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
     ctaNote: "Non-binding · Receive an invitation to the investor Q&A"
     quote:
       text: "We have spent years studying the space and waiting for a company with the technical ambition, operational excellence, and execution required to define it. Etched is that company… What the team has accomplished in less than three years is extremely rare in the semiconductor world."
@@ -231,6 +231,7 @@ content:
       role: "Partner, Sequoia Capital"
       note: "Sequoia is an Etched investor"
       ref: "s17"
+      photo: "/people/sonya-huang.jpg"
     illustrationLabel: "Illustration: a rack of inference servers with one chip highlighted"
     video:
       youtubeId: "IewsHHOI7Gs"
@@ -259,14 +260,14 @@ content:
       caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
       notice:
         title: "Wire deadline: December 24, 2026."
-        text: "Two fee options: a 1% annual management fee with no carry listed, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
+        text: "Two fee options: a 1% annual management fee with no carry, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
       rows:
         - { term: "Company", detail: "Etched, San Jose, California (founded 2022)", facts: [A1, C1] }
         - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
         - { term: "Valuation", detail: "$40B pre-money (being finalized)", facts: [B5] }
         - { term: "Allocation", detail: "Up to $100M, above the sponsor’s pro-rata", facts: [B7] }
-        - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor [Sponsor name]", facts: [B8, B9] }
-        - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); carry to be confirmed", facts: [B10] }
+        - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor", facts: [B8, B9] }
+        - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); no carry", facts: [B10] }
         - { term: "Fees, option 2", detail: "2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)", facts: [B10] }
         - { term: "Minimum investment", detail: "$1M", facts: [B11] }
         - { term: "Wire deadline", detail: "December 24, 2026", facts: [B12, B13] }
@@ -285,12 +286,12 @@ content:
       optionsHeading: "Two fee options"
       options:
         - eyebrow: "Option 1"
-          title: "Annual fee, no carry listed"
+          title: "Annual fee, no carry"
           points:
             - "2% administrative fee"
             - "1% management fee a year, capped at 5 years"
             - "Checks above $10M: management fee reduced by 1%"
-            - "Carry: not listed in the sponsor's summary; to be confirmed"
+            - "No carry"
         - eyebrow: "Option 2"
           title: "One-time fee, with carry"
           points:
@@ -405,28 +406,41 @@ content:
       band: cream
       nav: "Valuation"
       kicker: "Valuation"
+      chart: timeline
       heading: "Etched's valuation has doubled at each round in 2026"
-      caption: "Post-money valuations by round, as labelled in the sponsor's memo; some press reports date the last two rounds to July and August 2026. The next round is at a $40B pre-money valuation, in line with the $40B to $50B offers TechCrunch reported on October 5. It may or may not come together on these terms or this timeline."
+      caption: "Post-money valuations by round, as labelled in the sponsor's memo; some press reports date the last two rounds to July and August 2026. The next round is at a $40B pre-money valuation, in line with the $40B to $50B offers TechCrunch reported on October 5. It may or may not come together on these terms or this timeline. Stripes led the Series B, Sequoia the Series C and Jane Street the Series C-1; Khosla Ventures preempted the next round, according to the sponsor."
 
     - type: returns
       id: returns
       showComparables: false
       nav: "Returns"
       kicker: "Potential returns"
-      heading: "Compare the two fee options at different outcomes"
-      lede: "Option 1 costs more the longer you hold. Option 2 costs more the bigger the gain. Try both."
+      heading: "Two investment options"
+      lede: "Determine how your selection can impact your return."
       feeOptions:
         exitLabel: "Etched's value at exit"
         sliderMinUsd: 10000000000
-        sliderMaxUsd: 300000000000
-        defaultPreset: 2
+        sliderMaxUsd: 750000000000
+        defaultPreset: 1
         years: { default: 4, max: 8 }
         dilutionMax: 0.5
         investment: { default: 1000000, min: 1000000, step: 100000 }
         options:
-          - { label: "Option 1", adminFee: 0.02, annualFee: 0.01, annualFeeYears: 5, carry: 0, largeCheck: { overUsd: 10000000, annualFeeCut: 0.01 } }
-          - { label: "Option 2", adminFee: 0.02, oneTimeFee: 0.01, carry: 0.10, carryStep: { aboveMultiple: 3, extra: 0.05 }, largeCheck: { overUsd: 10000000, carryCut: 0.025 } }
-        note: "Illustrative only, not a forecast. Assumes the administrative and management fees come out of your commitment, carry is charged on profit, and Option 1 has no carry, which still needs confirming. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically."
+          - label: "Option 1"
+            summary: ["2% administrative fee", "1% annual management fee, up to 5 years", "No carry", "Checks above $10M: annual fee reduced by 1%"]
+            adminFee: 0.02
+            annualFee: 0.01
+            annualFeeYears: 5
+            carry: 0
+            largeCheck: { overUsd: 10000000, annualFeeCut: 0.01 }
+          - label: "Option 2"
+            summary: ["2% administrative fee", "1% one-time management fee", "10% carry, plus 5% on gains above a 3× return", "Checks above $10M: carry reduced by 2.5%"]
+            adminFee: 0.02
+            oneTimeFee: 0.01
+            carry: 0.10
+            carryStep: { aboveMultiple: 3, extra: 0.05 }
+            largeCheck: { overUsd: 10000000, carryCut: 0.025 }
+        note: "Illustrative only, not a forecast. Assumes the administrative and management fees come out of your commitment, and carry is charged on profit. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically."
 
     - type: risks
       id: risks

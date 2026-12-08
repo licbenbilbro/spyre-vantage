@@ -1,0 +1,23 @@
+---
+/** The hero's recommendation quote (hero.quote), with an optional round portrait beside the name. */
+import type { Offer } from '../../lib/schema';
+type Q = NonNullable<NonNullable<Offer['content']>['hero']['quote']>;
+const q = (Astro.props as { quote?: Q }).quote;
+---
+{q && (
+  <figure class="quote">
+    <blockquote><p>“{q.text}”</p></blockquote>
+    <figcaption>
+      {q.photo && <img src={q.photo} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+      <span><b>{q.name}</b>, {q.role}{q.note && <span class="qnote"> · {q.note}</span>}</span>
+    </figcaption>
+  </figure>
+)}
+<style>
+  .quote { margin: 22px 0 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--gold-deep); max-width: 64ch; }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; font-size: 17px; line-height: 1.5; font-style: italic; color: var(--ink); }
+  figcaption { margin-top: 12px; font-size: 14px; color: var(--mute); display: flex; align-items: center; gap: 12px; }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--line); }
+</style>

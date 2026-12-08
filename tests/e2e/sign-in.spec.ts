@@ -46,7 +46,6 @@ test.describe('open sign-in', () => {
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page).toHaveURL(/\/offerings\/$/);
     await expect(page.locator('.welcome .eyebrow')).toHaveText('Welcome to Vantage Club');
-    await expect(page.locator('.stub')).toContainText(email.toLowerCase());
     await page.goto('/welcome');
     await expect(page).toHaveURL(/\/offerings$/);
   });

@@ -4,34 +4,35 @@
  * With hero.video the panel shows the video's thumbnail instead; pressing play swaps in the
  * YouTube player (youtube-nocookie), so nothing loads from YouTube's player before that. Without
  * JavaScript the thumbnail links to the video on YouTube.
+ *
+ * With a video the hero is laid out in rows: headline beside the video, then the intro across the
+ * page (two columns when the lede has a paragraph break, written as a blank line), then the quote
+ * beside the button. Without one it keeps the original layout: copy beside the cover illustration.
  */
 import type { Offer } from '../../lib/schema';
 import { inline } from '../../lib/inline';
 import { formatDate } from '../../lib/format';
 import Cover from '../Cover.astro';
 import CTAButton from './CTAButton.astro';
+import Quote from './HeroQuote.astro';
 interface Props { offer: Offer }
 const { offer } = Astro.props;
 const h = offer.content!.hero;
 const v = h.video;
 const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSeconds ? `&t=${v.startSeconds}s` : ''}`;
+const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 ---
-<section class="hero">
+<section class={v ? 'hero rows' : 'hero'}>
   <div class="hgrid">
     <div>
       <span class="eyebrow tag">{h.dealLabel} · Updated {formatDate(offer.facts.A8.value)}</span>
       <h1>{h.headline}</h1>
-      <p class="lede" set:html={inline(h.lede)} />
-      {h.quote && (
-        <figure class="quote">
-          <blockquote><p>“{h.quote.text}”</p></blockquote>
-          <figcaption><b>{h.quote.name}</b>, {h.quote.role}{h.quote.note && <span class="qnote"> · {h.quote.note}</span>}</figcaption>
-        </figure>
-      )}
-      {h.alert && (
+      {!v && paras.map((p) => <p class="lede" set:html={inline(p)} />)}
+      {!v && h.quote && <Quote quote={h.quote} />}
+      {!v && h.alert && (
         <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
       )}
-      <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
+      {!v && <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>}
     </div>
     {v ? (
       <figure class="video" data-video={v.youtubeId} data-start={v.startSeconds ?? 0} data-title={v.title}>
@@ -48,6 +49,18 @@ const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSe
       <figure class="art" role="img" aria-label={h.illustrationLabel}><Cover slug={offer.slug} variant="hero" /></figure>
     )}
   </div>
+  {v && (
+    <div class="below">
+      <div class:list={['intro', paras.length > 1 && 'cols']}>{paras.map((p) => <p class="lede" set:html={inline(p)} />)}</div>
+      {h.alert && (
+        <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
+      )}
+      <div class="act">
+        {h.quote ? <Quote quote={h.quote} /> : <div />}
+        <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
+      </div>
+    </div>
+  )}
   <dl class="terms">
     {h.termStrip.map((t) => <div><dt>{t.label}</dt><dd>{t.value}</dd></div>)}
   </dl>
@@ -78,11 +91,6 @@ const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSe
   .lede { font-size: 18px; }
   .alert { margin-top: 18px; padding: 12px 14px; border-left: 3px solid var(--gold-light); background: var(--card); font-size: 15px; max-width: 60ch; }
   .alert a { color: var(--gold); font-weight: 600; }
-  .quote { margin: 22px 0 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--gold-deep); max-width: 60ch; }
-  .quote blockquote { margin: 0; }
-  .quote p { margin: 0; font-size: 17px; line-height: 1.5; font-style: italic; color: var(--ink); }
-  .quote figcaption { margin-top: 10px; font-size: 14px; color: var(--mute); }
-  .quote figcaption b { color: var(--ink); font-weight: 600; }
   .hcta { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .hcta small { font-size: 14px; color: var(--mute); }
   .art { position: relative; aspect-ratio: 1.1; width: 100%; background: var(--charcoal); border: 1px solid var(--line); margin: 0; }
@@ -102,7 +110,15 @@ const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSe
   .terms div { padding: 18px 16px 24px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   dd { display: block; margin: 0; font: 700 clamp(24px, 2.8vw, 32px)/1.1 var(--font); letter-spacing: var(--track-head); white-space: nowrap; }
   dt { font-size: 14px; color: var(--mute); }
+  /* With a video: headline beside the video, then the intro and the quote across the page. */
+  .rows .hgrid { padding-bottom: clamp(16px, 2.5vw, 28px); }
+  .below { max-width: var(--wrap); margin: 0 auto; padding-bottom: clamp(24px, 4vw, 40px); }
+  .intro .lede { margin: 0 0 14px; }
+  .intro.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); }
+  .act { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+  .act .hcta { margin-top: 0; }
   @media (max-width: 760px) { .hgrid { grid-template-columns: minmax(0, 1fr); } .art { max-width: 440px; margin: 0 auto; } }
+  @media (max-width: 760px) { .intro.cols, .act { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .video { max-width: 560px; margin: 0 auto; } }
   @media (max-width: 600px) { .terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 </style>
