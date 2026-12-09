@@ -23,6 +23,8 @@ const allowedDomains = onVercel
   ? [
       ...(process.env.SITE_URL ? [{ protocol: 'https', hostname: new URL(process.env.SITE_URL).hostname }] : []),
       { protocol: 'https', hostname: '*.vercel.app' },
+      // Share domains (SHARE_HOSTS, "host=slug" pairs).
+      ...(process.env.SHARE_HOSTS ?? '').split(',').map((p) => p.split('=')[0]?.trim()).filter(Boolean).map((hostname) => ({ protocol: 'https', hostname })),
     ]
   : [{ hostname: 'localhost' }, { hostname: '127.0.0.1' }];
 
@@ -31,7 +33,8 @@ export default defineConfig({
   output: 'server',
   adapter: onVercel ? vercel() : node({ mode: 'standalone' }),
   trailingSlash: 'ignore',
-  redirects: { '/': '/offerings' },
+  // No static redirect for "/": Vercel would apply it before the middleware, and a share domain
+  // (SHARE_HOSTS) must serve its offer at "/". src/pages/index.astro redirects instead.
   devToolbar: { enabled: false },
   build: { inlineStylesheets: 'auto' },
   server: { host: true },

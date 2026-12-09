@@ -1,0 +1,5 @@
+---
+/** "/" → /offerings. A page rather than a config redirect so the middleware runs first (share domains serve "/"). */
+export const prerender = false;
+return Astro.redirect('/offerings', 301);
+---
