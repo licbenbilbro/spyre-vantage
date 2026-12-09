@@ -5,7 +5,8 @@
  * A signed-in viewer who has not accepted the current Terms (site.yaml legalVersion) is sent to
  * /welcome first; only the Terms and Privacy pages and sign-out are open to them until then.
  * The unbranded share page (/s/{token}) and its interest endpoint need no sign-in. On a share
- * domain (SHARE_HOSTS) only that page, its endpoint and static files exist; everything else is 404.
+ * domain (SHARE_HOSTS) only that page, its endpoints and static files exist; everything else is 404.
+ * An offer's share page may also have an email gate (/api/share-access); see share-gate.ts.
  */
 import { defineMiddleware } from 'astro:middleware';
 import { createBackend } from './lib/server/backend';
@@ -16,7 +17,8 @@ import { slugForHost } from './lib/share';
 const PUBLIC = ['/sign-in', '/auth/confirm', '/api/auth/sign-in'];
 const TERMS_EXEMPT = ['/welcome', '/terms', '/privacy', '/api/auth/sign-out'];
 const matches = (list: string[], path: string) => list.some((p) => path === p || path === `${p}/`);
-const isShare = (path: string) => /^\/s\/[^/]+\/?$/.test(path) || matches(['/api/guest-interest'], path);
+const SHARE_API = ['/api/guest-interest', '/api/share-access'];
+const isShare = (path: string) => /^\/s\/[^/]+\/?$/.test(path) || matches(SHARE_API, path);
 const isPublic = (path: string) => matches(PUBLIC, path) || isShare(path);
 const notFound = () => new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
@@ -35,7 +37,7 @@ function withHeaders(res: Response): Response {
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
   const shareHost = !!slugForHost(ctx.request.headers.get('host'));
-  if (shareHost && path !== '/' && !matches(['/api/guest-interest'], path)) return withHeaders(notFound());
+  if (shareHost && path !== '/' && !matches(SHARE_API, path)) return withHeaders(notFound());
   const backend = await createBackend(ctx);
   if (!backend) {
     // Fail closed: no sign-in configured means no pages.

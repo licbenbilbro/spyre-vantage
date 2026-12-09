@@ -17,7 +17,7 @@ import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -27,6 +27,7 @@ interface StoredInterest extends InterestRecord {
 const store = {
   interest: new Map<string, StoredInterest>(),
   guests: [] as (GuestInterestSave & { submittedAt: string; at: number })[],
+  access: [] as (ShareAccessSave & { at: number })[],
   events: [] as (EventInput & { memberId: string; staff: boolean })[],
   audit: [] as { memberId: string; action: string; offer: string; at: number }[],
   signIns: [] as { entered: string; email: string | null; outcome: string; at: number }[],
@@ -190,6 +191,27 @@ export class LocalBackend implements Backend {
     const submittedAt = new Date().toISOString();
     store.guests.push({ ...input, submittedAt, at: Date.now() });
     return { submittedAt };
+  }
+
+  async registerShareAccess(input: ShareAccessSave) {
+    const since = Date.now() - ONE_HOUR;
+    if (input.client && store.access.filter((a) => a.at > since && a.client === input.client).length >= 20) throw new RateLimitedError();
+    store.access.push({ ...input, email: input.email.trim().toLowerCase(), at: Date.now() });
+  }
+
+  async exportShareAccess(viewer: Viewer, offer: string): Promise<ShareAccessRow[]> {
+    if (viewer.role !== 'staff') throw new Error('forbidden');
+    store.audit.push({ memberId: viewer.memberId, action: 'admin_export', offer, at: Date.now() });
+    const byEmail = new Map<string, ShareAccessRow>();
+    for (const a of store.access.filter((x) => x.offer === offer)) {
+      const at = new Date(a.at).toISOString();
+      const row = byEmail.get(a.email);
+      if (row) {
+        row.lastEntered = at;
+        row.timesEntered++;
+      } else byEmail.set(a.email, { email: a.email, firstEntered: at, lastEntered: at, timesEntered: 1 });
+    }
+    return [...byEmail.values()];
   }
 
   async recordEvents(viewer: Viewer, events: EventInput[]) {

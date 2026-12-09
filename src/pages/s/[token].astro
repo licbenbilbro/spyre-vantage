@@ -3,6 +3,7 @@
  * /s/{token}: the unbranded share page. One offer, no sign-in, no Spyre names, and the soft-interest
  * form posting to /api/guest-interest. The token comes from SHARE_LINKS; a share domain (SHARE_HOSTS)
  * serves the same page at its home page. Unknown tokens get a plain 404. No engagement tracking.
+ * With an email gate (share.gate) the visitor sees only the gate until they enter an address.
  */
 import Bare from '../../layouts/Bare.astro';
 import Hero from '../../components/offer/Hero.astro';
@@ -19,7 +20,9 @@ import OtherSections from '../../components/offer/OtherSections.astro';
 import InterestDrawer from '../../components/offer/InterestDrawer.astro';
 import MobileBar from '../../components/offer/MobileBar.astro';
 import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.astro';
+import ShareGate from '../../components/offer/ShareGate.astro';
 import { sharedOffer, slugForHost, slugForToken } from '../../lib/share';
+import { accessEmail } from '../../lib/server/share-gate';
 
 export const prerender = false;
 
@@ -31,7 +34,15 @@ if (!offer) {
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
 Astro.response.headers.set('cache-control', 'private, no-store');
 const c = offer.content!;
+const gate = offer.share.gate;
+const entered = gate ? await accessEmail(Astro.cookies, offer.slug) : null;
+const gateError = Astro.url.searchParams.get('gate');
 ---
+{gate && !entered ? (
+<Bare title={offer.share.title} referrer="same-origin">
+  <ShareGate slug={offer.slug} token={Astro.params.token === '_host' ? '' : (Astro.params.token ?? '')} gate={gate} error={gateError} />
+</Bare>
+) : (
 <Bare title={offer.share.title} bodyClass="has-mbar">
   <main id="main" data-offer-page={offer.slug}>
     {c.navAtTop && <ChapterBar sections={c.sections} top />}
@@ -50,12 +61,13 @@ const c = offer.content!;
         default: return <OtherSections section={s} offer={offer} />;
       }
     })}
-    <InterestDrawer offer={offer} guest={{ followUp: offer.share.followUp, fallbackContact: offer.share.fallbackContact }} />
+    <InterestDrawer offer={offer} guest={{ followUp: offer.share.followUp, fallbackContact: offer.share.fallbackContact, email: entered ?? undefined }} />
     <SourcesAndDisclaimer offer={offer} share />
   </main>
   <footer class="sfoot"><div class="wrap">{c.footerNote}</div></footer>
   <MobileBar offer={offer} />
 </Bare>
+)}
 <style>
   .sfoot { background: var(--black); color: var(--on-black-mute); font-size: 13px; letter-spacing: 0.06em; padding: 28px 0; }
 </style>

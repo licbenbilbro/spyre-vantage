@@ -336,3 +336,38 @@ describe('share page interest (Dec 8, 2026)', () => {
     expect(await guest('bad@example.com', 'not-hex').catch((e: Error) => e.message)).toMatch(/check constraint/);
   });
 });
+
+describe('share page email gate (Dec 9, 2026)', () => {
+  const enter = (email: string, client: string | null = 'feedfacefeedface', offer = 'etched') =>
+    as(null, () => db.query<{ t: string }>(`select public.register_share_access($1, $2, 'test', $3) as t`, [offer, email, client]));
+
+  it('anyone can enter an address without signing in; staff get one row per address', async () => {
+    expect((await enter('Visitor@Example.com', 'abababababababab')).rows[0]!.t).toBeTruthy();
+    await enter('visitor@example.com', 'cdcdcdcdcdcdcdcd');
+    await enter('other@example.com', 'efefefefefefefef');
+    const rows = (await as(STAFF, () => db.query<{ email: string; times_entered: string }>(`select * from public.export_share_access('etched')`))).rows;
+    expect(Number(rows.find((r) => r.email === 'visitor@example.com')?.times_entered)).toBe(2);
+    expect(Number(rows.find((r) => r.email === 'other@example.com')?.times_entered)).toBe(1);
+    const logged = await db.query<{ n: string }>(`select count(*) as n from public.audit_log where action = 'admin_export' and detail->>'list' = 'share_access'`);
+    expect(Number(logged.rows[0]!.n)).toBeGreaterThan(0);
+  });
+
+  it('nobody but staff can read it, and nobody can write it directly', async () => {
+    expect(await as(null, () => db.query(`select 1 from public.share_access`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect((await as(ALEX, () => db.query(`select 1 from public.share_access`))).rows).toHaveLength(0);
+    expect((await as(STAFF, () => db.query(`select 1 from public.share_access`))).rows.length).toBeGreaterThan(0);
+    expect(await as(null, () => db.query(`insert into public.share_access (offer_slug, email) values ('etched', 'x@example.com')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`select * from public.export_share_access('etched')`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+    expect(await as(null, () => db.query(`select * from public.export_share_access('etched')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+  });
+
+  it('rate-limits by network address', async () => {
+    for (let i = 0; i < 20; i++) await enter(`r${i}@example.com`, '2222222222222222');
+    expect(await enter('r99@example.com', '2222222222222222').catch((e: Error) => e.message)).toMatch(/rate_limited/);
+  });
+
+  it('rejects bad values', async () => {
+    expect(await enter('bad@example.com', null, 'Not A Slug').catch((e: Error) => e.message)).toMatch(/check constraint/);
+    expect(await enter('bad@example.com', 'not-hex').catch((e: Error) => e.message)).toMatch(/check constraint/);
+  });
+});

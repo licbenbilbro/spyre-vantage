@@ -1,16 +1,25 @@
 /**
- * The unbranded share page (/s/{token}): open without sign-in, no Spyre names anywhere it sends,
- * and the soft-interest form saving to the staff export. SHARE_LINKS and SHARE_HOSTS come from
- * playwright.config.ts.
+ * The unbranded share page (/s/{token}): open without sign-in behind an email gate (Etched has one),
+ * no Spyre names anywhere it sends, and the soft-interest form saving to the staff export.
+ * SHARE_LINKS and SHARE_HOSTS come from playwright.config.ts.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const SHARE = '/s/e2e-share-token-0123456789';
+const HEADLINE = 'Etched is rearchitecting the entire compute infrastructure';
+
+/** Opens the share page and gets past the email gate. */
+async function enter(page: Page, email = 'reader@example.com') {
+  await page.goto(SHARE);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByRole('button', { name: 'View the opportunity' }).click();
+  await expect(page.locator('h1')).toContainText(HEADLINE);
+}
 
 test.describe('share page', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('opens without signing in and names no one', async ({ page }) => {
+  test('asks for an email first, sends none of the page until then, and names no one', async ({ page }) => {
     const sent: string[] = [];
     page.on('response', async (r) => {
       const type = r.headers()['content-type'] ?? '';
@@ -19,9 +28,18 @@ test.describe('share page', () => {
     const res = await page.goto(SHARE);
     expect(res?.status()).toBe(200);
     expect(res?.headers()['x-robots-tag']).toContain('noindex');
-    await expect(page).toHaveURL(new RegExp(`${SHARE}$`));
     await expect(page).toHaveTitle('Etched · Next round');
-    await expect(page.locator('h1')).toContainText('Etched is rearchitecting the entire compute infrastructure');
+    await expect(page.locator('h1')).toHaveText('Etched: next round');
+    const gateHtml = await res!.text();
+    expect(gateHtml).not.toContain(HEADLINE);
+    expect(gateHtml).not.toContain('Preferred stock');
+    expect(page.url()).not.toContain('reader');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    await page.getByLabel('Email address').fill('reader@example.com');
+    await page.getByRole('button', { name: 'View the opportunity' }).click();
+    await expect(page).toHaveURL(new RegExp(`${SHARE}$`));
+    await expect(page.locator('h1')).toContainText(HEADLINE);
     await expect(page.getByText('Preferred stock')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
     await expect(page.locator('.logo')).toHaveCount(0);
@@ -36,13 +54,45 @@ test.describe('share page', () => {
     expect((await page.request.get('/s/_host')).status()).toBe(404);
   });
 
-  test('interest is saved without an account and reaches the staff export', async ({ page, browser }) => {
+  test('entry is immediate, remembered, and every address reaches the staff list', async ({ page, browser }) => {
+    await enter(page, 'Gate.Visitor@Example.com');
+    await page.reload();
+    await expect(page.locator('h1')).toContainText(HEADLINE);
+    const staff = await browser.newContext();
+    const csv = await (await staff.request.get('/admin/share-access/etched.csv')).text();
+    expect(csv.split('\r\n')[0]).toContain('"Email","First entered","Last entered","Times entered"');
+    expect(csv).toContain('gate.visitor@example.com');
+    expect((await staff.request.get('/admin/share-access/adventris.csv')).status()).toBe(404);
+    expect(await (await staff.request.get('/admin')).text()).toContain('share page emails (CSV)');
+    await staff.close();
+  });
+
+  test('a bad address, the honeypot and a forged cookie do not get in', async ({ page, context }) => {
     await page.goto(SHARE);
+    await page.getByLabel('Email address').fill('not-an-address');
+    await page.getByLabel('Email address').evaluate((el: HTMLInputElement) => (el.type = 'text'));
+    await page.getByRole('button', { name: 'View the opportunity' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Please enter a valid email address.');
+    await expect(page.locator('h1')).toHaveText('Etched: next round');
+
+    await page.locator('#g-website').evaluate((el: HTMLInputElement) => (el.value = 'http://spam.example'));
+    await page.getByLabel('Email address').fill('bot@example.com');
+    await page.getByRole('button', { name: 'View the opportunity' }).click();
+    await expect(page.locator('h1')).toHaveText('Etched: next round');
+
+    const url = new URL(page.url());
+    await context.addCookies([{ name: 'sv_gate_etched', value: `${Math.floor(Date.now() / 1000) + 3600}.Ym90QGV4YW1wbGUuY29t.forged`, domain: url.hostname, path: '/' }]);
+    await page.goto(SHARE);
+    await expect(page.locator('h1')).toHaveText('Etched: next round');
+  });
+
+  test('interest is saved without an account and reaches the staff export', async ({ page, browser }) => {
+    await enter(page, 'jordan@example.com');
     await page.getByRole('button', { name: 'Express soft interest' }).first().click();
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByText('our team will follow up')).toBeVisible();
     await dlg.getByLabel('Full name').fill('Jordan Broker');
-    await dlg.getByLabel('Email address').fill('jordan@example.com');
+    await expect(dlg.getByLabel('Email address')).toHaveValue('jordan@example.com');
     await dlg.getByLabel('Firm (optional)').fill('Example Securities');
     await dlg.getByRole('radio', { name: '$5M – $10M' }).check();
     const elig = dlg.getByRole('checkbox');
@@ -70,10 +120,16 @@ test.describe('share page', () => {
     await staff.close();
   });
 
-  test('a share domain serves only the page', async ({ request }) => {
+  test('a share domain serves only the page, behind the same gate', async ({ request, page, context }) => {
     const home = await request.get('/', { headers: { host: 'share.localhost:4329' } });
     expect(home.status()).toBe(200);
-    expect(await home.text()).toContain('Etched is rearchitecting the entire compute infrastructure');
+    const gate = await home.text();
+    expect(gate).toContain('Etched: next round');
+    expect(gate).not.toContain(HEADLINE);
+    await enter(page);
+    const cookie = (await context.cookies()).find((c) => c.name === 'sv_gate_etched')!;
+    const inside = await request.get('/', { headers: { host: 'share.localhost:4329', cookie: `${cookie.name}=${cookie.value}` } });
+    expect(await inside.text()).toContain(HEADLINE);
     expect((await request.get('/offerings/', { headers: { host: 'share.localhost:4329' } })).status()).toBe(404);
     expect((await request.get('/sign-in', { headers: { host: 'share.localhost:4329' } })).status()).toBe(404);
   });

@@ -512,6 +512,14 @@ share:
   followUp: "our team"
   fallbackContact: "the person who shared this page with you"
   footerNote: "CONFIDENTIAL"
+  # Email gate (Ben, Dec 9, 2026): an address gets immediate access, with no confirmation email or code.
+  # The note says what happens to the address; it needs counsel's OK before wide distribution.
+  gate:
+    eyebrow: "Confidential"
+    heading: "Etched: next round"
+    intro: "Enter your email address to view this private investment opportunity."
+    button: "View the opportunity"
+    note: "Access is immediate. We keep the address you enter and may contact you about this opportunity."
   compensation: "The sponsor will receive fees and carried interest, and any other compensation will be disclosed in the offering documents."
   replace:
     - { find: "Source: Spyre research, Dec 2026.", with: "Source: competitive landscape research, Dec 2026." }

@@ -8,7 +8,7 @@ Order matters: set up Supabase and invite yourself **before** importing the repo
 
 ## 1. Supabase project `spyre-vantage`
 
-1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql` and `20261210000000_staff_allowlist.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
+1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql` and `20261210000000_staff_allowlist.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) Later migrations go in the same way, in date order: `20261211000000_guest_interest.sql` (share page interest) and `20261212000000_share_access.sql` (the share page email gate, Dec 9, 2026; run it before deploying the code that turns the gate on, or every email entry fails). It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
 2. **Sign-ups on (open sign-in, Dec 8).** Authentication → Sign In / Providers: keep "Allow new users to sign up" **on**, the Email provider on, and "Confirm email" on. Anyone who confirms an email address can enter the site. To go back to invite-only later, turn sign-ups off: existing members keep working and new addresses get no link (the site still records them).
 3. **URLs.** Authentication → URL Configuration:
    - Site URL: the site's address (for now the Vercel production URL; later the Spyre domain).

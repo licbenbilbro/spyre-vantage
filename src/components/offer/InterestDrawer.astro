@@ -10,7 +10,7 @@ import { amountBands, needsEligibility as eligibilityGate } from '../../lib/inte
 import { getSite, fill } from '../../lib/site';
 import type { Viewer } from '../../lib/session';
 import CTAButton from './CTAButton.astro';
-interface Props { offer: Offer; viewer?: Viewer; guest?: { followUp: string; fallbackContact: string } }
+interface Props { offer: Offer; viewer?: Viewer; guest?: { followUp: string; fallbackContact: string; email?: string | undefined } }
 const { offer, viewer, guest } = Astro.props;
 const site = getSite();
 const c = offer.content!;
@@ -34,7 +34,7 @@ const thanksPrior = `We received your interest on {date} ({amount}). ${Who} will
 
     <form class="db" id="interest-form" novalidate data-view="form">
       <div class="fl"><label for="if-name">Full name</label><input type="text" id="if-name" name="name" autocomplete="name" required maxlength="120" value={viewer?.fullName ?? ''} /></div>
-      <div class="fl"><label for="if-email">Email address</label><input type="email" id="if-email" name="email" autocomplete="email" required maxlength="160" value={viewer?.email ?? ''} /></div>
+      <div class="fl"><label for="if-email">Email address</label><input type="email" id="if-email" name="email" autocomplete="email" required maxlength="160" value={viewer?.email ?? guest?.email ?? ''} /></div>
       {guest && <div class="fl"><label for="if-firm">Firm <span class="opt">(optional)</span></label><input type="text" id="if-firm" name="firm" autocomplete="organization" maxlength="120" /></div>}
       {guest && <div class="hp" aria-hidden="true"><label for="if-website">Website</label><input type="text" id="if-website" name="website" tabindex="-1" autocomplete="off" /></div>}
       <fieldset class="fl">

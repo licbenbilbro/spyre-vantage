@@ -31,6 +31,23 @@ export interface GuestInterestSave {
   client: string | null;
 }
 
+/** An email address entered at a share page's email gate. */
+export interface ShareAccessSave {
+  offer: string;
+  email: string;
+  userAgent: string;
+  /** One-way hash of the network address, for the rate limit. */
+  client: string | null;
+}
+
+/** One row of the staff list of addresses entered at a share page's email gate. */
+export interface ShareAccessRow {
+  email: string;
+  firstEntered: string;
+  lastEntered: string;
+  timesEntered: number;
+}
+
 export interface InterestExportRow {
   submittedAt: string;
   updatedAt: string;
@@ -98,6 +115,10 @@ export interface Backend {
   saveInterest(viewer: Viewer, input: InterestSave): Promise<{ record: InterestRecord; updated: boolean }>;
   /** Share page: one row per submission, rate-limited by network address, email and offer. */
   saveGuestInterest(input: GuestInterestSave): Promise<{ submittedAt: string }>;
+  /** Share page email gate: one row each time an address is entered, rate-limited by network address and offer. */
+  registerShareAccess(input: ShareAccessSave): Promise<void>;
+  /** Staff only, one row per address, and logged (CS-9). */
+  exportShareAccess(viewer: Viewer, offer: string): Promise<ShareAccessRow[]>;
   recordEvents(viewer: Viewer, events: EventInput[]): Promise<void>;
   logPageView(viewer: Viewer, offer: string): Promise<void>;
   /** IF-14: staff only, and logged (CS-9). */

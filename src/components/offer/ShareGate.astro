@@ -1,0 +1,47 @@
+---
+/**
+ * The share page's email gate: shown instead of the page until this browser has entered an email
+ * address. A plain form posting to /api/share-access, so it works without JavaScript. Nothing from
+ * the offer page is sent until the visitor is let in.
+ */
+import type { Share } from '../../lib/schema';
+interface Props { slug: string; token: string; gate: NonNullable<Share['gate']>; error: string | null }
+const { slug, token, gate, error } = Astro.props;
+const message =
+  error === 'invalid' ? 'Please enter a valid email address.'
+  : error === 'busy' ? 'Several addresses have been entered from here recently. Please try again in a little while.'
+  : error === 'error' ? 'Something went wrong on our side. Please try again.'
+  : null;
+---
+<main id="main" class="gate">
+  <form class="card" method="post" action="/api/share-access">
+    {gate.eyebrow && <p class="eb">{gate.eyebrow}</p>}
+    <h1>{gate.heading}</h1>
+    <p class="intro">{gate.intro}</p>
+    <input type="hidden" name="offer" value={slug} />
+    {token && <input type="hidden" name="token" value={token} />}
+    <div class="hp" aria-hidden="true"><label for="g-website">Website</label><input type="text" id="g-website" name="website" tabindex="-1" autocomplete="off" /></div>
+    <label for="g-email">Email address</label>
+    <input type="email" id="g-email" name="email" autocomplete="email" required maxlength="160" aria-describedby={message ? 'g-err' : undefined} aria-invalid={message ? 'true' : undefined} autofocus />
+    {message && <p class="err" id="g-err" role="alert">{message}</p>}
+    <button type="submit" class="go">{gate.button}</button>
+    {gate.note && <p class="note">{gate.note}</p>}
+  </form>
+</main>
+<style>
+  .gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--cream); }
+  .card { width: min(100%, 440px); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(24px, 5vw, 36px); display: flex; flex-direction: column; }
+  .eb { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin: 0 0 10px; font-size: clamp(26px, 5vw, 32px); line-height: 1.15; }
+  .intro { margin: 0 0 22px; color: var(--mute); }
+  label { font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+  input[type="email"] { font: inherit; font-size: 16px; width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: var(--radius-s); background: var(--bg); color: var(--ink); }
+  input[type="email"]:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 1px; border-color: var(--ink); }
+  input[aria-invalid="true"] { border-color: light-dark(#b42318, #ff9b8f); }
+  .err { margin: 8px 0 0; color: light-dark(#b42318, #ff9b8f); font-size: 14px; }
+  .go { margin-top: 18px; width: 100%; font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; border: 0; background: var(--black); color: #fff; padding: 13px 22px; min-height: var(--tap); border-radius: var(--radius-s); }
+  .go:hover { background: #2a2520; }
+  .go:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+  .note { margin: 16px 0 0; font-size: 13px; color: var(--mute); line-height: 1.45; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>

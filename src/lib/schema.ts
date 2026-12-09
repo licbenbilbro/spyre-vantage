@@ -489,6 +489,14 @@ export const Share = z
     /** Who the interest form says will follow up, and where to send details if it fails. */
     followUp: z.string(),
     fallbackContact: z.string(),
+    /**
+     * An email gate: the page is shown only after the visitor types an email address. Access is
+     * immediate (no confirmation email or code); staff download the addresses. See share-gate.ts.
+     */
+    gate: z
+      .object({ eyebrow: z.string().optional(), heading: z.string(), intro: z.string(), button: z.string().default('Continue'), note: z.string().optional() })
+      .strict()
+      .optional(),
   })
   .strict();
 export type Share = z.infer<typeof Share>;

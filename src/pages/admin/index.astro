@@ -1,5 +1,5 @@
 ---
-/** /admin: staff only (the middleware returns 404 to members). The visitor list, and interest exports per offer (IF-14). */
+/** /admin: staff only (the middleware returns 404 to members). The visitor list, interest exports per offer (IF-14), and share page emails. */
 import Placeholder from '../../components/Placeholder.astro';
 import { allOffers, sortOffers } from '../../lib/offers';
 
@@ -10,9 +10,10 @@ const offers = sortOffers(await allOffers()).filter((o) => o.page);
 <Placeholder title="Staff tools" eyebrow="Spyre staff" text="Download every expression of interest for an offer as a spreadsheet. Each download is recorded in the audit log, and the file contains investor data: keep it in an approved location and delete it when you no longer need it.">
   <p><a href="/admin/visitors">Visitors</a>: everyone who has entered an email address to sign in, with their status. Also downloadable as a spreadsheet.</p>
   <ul class="exports">
-    {offers.map((o) => (
+    {offers.map((o) => (<>
       <li><a href={`/admin/interest/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: interest (CSV)</a>{o.draft && <span class="tag"> draft</span>}</li>
-    ))}
+      {o.share?.gate && <li><a href={`/admin/share-access/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: share page emails (CSV)</a></li>}
+    </>))}
   </ul>
 </Placeholder>
 <style>

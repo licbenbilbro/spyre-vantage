@@ -11,7 +11,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -208,6 +208,30 @@ export class SupabaseBackend implements Backend {
       throw new Error(`submit_guest_interest failed: ${error.message}`);
     }
     return { submittedAt: String(data) };
+  }
+
+  async registerShareAccess(input: ShareAccessSave) {
+    const { error } = await this.sb.rpc('register_share_access', {
+      p_offer: input.offer,
+      p_email: input.email,
+      p_user_agent: input.userAgent,
+      p_client: input.client,
+    });
+    if (error) {
+      if (error.message.includes('rate_limited')) throw new RateLimitedError();
+      throw new Error(`register_share_access failed: ${error.message}`);
+    }
+  }
+
+  async exportShareAccess(_viewer: Viewer, offer: string): Promise<ShareAccessRow[]> {
+    const { data, error } = await this.sb.rpc('export_share_access', { p_offer: offer });
+    if (error) throw new Error(`export_share_access failed: ${error.message}`);
+    return (data as Record<string, string | number | null>[]).map((r) => ({
+      email: String(r.email ?? ''),
+      firstEntered: String(r.first_entered ?? ''),
+      lastEntered: String(r.last_entered ?? ''),
+      timesEntered: Number(r.times_entered ?? 0),
+    }));
   }
 
   async recordEvents(_viewer: Viewer, events: EventInput[]) {

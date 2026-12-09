@@ -1,8 +1,12 @@
 ---
 /** The unbranded share page's shell: no header, logo, site name or favicon. */
 import '../styles/global.css';
-interface Props { title: string; bodyClass?: string }
-const { title, bodyClass } = Astro.props;
+/**
+ * referrer: no-referrer by default. The email gate passes same-origin: with no-referrer a browser
+ * sends its form post with Origin: null, which the cross-site form check refuses.
+ */
+interface Props { title: string; bodyClass?: string; referrer?: 'no-referrer' | 'same-origin' }
+const { title, bodyClass, referrer = 'no-referrer' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -10,7 +14,7 @@ const { title, bodyClass } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="referrer" content={referrer} />
     <link rel="icon" href="data:," />
     <title>{title}</title>
   </head>
