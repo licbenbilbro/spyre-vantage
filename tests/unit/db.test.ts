@@ -258,3 +258,41 @@ describe('open sign-in (Dec 8, 2026)', () => {
     expect(await as(NEW, () => db.query(`select public.list_visitors()`).catch((e: Error) => e.message))).toMatch(/forbidden/);
   });
 });
+
+describe('staff allowlist (Dec 8, 2026)', () => {
+  const LISTED = '00000000-0000-4000-8000-000000000006';
+  const role = async (id: string) => (await db.query<{ role: string }>(`select role from public.members where id = $1`, [id])).rows[0]?.role;
+
+  it('a listed address joins as staff on first sign-in', async () => {
+    await db.exec(`insert into public.staff_allowlist (email, note) values ('rebecca@example.com', 'Reviewer')`);
+    await db.exec(`insert into auth.users values ('${LISTED}', 'Rebecca@Example.com', now())`);
+    expect((await as(LISTED, () => db.query<{ s: string }>(`select public.register_self() as s`))).rows[0]!.s).toBe('active');
+    expect(await role(LISTED)).toBe('staff');
+    const log = await db.query<{ detail: { role: string } }>(`select detail from public.audit_log where member_id = $1 and action = 'self_sign_up'`, [LISTED]);
+    expect(log.rows[0]!.detail.role).toBe('staff');
+  });
+
+  it('listing an existing member promotes them at once, and it is logged', async () => {
+    expect(await role(SAM)).toBe('member');
+    await db.exec(`insert into public.staff_allowlist (email) values ('sam@example.com')`);
+    expect(await role(SAM)).toBe('staff');
+    expect((await db.query(`select 1 from public.audit_log where member_id = $1 and action = 'made_staff'`, [SAM])).rows).toHaveLength(1);
+  });
+
+  it('an unlisted sign-up is still a member', async () => {
+    expect(await role(NEW)).toBe('member');
+  });
+
+  it('only staff can read the list, and nobody can write it through the API', async () => {
+    expect((await as(ALEX, () => db.query(`select 1 from public.staff_allowlist`))).rows).toHaveLength(0);
+    expect((await as(STAFF, () => db.query(`select 1 from public.staff_allowlist`))).rows.length).toBe(2);
+    expect(await as(null, () => db.query(`select 1 from public.staff_allowlist`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`insert into public.staff_allowlist (email) values ('alex@example.com')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(STAFF, () => db.query(`insert into public.staff_allowlist (email) values ('x@example.com')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`select public.promote_listed_member()`).catch((e: Error) => e.message))).toMatch(/permission denied|trigger/);
+  });
+
+  it('addresses must be stored lower-case', async () => {
+    expect(await db.query(`insert into public.staff_allowlist (email) values ('Mixed@Example.com')`).catch((e: Error) => e.message)).toMatch(/check constraint/);
+  });
+});

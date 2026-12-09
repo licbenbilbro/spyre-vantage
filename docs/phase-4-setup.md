@@ -1,12 +1,14 @@
 # Phase 4 setup: Supabase, Vercel and Resend
 
-*Written Dec 8, 2026. The code for sign-in, interest, tracking and the admin export is built and tested against a local stand-in. These are the account steps that connect it to the real services. Nothing here has been done yet.*
+*Written Dec 8, 2026. The code for sign-in, interest, tracking and the admin export is built and tested against a local stand-in. These are the account steps that connect it to the real services.*
+
+**Status, Dec 8, 2026:** done for internal review. Live at https://spyre-vantage.vercel.app (Vercel team spyre-vantage, deploys from `main`); Supabase project `pwndaprzcnkuhsgpvkrf` (West US, Oregon) with all three migrations applied, sign-ups and Confirm email on, Site URL and redirect URLs set. Not done: email templates and custom SMTP (Supabase locks templates until custom SMTP is set up, so its default links are used for now: they work only in the browser that asked for the link), Resend, the domain.
 
 Order matters: set up Supabase and invite yourself **before** importing the repo into Vercel, so the first deploy is already members-only. If Vercel is imported before the Supabase settings exist, the site answers every request with "Sign-in is not configured" (it fails closed), so nothing leaks, but nobody can use it either.
 
 ## 1. Supabase project `spyre-vantage`
 
-1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
+1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql` and `20261210000000_staff_allowlist.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
 2. **Sign-ups on (open sign-in, Dec 8).** Authentication → Sign In / Providers: keep "Allow new users to sign up" **on**, the Email provider on, and "Confirm email" on. Anyone who confirms an email address can enter the site. To go back to invite-only later, turn sign-ups off: existing members keep working and new addresses get no link (the site still records them).
 3. **URLs.** Authentication → URL Configuration:
    - Site URL: the site's address (for now the Vercel production URL; later the Spyre domain).
@@ -23,7 +25,17 @@ Order matters: set up Supabase and invite yourself **before** importing the repo
 6. **Keys.** Project Settings → API keys. You need the project URL, the anon (publishable) key and, for inviting only, the service-role (secret) key.
 7. **Two-factor sign-in** on the Supabase account (data policy §7).
 
-## 2. Invite the first staff accounts
+## 2. Staff accounts
+
+**Preferred (Dec 8):** add the address to the staff allowlist in the SQL Editor; they become staff the first time they sign in, or at once if they already have:
+
+```sql
+insert into public.staff_allowlist (email, note) values ('name@thespyre.com', 'Reviewer');
+```
+
+Addresses must be lower-case. Removing an address does not demote anyone; set `members.role` back to 'member' for that.
+
+### Inviting by script (needs working email templates)
 
 On your own computer, in the repo, create `.env` (never committed) with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SITE_URL`, then:
 
