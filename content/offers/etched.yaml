@@ -19,6 +19,19 @@
 # Dec 8, 2026: Spyre confirmed Option 1 has no carry (Ben).
 # Dec 8, 2026: security is preferred stock (Ben; first noted as common, corrected the same day). Unbranded share page added (share block at the end); the
 # sponsor stays unnamed until an interested party is identified.
+# Dec 9, 2026: Spyre's second copy review (Etched_Offer_Copy_2026-12-08 (1).docx, tracked changes and comments
+# by Rebecca Zhang) applied: new headline and intro points, The deal section removed, Deal terms moved after
+# Valuation, "The company" became "The product", new market and competition text, the valuation comparison
+# panels moved to Valuation, new risks, and the fee calculator takes all fees up front and shows IRR.
+# Hero "Performance" point: Rebecca wrote "several orders of magnitude"; Ben sent Etched's June 25, 2024 blog post
+# (s18) as the cite, which says "an order of magnitude" faster and cheaper than B200, so the line follows the source
+# (Ben, Dec 9, 2026).
+# s18 is also the source of the market examples (Gemini 60 seconds, one video frame a second, ChatGPT at 10M users)
+# and of the "Moore's law slowing" line and the GPU/ASIC chip list in Rebecca's competition table.
+# Confirmed by Ben, Dec 9, 2026: the Jane Street round was $21B and was the Series C-1 (so the round on offer is
+# read as the Series D); the allocation is "secured"; 2 chip generations are in market and a third is well into
+# development; Cerebras at ~$21B. Valuation comparison redrawn from the dot chart in Rebecca's copy doc.
+# Three founders (Ben, Dec 9, 2026). Still open (Dec 9): sources for the new claims.
 slug: etched
 draft: false
 page: true
@@ -40,18 +53,18 @@ facts:
   A3: { value: "AI infrastructure · Inference", source: drafted, ref: "Spyre copy review, Dec 2026" }
   A4: { value: closing_soon, source: provided, ref: "Sponsor's note, Dec 2026" }
   A5:
-    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time investor, above its pro-rata."
+    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time trusted investor."
     source: drafted
     ref: "Home page prototype"
   A6:
     value:
       - { label: "Pre-money", value: "$40B" }
-      - { label: "Allocation", value: "Up to $100M" }
+      - { label: "Allocation", value: "Up to $100M of ~$500M raise" }
       - { label: "Wire by", value: "Dec 24" }
     source: provided
     ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026"
   A7: { value: "A gold inference chip in a server rack", source: drafted }
-  A8: { value: "2026-12-08", source: provided, ref: "Figures confirmed and competition section added, Dec 8, 2026" }
+  A8: { value: "2026-12-09", source: provided, ref: "Spyre copy review 2 applied, Dec 9, 2026" }
 
   # B. Deal terms and structure
   B1: { value: "Primary round SPV", source: provided, ref: "Sponsor's note, Dec 2026" }
@@ -145,7 +158,7 @@ facts:
   E2:
     value:
       - { company: "Etched", stage: "Next round, being finalized", value: "$40B pre-money", highlight: true }
-      - { company: "Cerebras", stage: "Public, early Dec 2026", value: "$24–28B" }
+      - { company: "Cerebras", stage: "Public, early Dec 2026", value: "~$21B" }
       - { company: "SambaNova", stage: "Series F, Jul 2026", value: "$11B" }
       - { company: "Tenstorrent", stage: "Series E, Oct 2026", value: "$6.2B" }
       - { company: "Positron", stage: "Series C, Sep 2026", value: "$5B" }
@@ -172,25 +185,24 @@ facts:
   # G. Risks and compliance
   G1:
     value:
-      - title: "Execution"
-        risk: "Each new chip generation, manufacturing ramp at TSMC and customer deployment can slip or fail. Etched is building three hardware generations in parallel."
-      - title: "The round may not close as described"
-        risk: "The financing may not come together on these terms or this timeline, and the sponsor’s allocation could be cut."
-        mitigant: "Valuation, round size and terms will be confirmed before closing, and interest expressed here is non-binding."
-      - title: "Customers and contracts"
-        risk: "Jane Street is both Etched’s first customer and the lead investor in its last round. Other customers have not been named, and signed contracts are not yet revenue."
-        mitigant: "Ask for customer and contract detail in the deal memo."
       - title: "Competition"
-        risk: "Nvidia earned $115.8B in its latest quarter and paid $20B to license inference technology from Groq. Other chip startups and the big clouds’ own chips compete too."
-      - title: "Valuation"
-        risk: "Etched’s valuation has roughly doubled at each round this year. At $40B pre-money it is eight times its December 2025 valuation, with little trailing revenue to measure it against."
-      - title: "Supply chain"
-        risk: "Etched depends on TSMC in Taiwan to make its chips, which exposes it to capacity limits and geopolitical risk."
-      - title: "Fees and timeline"
-        risk: "SPV fees reduce returns. With a December 24, 2026 wire deadline, there is limited time for diligence."
-    source: drafted
-    ref: "Prototype page"
-    note: "Seven risks, two with mitigants. Spyre wants these replaced with the investment memo's risks"
+        risk: "Nvidia dominates AI computing, Google's TPUs are improving, and Cerebras and in-house chips from OpenAI and Meta all target inference. Nvidia's ~$20B Groq deal shows it is moving into inference directly."
+        mitigant: "Built only for inference, targeting 10x+ gains per generation versus Nvidia's ~2x every two years. A company demo showed ~3–5x the performance of Nvidia's Blackwell (company-reported, not independently benchmarked). Etched sells the only complete inference rack customers can buy outright, with an estimated 18-month lead."
+      - title: "Execution"
+        risk: "Hardware is capital-intensive, and every new generation and production ramp can go wrong. The integrated model adds to this: by building chips, racks, software and production itself, Etched has more steps that must go right than a chip-only company. The Gen 2 volume ramp from mid-2027 is untested at scale, and the growth plan depends on it."
+        mitigant: "The first chip worked on the first manufacturing run, with 44 days to live workloads, and Gen 2 is validated. To de-risk the Gen 2 ramp, Etched has secured supply from the world's largest chipmaker (TSMC), the leading high-bandwidth memory maker (SK Hynix) and Pegatron for assembly. It runs its own 10 MW facility, and its operations leaders scaled Google's hardware lines to ~$5B and Meta's in-house chip fleet."
+      - title: "Entry price"
+        risk: "The valuation rose from $5B to $21B in seven months, and the next round is ~$40B pre-money. The $21B mark already roughly equals Cerebras' ~$21B public market cap, and Cerebras has fallen sharply since its August high."
+        mitigant: "Management's base case is ~12x revenue growth from 2026 to 2027, to a multi-billion-dollar run rate. Assuming a $2–4B 2027 run rate, $40B pre-money is ~10–20x forward revenue, versus ~7x for Nvidia's forward run rate and ~7x for Cerebras on its expected 2027 revenue (~22x on 2026). The plan is backed by $1B+ in signed contracts and a sold-out production run."
+      - title: "Supply chain and geopolitics"
+        risk: "Etched's chips are made only by TSMC in Taiwan, and its memory comes from SK Hynix. A disruption in Taiwan is outside Etched's control."
+        mitigant: "Secured capacity: wafer supply for the 2027 base case and high-bandwidth memory for Gen 3 are already reserved. Aligned suppliers: TSMC (via its VentureTech Alliance fund) and SK Hynix are equity investors, so both share in Etched's growth. Own footprint: Etched assembles, tests and burns in racks at its 10 MW San Jose facility and runs a factory near its suppliers in Taiwan. Growing US capacity: TSMC's first Arizona fab already makes 4nm-class chips, the same process family as Etched's, with a second fab ramping in 3Q27, and SK Hynix is building an HBM packaging plant in Indiana, giving Etched a path to US-made supply. Policy support: the January 2026 US–Taiwan trade deal caps tariffs on Taiwanese imports and ties tariff relief to chipmakers' US expansion, lowering tariff risk on Etched's supply."
+      - title: "Future capital needs"
+        risk: "Gigawatt-scale plans need new factories and more capital, so further dilution is likely."
+        mitigant: "~$1.9B raised with a multi-year runway. As contracted racks ship, Etched can also fund data-center buildouts with debt and project financing at the facility level, reducing its reliance on new equity."
+    source: provided
+    ref: "Spyre copy review 2 (Rebecca Zhang), Dec 9, 2026"
+    note: "Five risks, each with mitigants, replacing the prototype's seven. Some figures awaiting confirmation (see header)"
   G2: { source: missing, note: "Not covered on the prototype" }
   G3: { value: "Confidential; may not be reproduced or distributed without Spyre’s consent", source: provided, ref: "Prototype disclaimer" }
   G4: { source: missing, note: "Sponsor, broker-dealer and manager entity not named" }
@@ -213,6 +225,7 @@ facts:
       - { id: s15, text: "Return math: exit value ÷ $40B pre-money, less assumed dilution, less each option’s fees and carry" }
       - { id: s16, text: "Spyre research: Etched Competitive Landscape, Dec 6, 2026 (competitor valuations, market values, product launches and company-reported performance)" }
       - { id: s17, text: "Sonya Huang, Partner, Sequoia Capital: quote on Etched, supplied by Spyre, Dec 2026" }
+      - { id: s18, text: "Etched, \"Etched is Making the Biggest Bet in AI\", June 25, 2024 (company blog; claims Sohu is an order of magnitude faster and cheaper than Nvidia's B200, with B200 figures estimated)" }
     source: provided
     ref: "Prototype sources list"
 
@@ -224,9 +237,9 @@ facts:
 content:
   hero:
     dealLabel: "Primary round SPV · AI infrastructure"
-    headline: "Etched is building AI compute systems to rival Nvidia, and the next round is open to you."
-    lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year.\n\nA long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
-    ctaNote: "Non-binding · Receive an invitation to the investor Q&A"
+    headline: "Nvidia's GPUs dominated the AI training era; Etched is rearchitecting the entire compute infrastructure for the next era – AI inference."
+    lede: "2026 is a breakout year for Etched, an AI inference infrastructure startup founded in 2022 by three Harvard students in their dorm room.\n\n**Speed:** They became the first startup since ChatGPT to ship a chip. Their Gen 1 is now live with customers. Gen 2 has already been validated with a 10x performance gain over Gen 1, and Gen 3 is targeted for mid-2027.\n\n**Performance:** Etched says its Gen 1 is an order of magnitude faster and cheaper than Nvidia Blackwell (B200). Its first customer, Jane Street, led the previous $700M round at a $21B valuation in summer 2026 after using its chips.\n\n**Revenue:** It has ramped to $1 billion in contracts and estimates 12x base-case run-rate growth for 2027.\n\n**Supplies:** It has locked up supplies from major manufacturers such as TSMC, SK Hynix and Pegatron to de-risk its near-term revenue.\n\n**Capital:** Over a dozen world-class VC and PE investors have preemptively offered capital that doubled its valuation every round, making it the most valuable startup in the AI inference compute category.\n\nA long-time investor secured up to $100 million of Etched's Series D round at a $40 billion pre-money valuation and is sharing this opportunity with new and existing investors through its SPV."
+    ctaNote: "To receive an invitation to investor Q&A"
     quote:
       text: "We have spent years studying the space and waiting for a company with the technical ambition, operational excellence, and execution required to define it. Etched is that company… What the team has accomplished in less than three years is extremely rare in the semiconductor world."
       name: "Sonya Huang"
@@ -234,16 +247,40 @@ content:
       note: "Sequoia is an Etched investor"
       ref: "s17"
       photo: "/people/sonya-huang.jpg"
-    illustrationLabel: "Illustration: a rack of inference servers with one chip highlighted"
     video:
       youtubeId: "IewsHHOI7Gs"
       title: "Etched co-founder and President Robert Wachen at the Cerebral Valley AI Summit"
     termStrip:
       - { value: "$40B", label: "Pre-money valuation" }
-      - { value: "$100M", label: "Allocation, up to" }
       - { value: "~$500M", label: "Total round size" }
-      - { value: "Dec 24", label: "Wire deadline" }
+      - { value: "$100M", label: "Secured allocation" }
+    # Investors confirmed by search, Dec 9, 2026 (Etched and GlobeNewswire releases of Jul 23 and Aug 18, 2026;
+    # TechCrunch Aug 18, 2026; Bloomberg Jun 30, 2026; TechCrunch Jun 25, 2024 for Peter Thiel). Khosla Ventures
+    # (only reported as leading the next round) and TSMC (invested through VentureTech Alliance) left out (Ben, Dec 9, 2026).
+    # Logos: Wikimedia Commons (Jane Street, Sequoia, a16z, Bain Capital Ventures, Kleiner Perkins,
+    # Tiger Global, SK hynix) and stripes.co (Stripes); shown in one colour as investors, not endorsements. Blackstone
+    # and Peter Thiel as text (Blackstone's current mark is a tall stacked logo; Commons only has the pre-2019 one).
+    investors:
+      title: "Existing investors"
+      items:
+        - { name: "Jane Street", logo: "/investors/jane-street.svg", scale: 1.4 }
+        - { name: "Blackstone" }
+        - { name: "Sequoia Capital", logo: "/investors/sequoia.svg" }
+        - { name: "Andreessen Horowitz (a16z)", logo: "/investors/a16z.svg" }
+        - { name: "Bain Capital Ventures", logo: "/investors/bain-capital-ventures.svg" }
+        - { name: "Kleiner Perkins", logo: "/investors/kleiner-perkins.svg" }
+        - { name: "Tiger Global", logo: "/investors/tiger-global.png" }
+        - { name: "Stripes", logo: "/investors/stripes.svg" }
+        - { name: "Peter Thiel" }
+        - { name: "SK hynix", logo: "/investors/sk-hynix.svg", scale: 1.5 }
+    keyDates:
+      title: "Key dates"
+      items:
+        - { date: "Dec 15", label: "Soft interest" }
+        - { date: "Dec 21", label: "Q&A and hard commitment" }
+        - { date: "Dec 24", label: "Wire" }
 
+  navAtTop: true
   mobileBar: { title: "Etched next round", note: "$40B pre-money · Wire by Dec 24" }
 
   interest:
@@ -253,83 +290,56 @@ content:
     questionsPlaceholder: "Any questions to include in the Q&A"
 
   sections:
-    - type: terms
-      id: terms
-      nav: "Deal terms"
-      kicker: "Deal terms"
-      heading: "The offer at a glance"
-      showOwnership: false
-      caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
-      notice:
-        title: "Wire deadline: December 24, 2026."
-        text: "Two fee options: a 1% annual management fee with no carry, or a 1% one-time fee with 10% carry, each plus a 2% administrative fee. Valuation, round size and final terms will be confirmed before closing."
-      rows:
-        - { term: "Company", detail: "Etched, San Jose, California (founded 2022)", facts: [A1, C1] }
-        - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
-        - { term: "Valuation", detail: "$40B pre-money (being finalized)", facts: [B5] }
-        - { term: "Security", detail: "Preferred stock", facts: [B3] }
-        - { term: "Allocation", detail: "Up to $100M, above the sponsor’s pro-rata", facts: [B7] }
-        - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor", facts: [B8, B9] }
-        - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); no carry", facts: [B10] }
-        - { term: "Fees, option 2", detail: "2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)", facts: [B10] }
-        - { term: "Minimum investment", detail: "$1M", facts: [B11] }
-        - { term: "Wire deadline", detail: "December 24, 2026", facts: [B12, B13] }
-        - { term: "Spyre vehicle", detail: "None; investors join the sponsor’s SPV directly", facts: [B16] }
-        - { term: "Deal memo", detail: "Shared with those who express interest", facts: [B17] }
-
-    - type: deal
-      id: deal
-      band: cream
-      nav: "The deal"
-      kicker: "The deal"
-      heading: "Access through an investor that has been in every round"
-      paragraphs:
-        - "Spyre has partnered with the general partner of a long-time Etched investor. They backed Etched when it had 18 employees, no product and no customers, and have taken part in every round open to them since. They expect to secure an allocation of up to $100 million in the next round, above their pro-rata, and are sharing this opportunity with new and existing investors through their SPV."
-        - "Khosla Ventures preempted the round, according to the sponsor, so it came together faster than expected. Valuation, round size and final terms will be confirmed before closing, and the deal memo will go to those who express interest."
-      optionsHeading: "Two fee options"
-      options:
-        - eyebrow: "Option 1"
-          title: "Annual fee, no carry"
-          points:
-            - "2% administrative fee"
-            - "1% management fee a year, capped at 5 years"
-            - "Checks above $10M: management fee reduced by 1%"
-            - "No carry"
-        - eyebrow: "Option 2"
-          title: "One-time fee, with carry"
-          points:
-            - "2% administrative fee"
-            - "1% one-time management fee"
-            - "10% carry, plus 5% more on gains above a 3× return"
-            - "Checks above $10M: carry reduced by 2.5%"
-
     - type: factsGrid
       id: company
-      nav: "The company"
-      kicker: "The company"
-      heading: "Chips, racks and software designed together for AI inference"
+      nav: "The product"
+      kicker: "The product"
+      heading: "A full-stack infrastructure purpose-built for AI inference"
       paragraphs:
-        - "Training builds an AI model once; **inference** runs it every time someone asks a question. As AI use grows, most computing goes to inference, and the cost and speed of each answer become what matters."
-        - "Etched was founded in 2022 by Gavin Uberti (CEO), Chris Zhu and Robert Wachen (President), three Harvard students who dropped out to start it. Its chip, made by TSMC, is built only for inference. Etched sells it as full rack-scale systems that can run any frontier model."
-        - "Etched is now shipping systems in production. It runs a 10-megawatt data center in Silicon Valley and a facility in Taiwan to coordinate production near TSMC. According to the sponsor, the team has grown past 500 people, with engineers from Nvidia, TSMC, AMD, SK Hynix, Anthropic, OpenAI and Anduril."
-      facts:
-        - { value: "2022", label: "Founded, San Jose, California" }
-        - { value: "500+", label: "Employees, per the sponsor (about 400 in October, per press)" }
-        - { value: "~$1.9B", label: "Raised to date" }
-        - { value: "10 MW", label: "Etched's own data center in Silicon Valley" }
+        - "From 2022 to 2025, general-purpose GPUs used in LLM training got bigger, but not better in performance. With Moore's law slowing, Etched made the right bet that the only way to improve performance is to specialize."
+        - "In 2022, the cofounders bet that LLMs would take over the world, and they set out to build Sohu, the world's first specialized chip for LLMs."
+        - "Much like Apple, Tesla, SpaceX and Nvidia, which all had to build integrated systems around their core technologies to achieve the full potential of their vision, Etched is going beyond AI chips to build the whole system around them: the software, the server, the power delivery system, the rack, the interconnects, the agentic production factory, and even the data center."
+        - "By controlling every aspect of the system and value chain, Etched positions itself to keep outpacing others on speed and performance."
+      # Stack notes restate facts given elsewhere on the page: Risks (10 MW San Jose facility, factory in Taiwan,
+      # racks bought outright, chips made by TSMC), the chips Read more (interconnects, Low Voltage Inference) and
+      # Etched's June 2024 post (s18: eight Sohu chips per server).
+      stack:
+        title: "Etched delivers the whole stack"
+        tiers:
+          - name: "Facility"
+            layers:
+              - { name: "Data center", note: "Its own 10 MW facility in San Jose" }
+              - { name: "Agentic production factory", note: "Assembles, tests and burns in racks, with a factory near its suppliers in Taiwan" }
+          - name: "System"
+            layers:
+              - { name: "Interconnects", note: "Proprietary low-latency links behind Cluster Scale Memory" }
+              - { name: "Rack", note: "Complete inference racks that customers buy outright" }
+              - { name: "Power delivery" }
+              - { name: "Server", note: "Eight Sohu chips per server" }
+              - { name: "Software" }
+          - name: "Silicon"
+            layers:
+              - { name: "Sohu chip", note: "Built only for AI inference, made by TSMC, with Low Voltage Inference" }
+        caption: "From the chip at the base up to the data center"
       readMore:
-        - summary: "Read more: how Etched's chips differ"
+        - summary: "Read more: what sets Etched's chips apart"
           paragraphs:
-            - "Etched says its chips produce more answers (tokens) faster and more cheaply than Nvidia's. Part of the reason is that its math circuits run at under half the voltage of most AI accelerators, so they run cooler."
+            - "Etched says its chips produce 5x+ answers (tokens) per watt over Nvidia's Blackwell chips, powered by two new technologies that give it advantages over other AI chip designs and will drive Etched's value for customers:"
+            - "**Low Voltage Inference (LVI)** drives unprecedented efficiency, allowing the chip to run at lower temperatures while keeping processing performance, and to serve dramatically more tokens per megawatt than alternatives on the market."
+            - "**Cluster Scale Memory (CSM)** is a new memory subsystem built on Etched's proprietary low-latency interconnects. It returns tokens faster, on both time-to-first-token and time-between-tokens."
 
     - type: team
       id: team
       band: cream
       nav: "Team"
       kicker: "The team"
-      heading: "Young founders, surrounded by chip-industry veterans"
-      lede: "The three co-founders met at Harvard, where Uberti and Zhu took Math 55 together, and all three left as Thiel Fellows. They have built a senior team from Nvidia, Google, Cypress and Apple's supply chain. Etched's 500+ employees include veterans of Nvidia (about 15% of staff), OpenAI's frontier compute team, Google's TPU program and SpaceX, according to the sponsor's memo."
-      caption: "Bios from Etched's website. Angel investors include Geoffrey Hinton, Andrej Karpathy, Tri Dao (FlashAttention), Aidan Gomez and Peter Thiel."
+      heading: "Generational founders attracting world-class talent"
+      lede: "The three co-founders met at Harvard, where Uberti and Zhu took Math 55 together, and all three left as Thiel Fellows."
+      featured: 3
+      more:
+        summary: "Read more: the leadership team"
+        lede: "Around the founders, Etched has built a senior team from Nvidia, Google, Cypress and Apple's supply chain. Its 500+ employees include veterans of Nvidia (about 15% of staff), OpenAI's frontier compute team, Google's TPU program and SpaceX, according to the sponsor's memo."
+      caption: "Bios from Etched's website."
 
     - type: factsGrid
       id: market
@@ -337,6 +347,10 @@ content:
       kicker: "The market"
       layout: wide
       heading: "AI hardware is one of the largest markets in technology"
+      paragraphs:
+        - "Over the last four years, most AI spending went to the general-purpose GPUs needed for model training. Going forward, it is rapidly shifting to the next phase of model advancement – AI inference. Training builds an AI model once; inference runs it every time someone asks a question."
+        - "Today, Gemini takes over 60 seconds to answer a question about a video. Coding agents cost more than software engineers and take hours to finish tasks. Video models generate one frame per second, and even OpenAI ran out of GPU capacity when ChatGPT sign-ups hit 10M users, just 0.15% of the world."
+        - "One consulting estimate puts inference at about two-thirds of AI compute in 2026, up from one-third three years ago. 2026 spending already exceeds most published AI inference market forecasts, which put the market above $100B, and we believe inference compute spending will grow exponentially over the next decade as AI users race to solve speed and cost problems."
       facts:
         - { value: "$115.8B", label: "Nvidia revenue in its fiscal third quarter, up 103% from a year earlier" }
         - { value: "$107.6B", label: "Of that, from Nvidia's data center business" }
@@ -349,29 +363,67 @@ content:
       kicker: "Competition"
       heading: "The most valuable independent inference-chip company, in a field that is filling up"
       paragraphs:
-        - "**Etched is priced well above its startup peers.** Its next round, at $40 billion pre-money, is the highest valuation of any independent inference-chip company. The closest, Cerebras, is publicly traded at about $24 to $28 billion."
-        - "**The incumbents moved into its niche in 2026.** Etched's approach gives the slow, step-by-step work of writing an answer to a chip built for speed. Nvidia (which paid about $20 billion for Groq's technology), AMD (paired with Cerebras) and Amazon now ship systems built the same way."
-        - "**The biggest buyers design their own chips.** Google, Amazon, Microsoft, Meta and OpenAI all have inference chips of their own, which shrinks the market for independent suppliers at the very top."
-        - "**Etched's edge is speed and supply.** Its first chip worked first time, ran customer workloads 44 days after samples arrived, and is backed by more than $1 billion of signed contracts and production capacity reserved at TSMC and SK hynix, both Etched investors."
+        - "**Ahead of its cohort.** Etched is the only company founded since 2022 with custom silicon running in a customer's data center. MatX has not taped out, and Positron's custom chip tapes out at the end of 2026."
+        - "**Fastest cadence.** First-pass silicon on a leading-edge node, 44 days to live workloads, and a second generation taped out within months of the first."
+        - "**Quickly catching up to older peers on scale.** Each of its three generations is designed for roughly 10x the volume of the one before, with Gen 3 at gigawatt scale. Company-reported results include 2.4M tokens a second for a neocloud customer, and Sequoia cites \"Pareto-dominant\" results on industry-standard throughput-interactivity curves."
+        - "**Best-in-class chip performance.** Etched claims its chip performance is ~5x+ Nvidia Blackwell. The closest second, Cerebras, shows 2.4x performance over Nvidia Blackwell. Artificial Analysis Llama 4 Maverick figures are from May 2025; newer models and hardware have since moved all numbers."
+      landscape:
+        groups:
+          - title: "Legacy players"
+            subtitle: "General-purpose GPUs and flexible AI chips"
+            text: "Built to handle many kinds of AI models"
+            items: ["Nvidia's GPUs", "Google's TPUs", "Amazon's Trainium", "AMD's accelerators", "Graphcore's IPUs", "SambaNova SN Series", "Cerebras's CS-2", "Groq's GroqNode", "Tenstorrent's Grayskull", "d-Matrix's Corsair", "Cambricon's Siyuan", "Intel's Gaudi"]
+          - title: "Emerging players"
+            subtitle: "Algorithm-specific AI chips (ASICs)"
+            text: "Built for one kind of model, trading flexibility for speed and cost"
+            items: ["Etched Sohu", "AWS Inferentia", "Google TPUs", "Meta MTIA", "Microsoft Athena", "Groq LPU", "Cerebras WSE-3", "Positron Asimov", "Taalas HC1"]
+            highlight: ["Etched Sohu"]
+        caption: "Chips named as examples, not a full list. General-purpose list from Etched's June 2024 post; ASIC list from competitive landscape research, Dec 2026."
+    - type: factsGrid
+      id: traction
+      nav: "Traction"
+      kicker: "Traction"
+      layout: wide
+      heading: "Its first customer tested the system, then led the last round"
+      lede: "Jane Street, the quantitative trading firm, tested Etched's chip and installed a rack in its own data center. It then led the $700 million round at $21 billion."
       facts:
-        - { value: "$40B", label: "Etched's next round, pre-money: the highest of any independent inference-chip company" }
-        - { value: "$24–28B", label: "Cerebras, the closest peer, publicly traded (early December 2026)" }
-        - { value: "~$20B", label: "Paid by Nvidia for Groq's technology" }
-        - { value: "~1%", label: "Etched's value next to Nvidia's $3.2 trillion market value" }
+        - { value: "$1B+", label: "Signed customer contracts, per the company" }
+        - { value: "2 Gens", label: "Of chips in market within 1 year, with a third well into development" }
+        - { value: "44 days", label: "From factory samples to live customer workloads; six months or more is typical for the industry" }
+        - { value: "~12×", label: "Run-rate growth next year in management's base case" }
+    - type: valuation
+      id: valuation
+      band: cream
+      nav: "Valuation"
+      kicker: "Valuation"
+      chart: timeline
+      heading: "Etched's valuation has doubled at each round in 2026"
       readMore:
         - summary: "Read more: how Etched's valuation compares"
-          paragraphs:
-            - "Latest private round, or public market value for Cerebras. For scale, the incumbents are far larger: Nvidia about $3.2 trillion, Broadcom $1.5 trillion, AMD $676 billion, Intel $335 billion and Qualcomm $172 billion (market values, Nov 25 to Dec 6, 2026). At $40 billion, Etched would be worth about 1% of Nvidia and 6% of AMD."
-          bars:
-            - { label: "Etched · next round, pre-money", value: "$40B", pct: 100 }
-            - { label: "Cerebras · public, early Dec 2026", value: "$24–28B", pct: 65 }
-            - { label: "SambaNova · Series F, Jul 2026", value: "$11B", pct: 27.5 }
-            - { label: "Tenstorrent · Series E, Oct 2026", value: "$6.2B", pct: 15.5 }
-            - { label: "Positron · Series C, Sep 2026", value: "$5B", pct: 12.5 }
-            - { label: "MatX · Series B, Feb 2026", value: "$4.65B", pct: 11.6 }
-            - { label: "Groq · round, Aug 2026", value: "$3.5B", pct: 8.75 }
-            - { label: "d-Matrix · Series C, Nov 2025", value: "$2B", pct: 5 }
-          caption: "Bar length is proportional to value. Cerebras shown at the midpoint of its range. Source: Spyre research, Dec 2026."
+          dots:
+            title: "Etched at ~$40B would be worth about 1% of Nvidia and ~6% of AMD"
+            subtitle: "Valuation, log scale: each gridline is 10× the one before"
+            minUsd: 1000000000
+            maxUsd: 10000000000000
+            groups:
+              - title: "Incumbents · public market cap"
+                items:
+                  - { name: "Nvidia", note: "Market cap, Dec 5, 2026", valueUsd: 3200000000000, value: "$3.2T" }
+                  - { name: "Broadcom", note: "Market cap, Dec 6, 2026", valueUsd: 1500000000000, value: "$1.5T" }
+                  - { name: "AMD", note: "Market cap, Nov 25, 2026", valueUsd: 676000000000, value: "$676B" }
+                  - { name: "Intel", note: "Market cap, Dec 4, 2026", valueUsd: 335000000000, value: "$335B" }
+                  - { name: "Qualcomm", note: "Market cap, Dec 6, 2026", valueUsd: 172000000000, value: "$172B" }
+              - title: "Inference-chip startups · latest round or market cap"
+                items:
+                  - { name: "Etched", note: "Next round, pre-money", valueUsd: 40000000000, value: "~$40B", highlight: true }
+                  - { name: "Cerebras", note: "Market cap, early Dec 2026", valueUsd: 21000000000, value: "~$21B" }
+                  - { name: "SambaNova", note: "Series F, Jul 2026", valueUsd: 11000000000, value: "$11B" }
+                  - { name: "Tenstorrent", note: "Series E, Oct 2026", valueUsd: 6200000000, value: "$6.2B" }
+                  - { name: "Positron", note: "Series C, Sep 2026", valueUsd: 5000000000, value: "$5B" }
+                  - { name: "MatX", note: "Series B, Feb 2026", valueUsd: 4650000000, value: "$4.65B" }
+                  - { name: "Groq", note: "Round, Aug 2026", valueUsd: 3500000000, value: "$3.5B" }
+                  - { name: "d-Matrix", note: "Series C, Nov 2025", valueUsd: 2000000000, value: "$2B" }
+          caption: "Public companies at market value, private companies at their latest round. Source: Spyre research, Dec 2026."
         - summary: "Read more: what supports the premium"
           paragraphs:
             - "The premium is a bet on Etched's 2027 plan and on its standing as the leading independent inference-chip company, not on current revenue."
@@ -380,38 +432,25 @@ content:
             - "**Supply is the constraint, and Etched has secured it.** It has reserved TSMC wafers and SK hynix memory for its 2027 plan, and both companies are Etched investors."
             - "**Strategic buyers want these companies.** Arm and SoftBank approached Cerebras before its IPO, Anthropic explored buying MatX for about $7 billion, and Qualcomm reportedly discussed buying Tenstorrent for $8 to $10 billion. Few independent inference-chip companies remain."
             - "**Buyers want an alternative to Nvidia.** Jensen Huang resigned as Nvidia's CEO on Nov 12, 2026 and was reinstated on Nov 23; the board's investigation is still running. Rivals' shares rose during the crisis on bets that customers will spread their purchases, which helps Etched even though Nvidia now sells a similar design."
-        - summary: "Read more: how far along Etched is"
-          paragraphs:
-            - "**Ahead of its own cohort.** Etched is the only company founded since 2022 with its own chip running in a customer's data center. MatX has not finished a chip design, and Positron's custom chip is due to finish at the end of 2026."
-            - "**The fastest pace.** Its first chip, on a leading-edge process, worked first time and ran live workloads 44 days after samples arrived. A second generation was finished within months of the first."
-            - "**Catching up on scale.** Cerebras, SambaNova, Tenstorrent, Groq (now through Nvidia) and d-Matrix are on their third to fifth generation or in volume production. Each of Etched's three generations is designed for about 10× the volume of the one before, with the third at gigawatt scale."
-            - "**Performance, as reported by the company.** Etched says its chip delivers about 3 to 5 times the performance of Nvidia's Blackwell on a chat demo, and 2.4 million tokens a second for one cloud customer; Sequoia, an investor, describes its results as \"Pareto-dominant\". The closest rival, Cerebras, reports about 2.4 times Blackwell. No independent benchmarks of Etched's chip are public."
 
-    - type: factsGrid
-      id: traction
-      nav: "Traction"
-      kicker: "Traction"
-      layout: wide
-      heading: "Its first customer tested the system, then led the last round"
-      lede: "Jane Street, the quantitative trading firm, tested Etched's chip and installed a rack in its own data center. It then led the $700 million round at $21 billion. Jane Street is both an investor and a customer, so its vote counts twice."
-      facts:
-        - { value: "$1B+", label: "Signed customer contracts, per the company" }
-        - { value: "$100M", label: "Binding purchase orders from large financial institutions, per the sponsor" }
-        - { value: "44 days", label: "From factory samples to live customer workloads; six months or more is typical for the industry" }
-        - { value: "~12×", label: "Revenue growth next year in management's base case" }
-      readMore:
-        - summary: "Read more: how firm these numbers are"
-          paragraphs:
-            - "Signed contracts are not revenue. Etched has not named its customers beyond Jane Street or said when its contracts turn into revenue. The purchase-order and growth figures come from the sponsor and management and have not been independently verified. The deal memo, shared with those who express interest, should give more detail."
-
-    - type: valuation
-      id: valuation
-      band: cream
-      nav: "Valuation"
-      kicker: "Valuation"
-      chart: timeline
-      heading: "Etched's valuation has doubled at each round in 2026"
-      caption: "Post-money valuations by round, as labelled in the sponsor's memo; some press reports date the last two rounds to July and August 2026. The next round is at a $40B pre-money valuation, in line with the $40B to $50B offers TechCrunch reported on October 5. It may or may not come together on these terms or this timeline. Stripes led the Series B, Sequoia the Series C and Jane Street the Series C-1; Khosla Ventures preempted the next round, according to the sponsor."
+    - type: terms
+      id: terms
+      nav: "Deal terms"
+      kicker: "Deal terms"
+      heading: "The offer at a glance"
+      showOwnership: false
+      caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
+      rows:
+        - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
+        - { term: "Valuation", detail: "$40B pre-money (being finalized)", facts: [B5] }
+        - { term: "Security", detail: "Preferred stock", facts: [B3] }
+        - { term: "Allocation", detail: "Up to $100M of the ~$500M round", facts: [B7] }
+        - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor", facts: [B8, B9] }
+        - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); no carry", facts: [B10] }
+        - { term: "Fees, option 2", detail: "2% administrative fee; 1% one-time management fee; 10% carry plus 5% above a 3× return (carry reduced by 2.5% for checks above $10M)", facts: [B10] }
+        - { term: "Minimum investment", detail: "$1M", facts: [B11] }
+        - { term: "Wire deadline", detail: "December 24, 2026", facts: [B12, B13] }
+        - { term: "Dataroom & Q&A", detail: "Shared with those who express interest", facts: [B17] }
 
     - type: returns
       id: returns
@@ -423,17 +462,18 @@ content:
       feeOptions:
         exitLabel: "Etched's value at exit"
         sliderMinUsd: 10000000000
-        sliderMaxUsd: 750000000000
+        sliderMaxUsd: 2000000000000
         defaultPreset: 1
-        years: { default: 4, max: 8 }
-        dilutionMax: 0.5
+        years: { default: 4, max: 15 }
+        dilutionMax: 0.9
         investment: { default: 1000000, min: 1000000, step: 100000 }
         options:
           - label: "Option 1"
-            summary: ["2% administrative fee", "1% annual management fee, up to 5 years", "No carry", "Checks above $10M: annual fee reduced by 1%"]
+            summary: ["2% administrative fee", "1% annual management fee for 5 years", "No carry", "Checks above $10M: annual fee reduced by 1%"]
             adminFee: 0.02
             annualFee: 0.01
             annualFeeYears: 5
+            annualFeeUpfront: true
             carry: 0
             largeCheck: { overUsd: 10000000, annualFeeCut: 0.01 }
           - label: "Option 2"
@@ -443,7 +483,7 @@ content:
             carry: 0.10
             carryStep: { aboveMultiple: 3, extra: 0.05 }
             largeCheck: { overUsd: 10000000, carryCut: 0.025 }
-        note: "Illustrative only, not a forecast. Assumes the administrative and management fees come out of your commitment, and carry is charged on profit. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically."
+        note: "Illustrative only, not a forecast. All fees are collected up front from your commitment (for Option 1, all five years of management fees), so the years until exit change only the IRR. Carry is charged on profit. Excludes SPV expenses and taxes. The checks-above-$10M discounts apply automatically."
 
     - type: risks
       id: risks
@@ -463,7 +503,7 @@ content:
     compensation: "The sponsor will receive fees and carried interest, and any compensation to Spyre will be disclosed in the offering documents."
     infoFrom: "the sponsor, company statements and public sources"
 
-  footerNote: "CONFIDENTIAL · Spyre Vantage Club"
+  footerNote: "CONFIDENTIAL"
 
 # The unbranded share page for associated broker-dealers (Dec 8, 2026). Spyre confirmed the audience and
 # that sharing it this way is allowed. Link token: SHARE_LINKS on the host, never in this file.
@@ -473,9 +513,7 @@ share:
   fallbackContact: "the person who shared this page with you"
   footerNote: "CONFIDENTIAL"
   compensation: "The sponsor will receive fees and carried interest, and any other compensation will be disclosed in the offering documents."
-  omit: ["Spyre vehicle"]
   replace:
-    - { find: "Spyre has partnered with the general partner of a long-time Etched investor.", with: "This opportunity comes through the general partner of a long-time Etched investor." }
     - { find: "Source: Spyre research, Dec 2026.", with: "Source: competitive landscape research, Dec 2026." }
     - { find: "Spyre research: Etched Competitive Landscape", with: "Research note: Etched Competitive Landscape" }
     - { find: ", supplied by Spyre, Dec 2026", with: ", Dec 2026" }

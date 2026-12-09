@@ -8,6 +8,7 @@ import { inline } from '../../lib/inline';
 import Section from './Section.astro';
 import OwnershipDiagram from './OwnershipDiagram.astro';
 import ValuationTimeline from './ValuationTimeline.astro';
+import StackDiagram from './StackDiagram.astro';
 interface Props { section: SectionOf<'factsGrid'> | SectionOf<'valuation'> | SectionOf<'deal'> | SectionOf<'eligibility'>; offer: Offer }
 const { section: s, offer } = Astro.props;
 const rounds = s.type === 'valuation' ? (offer.facts.D3.value?.rounds ?? []) : [];
@@ -15,10 +16,16 @@ const max = Math.max(...rounds.map((r) => r.valueUsd), s.type === 'valuation' ? 
 const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
 ---
 <Section section={s}>
-  {s.type === 'factsGrid' && s.layout === 'split' && (
+  {s.type === 'factsGrid' && s.layout === 'split' && s.facts.length === 0 && !s.stack && (
+    <div class="one">{s.paragraphs.map((p) => <p set:html={inline(p)} />)}</div>
+  )}
+  {s.type === 'factsGrid' && s.layout === 'split' && (s.facts.length > 0 || s.stack) && (
     <div class="two">
       <div>{s.paragraphs.map((p) => <p set:html={inline(p)} />)}</div>
-      <dl class="facts">{s.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+      <div>
+        {s.facts.length > 0 && <dl class="facts">{s.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+        {s.stack && <StackDiagram stack={s.stack} />}
+      </div>
     </div>
   )}
   {s.type === 'factsGrid' && s.layout === 'wide' && (
@@ -26,6 +33,21 @@ const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
       <dl class="facts wide" style={`--cols: ${Math.min(4, s.facts.length)}`}>{s.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
       {s.paragraphs.length > 0 && <div class="after">{s.paragraphs.map((p) => <p set:html={inline(p)} />)}</div>}
     </>
+  )}
+  {s.type === 'factsGrid' && s.landscape && (
+    <figure class="land">
+      <div class="groups" style={`--g: ${s.landscape.groups.length}`}>
+        {s.landscape.groups.map((g) => (
+          <div class:list={['grp', g.highlight.length > 0 && 'mine']}>
+            <h3>{g.title}</h3>
+            {g.subtitle && <b class="sub">{g.subtitle}</b>}
+            {g.text && <p>{g.text}</p>}
+            <ul>{g.items.map((it) => <li class:list={[g.highlight.includes(it) && 'hl']}>{it}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      {s.landscape.caption && <figcaption set:html={inline(s.landscape.caption)} />}
+    </figure>
   )}
   {s.type === 'deal' && (
     <>
@@ -58,6 +80,19 @@ const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
 </Section>
 <style>
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 28px; }
+  .one { max-width: 72ch; }
+  .land { margin: 30px 0 0; }
+  .groups { display: grid; grid-template-columns: repeat(var(--g, 2), minmax(0, 1fr)); gap: 16px; }
+  .grp { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .grp.mine { border-color: var(--gold-light); }
+  .grp h3 { margin: 0 0 6px; font-size: 19px; }
+  .grp .sub { display: block; font-size: 15px; margin-bottom: 2px; }
+  .grp p { margin: 0 0 14px; font-size: 15px; color: var(--mute); }
+  .grp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .grp li { font-size: 14.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+  .grp li.hl { background: var(--black); border-color: var(--black); color: #fff; font-weight: 700; }
+  .land figcaption { font-size: 14px; color: var(--mute); margin-top: 12px; }
+  @media (max-width: 760px) { .groups { grid-template-columns: minmax(0, 1fr); } }
   .facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin: 0; }
   .facts div { background: var(--cream); border: 1px solid var(--line); padding: 18px; border-radius: var(--radius); display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   .facts dd { margin: 0 0 4px; font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); color: var(--gold); }

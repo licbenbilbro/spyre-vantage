@@ -1,8 +1,9 @@
 ---
 /** "Read more": native <details>, closed by default, works without JavaScript. */
 import { inline } from '../../lib/inline';
+import DotPlot from './DotPlot.astro';
 interface Props {
-  item: { summary: string; paragraphs: string[]; bars?: { label: string; value: string; pct: number }[] | undefined; caption?: string | undefined };
+  item: { summary: string; paragraphs: string[]; bars?: { label: string; value: string; pct: number }[] | undefined; dots?: Parameters<typeof DotPlot>[0]['plot'] | undefined; caption?: string | undefined };
   section: string;
 }
 const { item, section } = Astro.props;
@@ -22,6 +23,7 @@ const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, 
         ))}
       </div>
     )}
+    {item.dots && <DotPlot plot={item.dots} />}
     {item.caption && <p class="cap">{item.caption}</p>}
   </div>
 </details>

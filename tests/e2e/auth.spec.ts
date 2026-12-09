@@ -69,12 +69,17 @@ test.describe('Etched page draft (staff)', () => {
     expect(res?.status()).toBe(200);
     await expect(page.getByText('Page draft')).toHaveCount(0);
     await expect(page.getByText('Preview build')).toHaveCount(0);
-    await expect(page.locator('h1')).toContainText('Etched is building AI compute systems');
+    await expect(page.locator('h1')).toContainText('Etched is rearchitecting the entire compute infrastructure');
     const opts = page.locator('[data-feecalc] .opt');
-    await expect(opts.nth(0).locator('.m')).toHaveText('1.50×');
+    // All fees are taken up front, so Option 1 is 7% of the commitment whatever the years until exit.
+    await expect(opts.nth(0).locator('.m')).toHaveText('1.49×');
     await expect(opts.nth(1).locator('.m')).toHaveText('1.50×');
+    await expect(opts.nth(0).locator('.irr')).toHaveText('10%');
+    await page.locator('#fc-yrs').fill('10');
+    await expect(opts.nth(0).locator('.m')).toHaveText('1.49×');
+    await expect(opts.nth(0).locator('.irr')).toHaveText('4%');
     await page.locator('[data-feecalc] .pre button', { hasText: '$150B' }).click();
-    await expect(opts.nth(0).locator('.m')).toHaveText('2.82×');
+    await expect(opts.nth(0).locator('.m')).toHaveText('2.79×');
     await expect(opts.nth(1).locator('.m')).toHaveText('2.72×');
     await expect(opts.nth(0)).toHaveClass(/win/);
     // Doubles is the preset, there is no down scenario, and each box restates its terms.
@@ -98,8 +103,37 @@ test.describe('Etched page draft (staff)', () => {
     const img = page.locator('.hero .quote figcaption img');
     await expect(img).toHaveAttribute('src', '/people/sonya-huang.jpg');
     expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    await expect(page.locator('.hero .intro.cols .lede')).toHaveCount(2);
-    await expect(page.locator('section#terms .notice')).toContainText('Wire deadline: December 24, 2026.');
+    await expect(page.locator('.hero .intro.cols .lede')).toHaveCount(7);
+    // The section nav is the first thing on the page and carries the only interest button above the fold.
+    await expect(page.locator('main > nav.chapters.top')).toHaveCount(1);
+    expect(await page.locator('main').evaluate((m) => m.firstElementChild?.matches('nav.chapters'))).toBe(true);
+    await expect(page.locator('.hero .hcta')).toHaveCount(0);
+    // The key dates sit under the hero figures, which no longer include the wire deadline.
+    await expect(page.locator('.hero .terms > div')).toHaveCount(3);
+    await expect(page.locator('.hero .dates li')).toHaveText(['Dec 15 Soft interest', 'Dec 21 Q&A and hard commitment', 'Dec 24 Wire']);
+    await expect(page.locator('section#terms .notice')).toHaveCount(0);
+    // Competition compares general-purpose chips with ASICs, with Etched highlighted.
+    await expect(page.locator('section#competition .grp h3')).toHaveText(['Legacy players', 'Emerging players']);
+    await expect(page.locator('section#company .stk li')).toHaveCount(8);
+    await expect(page.locator('section#company .facts')).toHaveCount(0);
+    await expect(page.locator('section#company .stk [role="group"]')).toHaveCount(3);
+    // Team: the three founders up front, the rest under Read more with its own lead-in.
+    const team = page.locator('section#team');
+    await expect(team.locator('ul.team:not(.rest) > li')).toHaveCount(3);
+    await expect(team.locator('ul.team.rest > li')).toHaveCount(6);
+    await expect(team.locator('ul.team.rest')).toBeHidden();
+    await team.locator('summary', { hasText: 'the leadership team' }).click();
+    await expect(team.locator('.lead')).toContainText('Its 500+ employees include veterans of Nvidia');
+    await expect(team.locator('ul.team.rest')).toBeVisible();
+    await expect(page.locator('section#company .stk li.base b')).toHaveText('Sohu chip');
+    await expect(page.locator('.hero .terms dt')).toHaveText(['Pre-money valuation', 'Total round size', 'Secured allocation']);
+    // Existing investors: logos load, names without a logo show as text, and the looping copy is hidden from screen readers.
+    const inv = page.locator('.hero .inv ul').first();
+    await expect(inv.locator('li')).toHaveCount(10);
+    await expect(inv.locator('.txt')).toHaveText(['Blackstone', 'Peter Thiel']);
+    for (const src of await inv.locator('img').evaluateAll((is) => is.map((i) => i.getAttribute('src')!))) expect((await page.request.get(src)).status()).toBe(200);
+    await expect(page.locator('.hero .inv ul').nth(1)).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('section#competition li.hl')).toHaveText('Etched Sohu');
   });
 
   test('the valuation chart shows the rounds on a timeline with the gaps between them', async ({ page }) => {
@@ -107,20 +141,24 @@ test.describe('Etched page draft (staff)', () => {
     const chart = page.locator('section#valuation .vt svg:visible');
     await expect(chart.locator('.pt')).toHaveCount(5);
     await expect(chart.locator('.gap text')).toHaveText(page.viewportSize()!.width > 640 ? ['18 months', '6 months', '1 month', '5 months'] : ['18 mo', '6 mo', '1 mo', '5 mo']);
-    await expect(page.locator('section#valuation .sr-only table tbody tr')).toHaveCount(5);
+    await expect(page.locator('section#valuation .sr-only table', { has: page.locator('caption', { hasText: 'Valuation by round' }) }).locator('tbody tr')).toHaveCount(5);
   });
 
-  test('the Competition section introduces the key points, with the detail in Read more', async ({ page }) => {
+  test('the valuation comparisons sit under Valuation, and Deal terms follow it', async ({ page }) => {
     await page.goto('/offerings/etched/');
-    const comp = page.locator('section#competition');
-    await expect(comp.locator('h2')).toContainText('most valuable independent inference-chip company');
-    await expect(comp.locator('details > summary')).toHaveText([
+    await expect(page.locator('section#competition details')).toHaveCount(0);
+    const val = page.locator('section#valuation');
+    await expect(val.locator('details > summary')).toHaveText([
       "Read more: how Etched's valuation compares",
       'Read more: what supports the premium',
-      'Read more: how far along Etched is',
     ]);
-    await comp.locator('summary', { hasText: 'valuation compares' }).click();
-    await expect(comp.locator('.hb')).toHaveCount(8);
+    await val.locator('summary', { hasText: 'valuation compares' }).click();
+    // A log-scale dot chart: 5 incumbents and 8 startups, Etched highlighted, with a table for screen readers.
+    await expect(val.locator('.dp .row.hl .nm')).toContainText('Etched');
+    await expect(val.locator('.dp .sr-only tbody th[scope="row"]')).toHaveCount(13);
+    await expect(val.locator('.dp .sr-only')).toContainText('~$21B');
+    expect(await page.locator('section[id]').evaluateAll((s) => s.map((e) => e.id).join(' '))).toMatch(/valuation terms/);
+    await expect(page.locator('section#deal')).toHaveCount(0);
     // The comparables are shown here, so the returns section does not repeat them.
     await expect(page.locator('section#returns table')).toHaveCount(0);
   });

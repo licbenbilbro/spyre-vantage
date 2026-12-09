@@ -33,8 +33,9 @@ const name = offer.facts.A1.value ?? offer.slug;
 ---
 <Base title={`${name} · ${c.hero.dealLabel.split(' · ')[0]}`} bodyClass="has-mbar">
   <main id="main" data-offer-page={offer.slug} data-track-endpoint="/api/events">
+    {c.navAtTop && <ChapterBar sections={c.sections} top />}
     <Hero offer={offer} />
-    <ChapterBar sections={c.sections} />
+    {!c.navAtTop && <ChapterBar sections={c.sections} />}
     {c.sections.map((s) => {
       switch (s.type) {
         case 'problem': return <ProblemSection section={s} />;

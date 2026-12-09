@@ -1,0 +1,50 @@
+---
+/**
+ * A slow, looping row of the company's existing investors, shown in one colour. A name without a
+ * logo (e.g. an individual) is shown as text. The row pauses on hover and focus, and stands still
+ * as a wrapped list for anyone who prefers reduced motion. Screen readers get the list once; the
+ * copy that makes the loop seamless is hidden from them.
+ */
+interface Props { investors: { title: string; items: { name: string; logo?: string | undefined; scale?: number | undefined }[]; note?: string | undefined } }
+const { investors } = Astro.props;
+---
+<div class="inv" role="group" aria-labelledby="inv-h">
+  <b id="inv-h">{investors.title}</b>
+  <div class="vp" tabindex="0" aria-label={`${investors.title}: ${investors.items.map((i) => i.name).join(', ')}`}>
+    <div class="track">
+      {[0, 1].map((copy) => (
+        <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+          {investors.items.map((it) => (
+            <li title={it.name}>
+              {it.logo ? <img src={it.logo} alt={copy === 0 ? it.name : ''} loading="lazy" decoding="async" style={it.scale ? `--s: ${it.scale}` : undefined} /> : <span class="txt">{it.name}</span>}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  {investors.note && <small>{investors.note}</small>}
+</div>
+<style>
+  .inv { max-width: var(--wrap); margin: 0 auto 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 24px; }
+  .inv > b { font-size: 15.5px; }
+  .inv small { grid-column: 2; font-size: 13px; color: var(--mute); }
+  .vp { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); border-radius: 6px; }
+  .vp:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+  .track { display: flex; width: max-content; animation: inv-scroll 45s linear infinite; }
+  .vp:hover .track, .vp:focus-within .track { animation-play-state: paused; }
+  ul { list-style: none; margin: 0; padding: 0 0 0 0; display: flex; align-items: center; }
+  li { flex: none; height: 44px; padding: 0 28px; display: flex; align-items: center; }
+  img { display: block; height: calc(26px * var(--s, 1)); width: auto; max-width: 150px; object-fit: contain; filter: grayscale(1) brightness(0); opacity: 0.72; }
+  .txt { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; color: var(--ink); opacity: 0.8; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { img { filter: grayscale(1) brightness(0) invert(1); } }
+  @keyframes inv-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .vp { mask-image: none; }
+    .track { animation: none; width: auto; }
+    .track ul + ul { display: none; }
+    ul { flex-wrap: wrap; row-gap: 6px; }
+    li { padding: 0 20px 0 0; }
+  }
+  @media (max-width: 600px) { .inv { grid-template-columns: minmax(0, 1fr); } .inv small { grid-column: 1; } li { padding: 0 20px; } img { height: calc(22px * var(--s, 1)); } }
+</style>

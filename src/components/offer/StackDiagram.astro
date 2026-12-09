@@ -1,0 +1,54 @@
+---
+/**
+ * The layers a company builds, drawn as a stack that widens from the base (e.g. the chip) up to the
+ * top (e.g. the data center), grouped into tiers with a label beside each. Tiers and layers are
+ * listed top first, as drawn. The bottom layer is highlighted as the core technology. Each layer may
+ * carry a short note; notes are only for facts stated elsewhere on the page.
+ */
+interface Layer { name: string; note?: string | undefined }
+interface Props { stack: { title?: string | undefined; caption?: string | undefined; tiers: { name: string; layers: Layer[] }[] } }
+const { stack } = Astro.props;
+const all = stack.tiers.flatMap((t) => t.layers);
+const n = all.length;
+let k = 0;
+const tiers = stack.tiers.map((t) => ({ ...t, layers: t.layers.map((l) => ({ ...l, i: k++ })) }));
+/** Top layer full width, bottom layer 68%: a gentle taper so the notes still fit. */
+const width = (i: number) => `${+(100 - (i * 32) / Math.max(n - 1, 1)).toFixed(1)}%`;
+---
+<figure class="stk" aria-labelledby={stack.title ? 'stk-t' : undefined}>
+  {stack.title && <b class="ttl" id="stk-t">{stack.title}</b>}
+  <div class="tiers">
+    {tiers.map((t, ti) => (
+      <div role="group" class:list={['tier', `t${ti}`, ti === tiers.length - 1 && 'core']} aria-label={t.name}>
+        <span class="tname" aria-hidden="true">{t.name}</span>
+        <ul>
+          {t.layers.map((l) => (
+            <li class:list={[l.i === n - 1 && 'base']} style={`--w: ${width(l.i)}`}>
+              <b>{l.name}</b>
+              {l.note && <small>{l.note}</small>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  {stack.caption && <figcaption>{stack.caption}</figcaption>}
+</figure>
+<style>
+  .stk { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 20px 16px; }
+  :global(.cream) .stk { background: var(--card); }
+  .ttl { display: block; font-size: 17px; margin-bottom: 14px; }
+  .tiers { display: flex; flex-direction: column; gap: 10px; }
+  .tier { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  .tname { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); border-left: 2px solid var(--line); padding-left: 6px; }
+  .core .tname { color: var(--gold); border-color: var(--gold-light); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  li { width: var(--w); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); text-align: center; }
+  .t0 li { background: var(--cream); }
+  li b { display: block; font-size: 14.5px; }
+  li small { display: block; font-size: 12.5px; color: var(--mute); line-height: 1.35; margin-top: 2px; }
+  li.base { background: var(--black); border-color: var(--black); color: #fff; padding: 12px; box-shadow: 0 0 0 3px var(--gold-light); }
+  li.base small { color: var(--gold-light); }
+  figcaption { font-size: 13px; color: var(--mute); margin-top: 12px; text-align: center; }
+  @media (max-width: 600px) { li { width: 100%; } }
+</style>

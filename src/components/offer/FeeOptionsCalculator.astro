@@ -4,7 +4,7 @@
  * F3, entry valuation from B5, default dilution from F4. Maths in src/lib/calc.ts.
  */
 import type { Offer, SectionOf } from '../../lib/schema';
-import { computeFeeOption, fmtBillions, fmtMoney, valueToSlider, sliderToValue, type FeeOptionRule } from '../../lib/calc';
+import { computeFeeOption, fmtBillions, fmtIrr, fmtMoney, valueToSlider, sliderToValue, type FeeOptionRule } from '../../lib/calc';
 interface Props { offer: Offer; section: SectionOf<'returns'> }
 const { offer, section } = Astro.props;
 const cfg = section.feeOptions!;
@@ -47,7 +47,7 @@ const ems = (t: string) => +[...t].reduce((w, ch) => w + (ch === ',' ? 0.3 : 0.6
         <div class:list={['opt', win(i) && 'win']} data-opt={i}>
           <span class="nm">{r.label}</span>
           <b class="v" style={`--ems: ${ems(fmtDollars(r.net))}`}>{fmtDollars(r.net)}</b>
-          <em><span class="m">{r.multiple.toFixed(2)}×</span> net multiple</em>
+          <em><span class="m">{r.multiple.toFixed(2)}×</span> net multiple · <span class="irr">{fmtIrr(r.irr)}</span> IRR</em>
           {cfg.options[i]!.summary && <ul class="terms">{cfg.options[i]!.summary!.map((t) => <li>{t}</li>)}</ul>}
         </div>
       ))}
@@ -57,7 +57,7 @@ const ems = (t: string) => +[...t].reduce((w, ch) => w + (ch === ',' ? 0.3 : 0.6
   </div>
 </div>
 <script>
-  import { computeFeeOption, fmtBillions, fmtMoney, sliderToValue, valueToSlider, type FeeOptionRule } from '../../lib/calc';
+  import { computeFeeOption, fmtBillions, fmtIrr, fmtMoney, sliderToValue, valueToSlider, type FeeOptionRule } from '../../lib/calc';
   import { track } from '../../scripts/track';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-feecalc]')) {
@@ -92,6 +92,7 @@ const ems = (t: string) => +[...t].reduce((w, ch) => w + (ch === ',' ? 0.3 : 0.6
       rs.forEach((r, k) => {
         const box = boxes[k]!;
         box.querySelector('.m')!.textContent = `${r.multiple.toFixed(2)}×`;
+        box.querySelector('.irr')!.textContent = fmtIrr(r.irr);
         const v = box.querySelector<HTMLElement>('.v')!;
         v.textContent = fmtDollars(r.net);
         v.style.setProperty('--ems', String(ems(v.textContent)));
@@ -107,7 +108,7 @@ const ems = (t: string) => +[...t].reduce((w, ch) => w + (ch === ',' ? 0.3 : 0.6
       for (const p of presets) p.setAttribute('aria-pressed', Math.abs(+p.dataset.exit! - v) / v < 0.005 ? 'true' : 'false');
       if (fromUser) {
         window.clearTimeout(debounce);
-        debounce = window.setTimeout(() => track('calculator_use', { preset: chosenPreset, exitUsd: Math.round(v), dilution: d, years: y, investmentUsd: i, multiple: +a.multiple.toFixed(2), multiple2: +b.multiple.toFixed(2) }), 1000);
+        debounce = window.setTimeout(() => track('calculator_use', { preset: chosenPreset, exitUsd: Math.round(v), dilution: d, years: y, investmentUsd: i, multiple: +a.multiple.toFixed(2), multiple2: +b.multiple.toFixed(2), irr: +a.irr.toFixed(3), irr2: +b.irr.toFixed(3) }), 1000);
       }
     };
     ex.addEventListener('input', () => { exact = null; chosenPreset = null; update(true); });

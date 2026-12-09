@@ -65,6 +65,7 @@ export interface FeeOptionRule {
   adminFee: number;
   annualFee: number;
   annualFeeYears: number;
+  annualFeeUpfront?: boolean | undefined;
   oneTimeFee: number;
   carry: number;
   carryStep?: { aboveMultiple: number; extra: number } | undefined;
@@ -80,6 +81,8 @@ export interface FeeOptionResult {
   carryUsd: number;
   net: number;
   multiple: number;
+  /** Annual rate of return: the net multiple spread over the years until exit (one payment in, one out). */
+  irr: number;
   largeCheck: boolean;
 }
 
@@ -91,12 +94,19 @@ export interface FeeOptionResult {
 export function computeFeeOption(o: FeeOptionRule, entryUsd: number, exitUsd: number, dilution: number, years: number, investment: number): FeeOptionResult {
   const big = !!o.largeCheck && investment > o.largeCheck.overUsd;
   const annual = Math.max(0, o.annualFee - (big ? o.largeCheck!.annualFeeCut : 0));
-  const feeShare = o.adminFee + o.oneTimeFee + annual * Math.min(years, o.annualFeeYears);
+  const feeShare = o.adminFee + o.oneTimeFee + annual * (o.annualFeeUpfront ? o.annualFeeYears : Math.min(years, o.annualFeeYears));
   const gross = (exitUsd / entryUsd) * (1 - dilution);
   const beforeCarry = investment * (1 - feeShare) * gross;
   const carry = Math.max(0, o.carry - (big ? o.largeCheck!.carryCut : 0));
   let carryUsd = carry * Math.max(beforeCarry - investment, 0);
   if (o.carryStep) carryUsd += o.carryStep.extra * Math.max(beforeCarry - o.carryStep.aboveMultiple * investment, 0);
   const net = beforeCarry - carryUsd;
-  return { label: o.label, feeShare, beforeCarry, carryUsd, net, multiple: net / investment, largeCheck: big };
+  const multiple = net / investment;
+  const irr = multiple > 0 ? Math.pow(multiple, 1 / Math.max(years, 1)) - 1 : -1;
+  return { label: o.label, feeShare, beforeCarry, carryUsd, net, multiple, irr, largeCheck: big };
+}
+
+/** An IRR as a whole percentage, e.g. "11%" or "-4%". */
+export function fmtIrr(irr: number): string {
+  return `${Math.round(irr * 100)}%`;
 }

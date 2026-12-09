@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compute, computeFeeOption, explain, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
+import { compute, computeFeeOption, explain, fmtIrr, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
 
 const adv: CalcConfig = { mode: 'gross', entryUsd: 141e6, sliderMinUsd: 0.5e9, sliderMaxUsd: 25e9 };
 
@@ -52,6 +52,16 @@ describe('fee-options calculator (Etched prototype maths)', () => {
       expect(computeFeeOption(opt2, 40e9, v * 1e9, d, Y, C).net).toBeCloseTo(n2!, 2);
     });
   }
+  it('upfront annual fees: the multiple ignores years until exit, IRR does not', () => {
+    const up = { ...opt1, annualFeeUpfront: true };
+    const a = computeFeeOption(up, 40e9, 80e9, 0.2, 2, 1e6), b = computeFeeOption(up, 40e9, 80e9, 0.2, 10, 1e6);
+    expect(a.feeShare).toBeCloseTo(0.07, 10);
+    expect(a.net).toBeCloseTo(b.net, 6);
+    expect(a.net).toBeCloseTo(1e6 * 0.93 * 1.6, 2);
+    expect(a.irr).toBeCloseTo(Math.sqrt(1.488) - 1, 10);
+    expect(b.irr).toBeLessThan(a.irr);
+    expect(fmtIrr(a.irr)).toBe('22%');
+  });
   it('default view: $80B, 4 years, 20% dilution, $1M gives 1.50× ($1.504M) and 1.50× ($1.497M)', () => {
     expect(computeFeeOption(opt1, 40e9, 80e9, 0.2, 4, 1e6).multiple.toFixed(2)).toBe('1.50');
     expect(computeFeeOption(opt2, 40e9, 80e9, 0.2, 4, 1e6).net).toBeCloseTo(1_496_800, 0);

@@ -15,15 +15,13 @@ describe('Etched share page content', () => {
     expect(JSON.stringify(shared.facts.G5.value)).not.toMatch(/spyre/i);
   });
 
-  it('drops the Spyre vehicle row and rewrites the deal paragraph', () => {
+  it('keeps the Security row and rewrites the research source', () => {
     const terms = shared.content!.sections.find((s) => s.type === 'terms') as { rows: { term: string }[] };
-    expect(terms.rows.map((r) => r.term)).not.toContain('Spyre vehicle');
     expect(terms.rows.map((r) => r.term)).toContain('Security');
-    const deal = shared.content!.sections.find((s) => s.type === 'deal') as { paragraphs: string[] };
-    expect(deal.paragraphs[0]).toMatch(/^This opportunity comes through the general partner/);
+    expect(JSON.stringify(shared.content)).toMatch(/Source: competitive landscape research, Dec 2026\./);
   });
 
   it('does not change the member page', () => {
-    expect(JSON.stringify(offer.content)).toMatch(/Spyre has partnered/);
+    expect(JSON.stringify(offer.content)).toMatch(/Source: Spyre research, Dec 2026\./);
   });
 });

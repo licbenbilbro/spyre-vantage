@@ -2,10 +2,10 @@
 /** OP-3: pill links to each section, current one highlighted while scrolling; sticky from 900px. */
 import type { Section } from '../../lib/schema';
 import CTAButton from './CTAButton.astro';
-interface Props { sections: Section[] }
-const { sections } = Astro.props;
+interface Props { sections: Section[]; /** At the top of the page and pinned at every width. */ top?: boolean }
+const { sections, top = false } = Astro.props;
 ---
-<nav class="chapters" aria-label="Sections">
+<nav class:list={['chapters', top && 'top']} aria-label="Sections">
   <div class="links">{sections.map((s) => <a href={`#${s.id}`}>{s.nav}</a>)}</div>
   <CTAButton location="chapter_bar" />
 </nav>
@@ -32,10 +32,11 @@ const { sections } = Astro.props;
 </script>
 <style>
   .chapters { display: flex; align-items: center; gap: 6px; padding: 10px var(--side); background: var(--bg); border-bottom: 1px solid var(--line); }
-  .links { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
-  a { flex: none; text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 8px 14px; border-radius: 99px; color: var(--mute); min-height: var(--tap); display: flex; align-items: center; }
+  .links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  a { flex: none; text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 8px 9px; border-radius: 99px; color: var(--mute); min-height: var(--tap); display: flex; align-items: center; }
   a:hover, a.on { background: var(--cream); color: var(--ink); }
   .chapters :global(.cta) { flex: none; padding: 8px 18px; font-size: 14px; }
   @media (min-width: 900px) { .chapters { position: sticky; top: 0; z-index: 5; } }
+  .chapters.top { position: sticky; top: 0; z-index: 5; }
   @media (max-width: 899px) { .chapters :global(.cta) { display: none; } }
 </style>

@@ -21,7 +21,7 @@ test.describe('share page', () => {
     expect(res?.headers()['x-robots-tag']).toContain('noindex');
     await expect(page).toHaveURL(new RegExp(`${SHARE}$`));
     await expect(page).toHaveTitle('Etched · Next round');
-    await expect(page.locator('h1')).toContainText('Etched is building AI compute systems');
+    await expect(page.locator('h1')).toContainText('Etched is rearchitecting the entire compute infrastructure');
     await expect(page.getByText('Preferred stock')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
     await expect(page.locator('.logo')).toHaveCount(0);
@@ -73,7 +73,7 @@ test.describe('share page', () => {
   test('a share domain serves only the page', async ({ request }) => {
     const home = await request.get('/', { headers: { host: 'share.localhost:4329' } });
     expect(home.status()).toBe(200);
-    expect(await home.text()).toContain('Etched is building AI compute systems');
+    expect(await home.text()).toContain('Etched is rearchitecting the entire compute infrastructure');
     expect((await request.get('/offerings/', { headers: { host: 'share.localhost:4329' } })).status()).toBe(404);
     expect((await request.get('/sign-in', { headers: { host: 'share.localhost:4329' } })).status()).toBe(404);
   });

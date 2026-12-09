@@ -15,11 +15,13 @@ import { formatDate } from '../../lib/format';
 import Cover from '../Cover.astro';
 import CTAButton from './CTAButton.astro';
 import Quote from './HeroQuote.astro';
+import InvestorLogos from './InvestorLogos.astro';
 interface Props { offer: Offer }
 const { offer } = Astro.props;
 const h = offer.content!.hero;
 const v = h.video;
 const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSeconds ? `&t=${v.startSeconds}s` : ''}`;
+const cta = !offer.content!.navAtTop;
 const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 ---
 <section class={v ? 'hero rows' : 'hero'}>
@@ -32,7 +34,7 @@ const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
       {!v && h.alert && (
         <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
       )}
-      {!v && <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>}
+      {!v && cta && <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>}
     </div>
     {v ? (
       <figure class="video" data-video={v.youtubeId} data-start={v.startSeconds ?? 0} data-title={v.title}>
@@ -46,7 +48,7 @@ const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
         <figcaption>{v.title}</figcaption>
       </figure>
     ) : (
-      <figure class="art" role="img" aria-label={h.illustrationLabel}><Cover slug={offer.slug} variant="hero" /></figure>
+      <figure class="art" {...(h.illustrationLabel ? { role: 'img', 'aria-label': h.illustrationLabel } : { 'aria-hidden': 'true' })}><Cover slug={offer.slug} variant="hero" /></figure>
     )}
   </div>
   {v && (
@@ -55,15 +57,24 @@ const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
       {h.alert && (
         <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
       )}
-      <div class="act">
-        {h.quote ? <Quote quote={h.quote} /> : <div />}
-        <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
-      </div>
+      {cta ? (
+        <div class="act">
+          {h.quote ? <Quote quote={h.quote} /> : <div />}
+          <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>
+        </div>
+      ) : h.quote && <div class="act solo"><Quote quote={h.quote} /></div>}
     </div>
   )}
-  <dl class="terms">
+  <dl class="terms" style={`--n: ${h.termStrip.length}`}>
     {h.termStrip.map((t) => <div><dt>{t.label}</dt><dd>{t.value}</dd></div>)}
   </dl>
+  {h.keyDates && (
+    <div class="dates" role="note" aria-labelledby="key-dates-h">
+      <b id="key-dates-h">{h.keyDates.title}</b>
+      <ol>{h.keyDates.items.map((d) => <li><span class="d">{d.date}</span> <span class="l">{d.label}</span></li>)}</ol>
+    </div>
+  )}
+  {h.investors && <InvestorLogos investors={h.investors} />}
 </section>
 <script>
   for (const fig of document.querySelectorAll<HTMLElement>('.hero figure[data-video]')) {
@@ -106,19 +117,28 @@ const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   figcaption { font-size: 14px; color: var(--mute); margin-top: 10px; }
   @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
   .art :global(svg) { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
-  .terms { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .terms { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .dates { max-width: var(--wrap); margin: 0 auto 28px; padding: 16px 20px; border: 1px solid var(--line); border-left: 4px solid var(--gold-deep); background: var(--card); display: flex; align-items: baseline; gap: 12px 28px; flex-wrap: wrap; }
+  .dates b { font-size: 15.5px; }
+  .dates ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 32px; }
+  .dates li { font-size: 15.5px; }
+  .dates .d { font-weight: 700; color: var(--gold); margin-right: 4px; }
+  @media (max-width: 600px) { .dates, .dates ol { flex-direction: column; gap: 8px; } }
   .terms div { padding: 18px 16px 24px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   dd { display: block; margin: 0; font: 700 clamp(24px, 2.8vw, 32px)/1.1 var(--font); letter-spacing: var(--track-head); white-space: nowrap; }
   dt { font-size: 14px; color: var(--mute); }
   /* With a video: headline beside the video, then the intro and the quote across the page. */
   .rows .hgrid { padding-bottom: clamp(16px, 2.5vw, 28px); }
   .below { max-width: var(--wrap); margin: 0 auto; padding-bottom: clamp(24px, 4vw, 40px); }
-  .intro .lede { margin: 0 0 14px; }
-  .intro.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); }
+  .intro .lede { margin: 0 0 10px; }
+  /* Newspaper columns: each paragraph follows straight on from the one above, so short ones leave no gaps. */
+  .intro.cols { column-count: 2; column-gap: clamp(20px, 4vw, 56px); }
+  .intro.cols .lede { break-inside: avoid; }
   .act { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
   .act .hcta { margin-top: 0; }
+  .act.solo { grid-template-columns: minmax(0, 1fr); max-width: 72ch; }
   @media (max-width: 760px) { .hgrid { grid-template-columns: minmax(0, 1fr); } .art { max-width: 440px; margin: 0 auto; } }
-  @media (max-width: 760px) { .intro.cols, .act { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .intro.cols { column-count: 1; } .act { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .video { max-width: 560px; margin: 0 auto; } }
-  @media (max-width: 600px) { .terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 600px) { .terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .terms div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 </style>

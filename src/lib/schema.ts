@@ -163,6 +163,17 @@ const ReadMore = z
     summary: z.string(),
     paragraphs: z.array(z.string()).default([]),
     bars: z.array(z.object({ label: z.string(), value: z.string(), pct: z.number().min(0).max(100) }).strict()).optional(),
+    /** Valuations on a log scale, grouped; see DotPlot.astro. */
+    dots: z
+      .object({
+        title: z.string().optional(),
+        subtitle: z.string().optional(),
+        minUsd: Usd,
+        maxUsd: Usd,
+        groups: z.array(z.object({ title: z.string(), items: z.array(z.object({ name: z.string(), note: z.string().optional(), valueUsd: Usd, value: z.string(), highlight: z.boolean().default(false) }).strict()).min(1) }).strict()).min(1),
+      })
+      .strict()
+      .optional(),
     caption: z.string().optional(),
   })
   .strict();
@@ -218,7 +229,24 @@ const FactsGridSection = z
     /** split: paragraphs left, facts right. wide: facts in a row of up to four, paragraphs below. */
     layout: z.enum(['split', 'wide']).default('split'),
     paragraphs: z.array(z.string()).default([]),
-    facts: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(8),
+    facts: z.array(z.object({ value: z.string(), label: z.string() }).strict()).max(8).default([]),
+    /** The layers the company builds, in tiers, listed top first as drawn; shown beside the paragraphs (split layout). See StackDiagram.astro. */
+    stack: z
+      .object({
+        title: z.string().optional(),
+        tiers: z.array(z.object({ name: z.string(), layers: z.array(z.object({ name: z.string(), note: z.string().optional() }).strict()).min(1) }).strict()).min(1).max(5),
+        caption: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+    /** Groups of named products shown side by side, e.g. general-purpose chips versus ASICs. highlight marks the offer's own. */
+    landscape: z
+      .object({
+        groups: z.array(z.object({ title: z.string(), subtitle: z.string().optional(), text: z.string().optional(), items: z.array(z.string()).min(1), highlight: z.array(z.string()).default([]) }).strict()).min(2).max(3),
+        caption: z.string().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -233,7 +261,15 @@ const ValuationSection = z
   })
   .strict();
 
-const TeamSection = z.object({ ...sectionBase, type: z.literal('team') }).strict();
+const TeamSection = z
+  .object({
+    ...sectionBase,
+    type: z.literal('team'),
+    /** Show only the first N people (e.g. the founders); the rest go under a "Read more" with its own lead-in. */
+    featured: z.number().int().min(1).optional(),
+    more: z.object({ summary: z.string(), lede: z.string().optional() }).strict().optional(),
+  })
+  .strict();
 
 /** The deal: how the access came about, the ownership chain (B8) and the fee options (B10). */
 const DealSection = z
@@ -257,6 +293,8 @@ const FeeOption = z
     /** Taken from the commitment for each year held, up to annualFeeYears. */
     annualFee: z.number().min(0).max(0.05).default(0),
     annualFeeYears: z.number().int().min(1).max(20).default(10),
+    /** All annualFeeYears of the annual fee are collected up front, so the fee no longer depends on years held. */
+    annualFeeUpfront: z.boolean().default(false),
     /** Taken from the commitment once. */
     oneTimeFee: z.number().min(0).max(0.2).default(0),
     /** Share of profit. */
@@ -281,7 +319,7 @@ const ReturnsSection = z
         sliderMaxUsd: Usd,
         defaultPreset: z.number().int().min(0).default(0),
         years: z.object({ default: z.number().int().min(1), max: z.number().int().min(1) }).strict(),
-        dilutionMax: z.number().min(0).max(0.6).default(0.5),
+        dilutionMax: z.number().min(0).max(0.95).default(0.5),
         investment: z.object({ default: Usd, min: Usd, step: Usd.default(50_000) }).strict(),
         options: z.array(FeeOption).length(2),
         note: z.string(),
@@ -372,7 +410,8 @@ export const Page = z
           })
           .strict()
           .optional(),
-        illustrationLabel: z.string(),
+        /** Screen-reader text for the cover illustration; without it the illustration is treated as decorative. */
+        illustrationLabel: z.string().optional(),
         /** Optional YouTube video shown in place of the cover illustration (click to play). */
         video: z
           .object({
@@ -382,9 +421,28 @@ export const Page = z
           })
           .strict()
           .optional(),
-        termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).length(4),
+        termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(4),
+        /** A looping row of existing investors under the key dates; logo is a file under public/, or none to show the name as text. */
+        investors: z
+          .object({
+            title: z.string().default('Existing investors'),
+            items: z.array(z.object({ name: z.string(), logo: z.string().regex(/^\/[\w\/.-]+\.(svg|png|webp)$/).optional(), /** Logo height relative to the others, for near-square marks. */ scale: z.number().min(0.5).max(2).optional() }).strict()).min(3).max(20),
+            note: z.string().optional(),
+          })
+          .strict()
+          .optional(),
+        /** A box under the term strip listing the deal's deadlines in order. */
+        keyDates: z
+          .object({
+            title: z.string().default('Key dates'),
+            items: z.array(z.object({ date: z.string(), label: z.string() }).strict()).min(1).max(5),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
+    /** Section nav at the very top of the page, pinned while scrolling, carrying the only interest button above the fold (no button in the hero). */
+    navAtTop: z.boolean().default(false),
     mobileBar: z.object({ title: z.string(), note: z.string().optional() }).strict(),
     interest: z.object({ offerLabel: z.string(), heading: z.string(), text: z.string(), questionsPlaceholder: z.string().optional() }).strict(),
     sections: z.array(Section).min(1),

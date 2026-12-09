@@ -1,0 +1,79 @@
+---
+/**
+ * Valuations on a log scale, one dot per company, grouped (e.g. incumbents, then startups). Each
+ * gridline is 10× the one before. The highlighted dot is the offer's own company. Values are
+ * labelled beside each dot, and a table carries the same figures for screen readers.
+ */
+interface Item { name: string; note?: string | undefined; valueUsd: number; value: string; highlight?: boolean | undefined }
+interface Props {
+  plot: { title?: string | undefined; subtitle?: string | undefined; minUsd: number; maxUsd: number; groups: { title: string; items: Item[] }[] };
+}
+const { plot } = Astro.props;
+const lo = Math.log10(plot.minUsd);
+const span = Math.log10(plot.maxUsd) - lo;
+const pos = (usd: number) => Math.max(0, Math.min(100, ((Math.log10(usd) - lo) / span) * 100));
+const fmt = (usd: number) => (usd >= 1e12 ? `$${+(usd / 1e12).toFixed(1)}T` : `$${+(usd / 1e9).toFixed(1)}B`);
+const ticks: number[] = [];
+for (let e = Math.ceil(lo); e <= lo + span + 1e-9; e++) ticks.push(10 ** e);
+---
+<figure class="dp">
+  {plot.title && <figcaption class="ttl"><b>{plot.title}</b>{plot.subtitle && <span>{plot.subtitle}</span>}</figcaption>}
+  <div class="grid" aria-hidden="true">
+    <div class="row axis">
+      <span></span>
+      <div class="plot">{ticks.map((t) => <span class="tick" style={`left:${pos(t)}%`}>{fmt(t)}</span>)}</div>
+    </div>
+    {plot.groups.map((g) => (
+      <>
+        <div class="row head"><span>{g.title}</span><div class="plot lines">{ticks.map((t) => <i style={`left:${pos(t)}%`}></i>)}</div></div>
+        {g.items.map((it) => (
+          <div class:list={['row', it.highlight && 'hl']} title={`${it.name}: ${it.value}${it.note ? ` (${it.note})` : ''}`}>
+            <span class="nm">{it.name}{it.note && <small>{it.note}</small>}</span>
+            <div class="plot lines">
+              {ticks.map((t) => <i style={`left:${pos(t)}%`}></i>)}
+              <span class="lead" style={`width:${pos(it.valueUsd)}%`}></span>
+              <span class="dot" style={`left:${pos(it.valueUsd)}%`}></span>
+              <span class="val" style={`left:${pos(it.valueUsd)}%`}>{it.value}</span>
+            </div>
+          </div>
+        ))}
+      </>
+    ))}
+  </div>
+  <div class="sr-only">
+    <table>
+      <caption>{plot.title ?? 'Valuations'}</caption>
+      {plot.groups.map((g) => (
+        <tbody>
+          <tr><th scope="rowgroup" colspan="2">{g.title}</th></tr>
+          {g.items.map((it) => <tr><th scope="row">{it.name}{it.note ? `, ${it.note}` : ''}</th><td>{it.value}</td></tr>)}
+        </tbody>
+      ))}
+    </table>
+  </div>
+</figure>
+<style>
+  .dp { margin: 18px 0 8px; }
+  .ttl { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+  .ttl b { font-size: 17px; }
+  .ttl span { font-size: 14px; color: var(--mute); }
+  .row { display: grid; grid-template-columns: minmax(104px, 28%) minmax(0, 1fr); align-items: center; min-height: 46px; }
+  .plot { position: relative; height: 100%; min-height: 46px; margin-right: 64px; }
+  .axis { min-height: 24px; }
+  .axis .plot { min-height: 24px; }
+  .tick { position: absolute; top: 2px; transform: translateX(-50%); font-size: 13px; color: var(--mute); }
+  .head { min-height: 40px; align-items: end; }
+  .head > span { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); padding-bottom: 4px; white-space: nowrap; }
+  .head .plot { min-height: 40px; }
+  .lines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .nm { font-size: 15px; line-height: 1.25; padding-right: 10px; }
+  .nm small { display: block; font-size: 13px; color: var(--mute); }
+  .lead { position: absolute; left: 0; top: 50%; border-top: 1.5px dotted var(--line); }
+  .dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: light-dark(#c6c0b4, #6b6359); box-shadow: 0 0 0 2px var(--card); }
+  .val { position: absolute; top: 50%; transform: translate(12px, -50%); font-size: 14.5px; white-space: nowrap; }
+  .hl .nm { font-weight: 700; }
+  .hl .dot { background: var(--gold); width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+  .hl .val { font-weight: 700; }
+  .row:not(.axis):not(.head):hover .nm { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); }
+  @media (max-width: 600px) { .head > span { grid-column: 1 / -1; white-space: normal; padding-top: 10px; } .head .plot { display: none; } .row { grid-template-columns: minmax(92px, 34%) minmax(0, 1fr); } .plot { margin-right: 52px; } .val { font-size: 13px; } .tick { font-size: 11.5px; } }
+</style>
