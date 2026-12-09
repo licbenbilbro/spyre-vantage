@@ -2,34 +2,41 @@
 /**
  * IF-1 to IF-10: the non-binding interest form. Right-side drawer (460px) on desktop, bottom
  * sheet below 600px. Native <dialog>: Esc closes, focus is trapped and returns to the trigger.
+ * guest: the unbranded share page. No sign-in, no saved record to reload, a firm field, a hidden
+ * honeypot field, and every piece of wording comes from the markup so the shared script names no one.
  */
 import type { Offer } from '../../lib/schema';
 import { amountBands, needsEligibility as eligibilityGate } from '../../lib/interest';
 import { getSite, fill } from '../../lib/site';
 import type { Viewer } from '../../lib/session';
 import CTAButton from './CTAButton.astro';
-interface Props { offer: Offer; viewer: Viewer }
-const { offer, viewer } = Astro.props;
+interface Props { offer: Offer; viewer?: Viewer; guest?: { followUp: string; fallbackContact: string } }
+const { offer, viewer, guest } = Astro.props;
 const site = getSite();
 const c = offer.content!;
 const bands = amountBands(offer);
 const ir = offer.facts.H1.value?.irEmail ?? site.investorRelationsEmail;
-const notice = fill(site.interestNotice, { vehicle: c.disclaimer.vehicle.replace(/^the /, '') });
+const notice = fill(guest ? site.shareInterestNotice : site.interestNotice, { vehicle: c.disclaimer.vehicle.replace(/^the /, '') });
 const needsEligibility = eligibilityGate(offer);
 const company = offer.facts.A1.value ?? '';
+const who = guest ? guest.followUp : 'a member of the Spyre team';
+const Who = who.charAt(0).toUpperCase() + who.slice(1);
+const thanksPrior = `We received your interest on {date} ({amount}). ${Who} will be in touch. You can update your response at any time.`;
 ---
-<dialog id="interest" class="drawer" aria-labelledby="interest-h" data-offer={offer.slug} data-ir={ir} data-label={c.interest.offerLabel}>
+<dialog id="interest" class="drawer" aria-labelledby="interest-h" data-offer={offer.slug} data-ir={guest ? guest.fallbackContact : ir} data-label={c.interest.offerLabel} data-mode={guest ? 'guest' : 'member'} data-thanks-prior={thanksPrior}>
   <div class="dlg">
     <div class="dh">
       <span class="eyebrow">{c.interest.offerLabel}</span>
       <h2 id="interest-h">Express soft interest</h2>
-      <p>Share your details and a member of the Spyre team will follow up with more information.</p>
+      <p>Share your details and {who} will follow up with more information.</p>
       <button type="button" class="x" data-close aria-label="Close">×</button>
     </div>
 
     <form class="db" id="interest-form" novalidate data-view="form">
-      <div class="fl"><label for="if-name">Full name</label><input type="text" id="if-name" name="name" autocomplete="name" required maxlength="120" value={viewer.fullName} /></div>
-      <div class="fl"><label for="if-email">Email address</label><input type="email" id="if-email" name="email" autocomplete="email" required maxlength="160" value={viewer.email} /></div>
+      <div class="fl"><label for="if-name">Full name</label><input type="text" id="if-name" name="name" autocomplete="name" required maxlength="120" value={viewer?.fullName ?? ''} /></div>
+      <div class="fl"><label for="if-email">Email address</label><input type="email" id="if-email" name="email" autocomplete="email" required maxlength="160" value={viewer?.email ?? ''} /></div>
+      {guest && <div class="fl"><label for="if-firm">Firm <span class="opt">(optional)</span></label><input type="text" id="if-firm" name="firm" autocomplete="organization" maxlength="120" /></div>}
+      {guest && <div class="hp" aria-hidden="true"><label for="if-website">Website</label><input type="text" id="if-website" name="website" tabindex="-1" autocomplete="off" /></div>}
       <fieldset class="fl">
         <legend>Potential investment amount</legend>
         <div class="amts">
@@ -52,12 +59,14 @@ const company = offer.facts.A1.value ?? '';
     <div class="thanks" data-view="thanks" hidden tabindex="-1">
       <div class="tick" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3L14 6" fill="none" stroke="#d7ba87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
       <h3>Thank you</h3>
-      <p id="if-thanks">We've received your interest in {company}. A member of the Spyre team will be in touch shortly.</p>
-      <button type="button" class="cta ghost" id="if-edit">Update my response</button>
+      <p id="if-thanks">We've received your interest in {company}. {Who} will be in touch shortly.</p>
+      <button type="button" class="cta ghost" id="if-edit">{guest ? 'Send another response' : 'Update my response'}</button>
     </div>
 
     <div class="db fb" data-view="fallback" hidden tabindex="-1">
-      <p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at <a href={ir.startsWith('[') ? undefined : `mailto:${ir}`}>{ir}</a>.</p>
+      {guest
+        ? <p><b>We couldn't send this from here.</b> Please copy your details below and send them to {guest.fallbackContact}.</p>
+        : <p><b>We couldn't send this from here.</b> Please copy your details below and email them to your Spyre contact at <a href={ir.startsWith('[') ? undefined : `mailto:${ir}`}>{ir}</a>.</p>}
       <textarea id="if-fallback" readonly aria-label="Your interest details"></textarea>
       <button type="button" class="cta" id="if-copy">Copy details</button>
       <button type="button" class="cta ghost" id="if-back">Back to the form</button>
@@ -73,7 +82,7 @@ const company = offer.facts.A1.value ?? '';
 </section>
 
 <script>
-  import { getInterest, submitInterest, InterestError } from '../../scripts/interest-client';
+  import { getInterest, submitInterest, submitGuestInterest, InterestError } from '../../scripts/interest-client';
   import type { InterestRecord } from '../../lib/interest';
   import { track } from '../../scripts/track';
 
@@ -82,7 +91,8 @@ const company = offer.facts.A1.value ?? '';
   const err = document.getElementById('if-error')!;
   const submit = document.getElementById('if-submit') as HTMLButtonElement;
   const q = document.getElementById('if-q') as HTMLTextAreaElement;
-  const { offer, ir, label } = dlg.dataset as Record<string, string>;
+  const { offer, ir, label, mode, thanksPrior } = dlg.dataset as Record<string, string>;
+  const isGuest = mode === 'guest';
   const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-open-interest]')];
   let prior: InterestRecord | null = null;
   let editing = false;
@@ -105,13 +115,14 @@ const company = offer.facts.A1.value ?? '';
     for (const b of buttons()) { b.textContent = 'Interest shared ✓'; b.classList.add('done'); }
     if (prior) {
       const d = new Date(prior.updatedAt);
-      document.getElementById('if-thanks')!.textContent =
-        `We received your interest on ${d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })} (${prior.amount}). A member of the Spyre team will be in touch. You can update your response at any time.`;
+      if (!isGuest) document.getElementById('if-thanks')!.textContent = thanksPrior!
+        .replace('{date}', d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }))
+        .replace('{amount}', prior.amount);
     }
   };
 
   // IF-8: the saved state shows on every button, including after reload.
-  getInterest(offer!).then((r) => { if (r) { prior = r; fillForm(r); markShared(); } });
+  if (!isGuest) getInterest(offer!).then((r) => { if (r) { prior = r; fillForm(r); markShared(); } });
 
   for (const b of buttons()) {
     b.addEventListener('click', () => {
@@ -146,6 +157,8 @@ const company = offer.facts.A1.value ?? '';
       amount: String(fd.get('amount') ?? ''),
       questions: String(fd.get('questions') ?? '').trim().slice(0, 600),
     };
+    const firm = String(fd.get('firm') ?? '').trim().slice(0, 120);
+    const website = String(fd.get('website') ?? '');
     const eligibility = form.querySelector<HTMLInputElement>('input[name="eligible"]');
     const bad = !rec.name ? 'Please enter your name.'
       : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email) ? 'Please enter a valid email address.'
@@ -156,7 +169,8 @@ const company = offer.facts.A1.value ?? '';
     submit.disabled = true;
     submit.textContent = 'Sending…';
     try {
-      const { record, updated } = await submitInterest({ ...rec, ...(eligibility ? { eligible: eligibility.checked } : {}) });
+      const elig = eligibility ? { eligible: eligibility.checked } : {};
+      const { record, updated } = isGuest ? await submitGuestInterest({ ...rec, ...elig, firm, website }) : await submitInterest({ ...rec, ...elig });
       prior = record;
       editing = false;
       markShared();
@@ -167,7 +181,7 @@ const company = offer.facts.A1.value ?? '';
       if (x instanceof InterestError && x.inline) { err.textContent = x.message; err.hidden = false; return; }
       console.error('[interest] submission failed after retry', x);
       (document.getElementById('if-fallback') as HTMLTextAreaElement).value =
-        `${label}: expression of interest\nName: ${rec.name}\nEmail: ${rec.email}\nPotential amount: ${rec.amount}${rec.questions ? `\nQuestions: ${rec.questions}` : ''}\n\nSend to: ${ir}`;
+        `${label}: expression of interest\nName: ${rec.name}\nEmail: ${rec.email}${firm ? `\nFirm: ${firm}` : ''}\nPotential amount: ${rec.amount}${rec.questions ? `\nQuestions: ${rec.questions}` : ''}\n\nSend to: ${ir}`;
       show('fallback');
     } finally {
       submit.disabled = false;
@@ -185,7 +199,7 @@ const company = offer.facts.A1.value ?? '';
   .intband .eyebrow { color: var(--gold-light); margin-bottom: 12px; }
   .intband :global(.cta:focus-visible) { outline-color: var(--gold-light); }
 
-  dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100%; max-height: none; width: min(460px, 100%); max-width: 100%; background: var(--bg); color: var(--ink); box-shadow: -20px 0 50px -20px #0008; }
+  dialog { border: 0; padding: 0; margin: 0 0 0 auto; overflow: hidden auto; overscroll-behavior: contain; height: 100%; max-height: none; width: min(460px, 100%); max-width: 100%; background: var(--bg); color: var(--ink); box-shadow: -20px 0 50px -20px #0008; }
   dialog::backdrop { background: #03020199; }
   dialog[open] { animation: slin 0.25s ease-out; }
   @keyframes slin { from { transform: translateX(40px); opacity: 0; } }
@@ -210,6 +224,7 @@ const company = offer.facts.A1.value ?? '';
   .amt input:checked + span { border-color: var(--ink); background: var(--cream); }
   .amt input:checked + span::before { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 6' fill='none' stroke='%23d9b47a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%; border-color: var(--black); }
   .amt input:focus-visible + span { outline: var(--focus); outline-offset: 2px; }
+  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .elig { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
   .elig input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--black); }
   .cnt { font-size: 12.5px; color: var(--mute); text-align: right; margin-top: 4px; }

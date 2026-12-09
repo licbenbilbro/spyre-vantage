@@ -3,13 +3,14 @@
 import type { Offer } from '../../lib/schema';
 import { getSite, fill } from '../../lib/site';
 import { inline } from '../../lib/inline';
-interface Props { offer: Offer }
-const { offer } = Astro.props;
+/** share: the unbranded share page, with its own disclaimer and no legal-text version line. */
+interface Props { offer: Offer; share?: boolean }
+const { offer, share = false } = Astro.props;
 const site = getSite();
 const d = offer.content!.disclaimer;
 const g4 = offer.facts.G4.value ?? {};
 const sources = offer.facts.G5.value ?? [];
-const text = fill(site.offerDisclaimer, {
+const text = fill(share ? site.shareDisclaimer : site.offerDisclaimer, {
   provider: d.provider,
   shortName: d.shortName,
   vehicle: d.vehicle,
@@ -33,7 +34,7 @@ const text = fill(site.offerDisclaimer, {
     </details>
     <details class="more" open>
       <summary>Important information</summary>
-      <div><p set:html={inline(text)} /><p class="ver">Legal text version {site.legalVersion}</p></div>
+      <div><p set:html={inline(text)} />{!share && <p class="ver">Legal text version {site.legalVersion}</p>}</div>
     </details>
   </div>
 </section>

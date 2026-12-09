@@ -22,6 +22,8 @@ export const Site = z
     footerDisclaimer: z.string(),
     interestNotice: z.string(),
     offerDisclaimer: z.string(),
+    shareDisclaimer: z.string(),
+    shareInterestNotice: z.string(),
     nav: z.array(z.object({ label: z.string(), href: z.string(), key: z.string() }).strict()),
   })
   .strict();

@@ -17,6 +17,20 @@ export interface InterestSave {
   userAgent: string;
 }
 
+/** Interest from the share page, where the visitor is not signed in. */
+export interface GuestInterestSave {
+  offer: string;
+  name: string;
+  email: string;
+  firm: string;
+  amount: string;
+  questions: string;
+  legalVersion: string;
+  userAgent: string;
+  /** One-way hash of the network address, for the rate limit. */
+  client: string | null;
+}
+
 export interface InterestExportRow {
   submittedAt: string;
   updatedAt: string;
@@ -27,6 +41,8 @@ export interface InterestExportRow {
   amount: string;
   questions: string;
   legalVersion: string;
+  /** "member" (signed in) or "share page". */
+  source: string;
 }
 
 /** What was typed on the sign-in form. email is the lower-cased address when it is valid, else null. */
@@ -80,6 +96,8 @@ export interface Backend {
   getInterest(viewer: Viewer, offer: string): Promise<InterestRecord | null>;
   /** IF-9: one record per member and offer; an update overwrites it and keeps a history row. */
   saveInterest(viewer: Viewer, input: InterestSave): Promise<{ record: InterestRecord; updated: boolean }>;
+  /** Share page: one row per submission, rate-limited by network address, email and offer. */
+  saveGuestInterest(input: GuestInterestSave): Promise<{ submittedAt: string }>;
   recordEvents(viewer: Viewer, events: EventInput[]): Promise<void>;
   logPageView(viewer: Viewer, offer: string): Promise<void>;
   /** IF-14: staff only, and logged (CS-9). */

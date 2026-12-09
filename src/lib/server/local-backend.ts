@@ -17,7 +17,7 @@ import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -26,6 +26,7 @@ interface StoredInterest extends InterestRecord {
 
 const store = {
   interest: new Map<string, StoredInterest>(),
+  guests: [] as (GuestInterestSave & { submittedAt: string; at: number })[],
   events: [] as (EventInput & { memberId: string; staff: boolean })[],
   audit: [] as { memberId: string; action: string; offer: string; at: number }[],
   signIns: [] as { entered: string; email: string | null; outcome: string; at: number }[],
@@ -180,6 +181,17 @@ export class LocalBackend implements Backend {
     return { record, updated: !!prior };
   }
 
+  async saveGuestInterest(input: GuestInterestSave) {
+    const since = Date.now() - ONE_HOUR;
+    const recent = store.guests.filter((g) => g.at > since);
+    if ((input.client && recent.filter((g) => g.client === input.client).length >= 5) || recent.filter((g) => g.email.toLowerCase() === input.email.toLowerCase()).length >= 3) {
+      throw new RateLimitedError();
+    }
+    const submittedAt = new Date().toISOString();
+    store.guests.push({ ...input, submittedAt, at: Date.now() });
+    return { submittedAt };
+  }
+
   async recordEvents(viewer: Viewer, events: EventInput[]) {
     store.events.push(...events.map((e) => ({ ...e, memberId: viewer.memberId, staff: viewer.role === 'staff' })));
     if (store.events.length > 5000) store.events.splice(0, store.events.length - 5000);
@@ -193,9 +205,11 @@ export class LocalBackend implements Backend {
   async exportInterest(viewer: Viewer, offer: string): Promise<InterestExportRow[]> {
     if (viewer.role !== 'staff') throw new Error('forbidden');
     store.audit.push({ memberId: viewer.memberId, action: 'admin_export', offer, at: Date.now() });
+    const guests: InterestExportRow[] = store.guests
+      .filter((g) => g.offer === offer)
+      .map((g) => ({ submittedAt: g.submittedAt, updatedAt: g.submittedAt, memberId: '', name: g.name, email: g.email, firm: g.firm, amount: g.amount, questions: g.questions, legalVersion: g.legalVersion, source: 'share page' }));
     return [...store.interest.values()]
       .filter((r) => r.offer === offer)
-      .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
       .map((r) => ({
         submittedAt: r.submittedAt,
         updatedAt: r.updatedAt,
@@ -206,7 +220,10 @@ export class LocalBackend implements Backend {
         amount: r.amount,
         questions: r.questions,
         legalVersion: r.legalVersion,
-      }));
+        source: 'member',
+      }))
+      .concat(guests)
+      .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
   }
 
   /** Test helper: events this stand-in member has sent (served only by the stand-in at /api/events). */

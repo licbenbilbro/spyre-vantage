@@ -116,7 +116,7 @@ const hasTarget = rounds.some((r) => r.target);
         </svg>
       );
     })}
-    <table class="sr-only">
+    <div class="sr-only"><table>
       <caption>Valuation by round</caption>
       <thead><tr><th scope="col">Round</th><th scope="col">Date</th><th scope="col">Valuation</th><th scope="col">Months since the previous round</th></tr></thead>
       <tbody>
@@ -124,7 +124,7 @@ const hasTarget = rounds.some((r) => r.target);
           <tr><th scope="row">{r.label}</th><td>{monthName(r.date)}</td><td>{fmt(r.valueUsd)}</td><td>{i ? monthIndex(r.date) - monthIndex(rounds[i - 1]!.date) : '—'}</td></tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   </figure>
 )}
 <style>

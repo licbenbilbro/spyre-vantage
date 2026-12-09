@@ -1,0 +1,60 @@
+---
+/**
+ * /s/{token}: the unbranded share page. One offer, no sign-in, no Spyre names, and the soft-interest
+ * form posting to /api/guest-interest. The token comes from SHARE_LINKS; a share domain (SHARE_HOSTS)
+ * serves the same page at its home page. Unknown tokens get a plain 404. No engagement tracking.
+ */
+import Bare from '../../layouts/Bare.astro';
+import Hero from '../../components/offer/Hero.astro';
+import ChapterBar from '../../components/offer/ChapterBar.astro';
+import ProblemSection from '../../components/offer/ProblemSection.astro';
+import HowItWorksSection from '../../components/offer/HowItWorksSection.astro';
+import EvidenceSection from '../../components/offer/EvidenceSection.astro';
+import TeamSection from '../../components/offer/TeamSection.astro';
+import ReturnsSection from '../../components/offer/ReturnsSection.astro';
+import MilestonesSection from '../../components/offer/MilestonesSection.astro';
+import RisksSection from '../../components/offer/RisksSection.astro';
+import TermsSection from '../../components/offer/TermsSection.astro';
+import OtherSections from '../../components/offer/OtherSections.astro';
+import InterestDrawer from '../../components/offer/InterestDrawer.astro';
+import MobileBar from '../../components/offer/MobileBar.astro';
+import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.astro';
+import { sharedOffer, slugForHost, slugForToken } from '../../lib/share';
+
+export const prerender = false;
+
+const slug = Astro.params.token === '_host' ? slugForHost(Astro.request.headers.get('host')) : slugForToken(Astro.params.token);
+const offer = await sharedOffer(slug);
+if (!offer) {
+  return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('cache-control', 'private, no-store');
+const c = offer.content!;
+---
+<Bare title={offer.share.title} bodyClass="has-mbar">
+  <main id="main" data-offer-page={offer.slug}>
+    <Hero offer={offer} />
+    <ChapterBar sections={c.sections} />
+    {c.sections.map((s) => {
+      switch (s.type) {
+        case 'problem': return <ProblemSection section={s} />;
+        case 'howItWorks': return <HowItWorksSection section={s} />;
+        case 'evidence': return <EvidenceSection section={s} />;
+        case 'team': return <TeamSection section={s} offer={offer} />;
+        case 'returns': return <ReturnsSection section={s} offer={offer} />;
+        case 'milestones': return <MilestonesSection section={s} offer={offer} />;
+        case 'risks': return <RisksSection section={s} offer={offer} />;
+        case 'terms': return <TermsSection section={s} offer={offer} />;
+        default: return <OtherSections section={s} offer={offer} />;
+      }
+    })}
+    <InterestDrawer offer={offer} guest={{ followUp: offer.share.followUp, fallbackContact: offer.share.fallbackContact }} />
+    <SourcesAndDisclaimer offer={offer} share />
+  </main>
+  <footer class="sfoot"><div class="wrap">{c.footerNote}</div></footer>
+  <MobileBar offer={offer} />
+</Bare>
+<style>
+  .sfoot { background: var(--black); color: var(--on-black-mute); font-size: 13px; letter-spacing: 0.06em; padding: 28px 0; }
+</style>

@@ -49,7 +49,7 @@ const fmt = (usd: number) => `$${+(usd / 1e9).toFixed(usd < 1e9 ? 2 : 1)}B`;
       </div>
       <div class="labels" aria-hidden="true">{rounds.map((r) => <span>{r.label}{r.sublabel && <small>{r.sublabel}</small>}</span>)}</div>
       {s.entry && <p class="entry">{s.entry.label}: <b>{fmt(s.entry.valueUsd)}</b></p>}
-      <table class="sr-only"><caption>Valuation by round</caption><tbody>{rounds.map((r) => <tr><th scope="row">{r.label}</th><td>{fmt(r.valueUsd)}</td></tr>)}</tbody></table>
+      <div class="sr-only"><table><caption>Valuation by round</caption><tbody>{rounds.map((r) => <tr><th scope="row">{r.label}</th><td>{fmt(r.valueUsd)}</td></tr>)}</tbody></table></div>
     </figure>
   )}
   {s.type === 'eligibility' && (

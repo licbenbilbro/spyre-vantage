@@ -17,6 +17,8 @@
 # Dec 2026" (v5, Rebecca Zhang, Dec 6, 2026), source s16. It also fills E2 and updates E3.
 #
 # Dec 8, 2026: Spyre confirmed Option 1 has no carry (Ben).
+# Dec 8, 2026: security is preferred stock (Ben; first noted as common, corrected the same day). Unbranded share page added (share block at the end); the
+# sponsor stays unnamed until an interested party is identified.
 slug: etched
 draft: false
 page: true
@@ -57,7 +59,7 @@ facts:
     value: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor"
     source: provided
     ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026 (round size)"
-  B3: { source: missing, note: "Share class not stated" }
+  B3: { value: "Preferred stock", source: provided, ref: "Spyre, Dec 8, 2026 (Ben)", note: "Series and number of shares not stated" }
   B4: { source: missing, note: "Not given" }
   B5: { value: { usd: 40000000000, basis: pre, display: "$40B pre-money (being finalized)" }, source: provided, ref: "Sponsor's note, Dec 2026" }
   B6:
@@ -222,7 +224,7 @@ facts:
 content:
   hero:
     dealLabel: "Primary round SPV · AI infrastructure"
-    headline: "Etched is building AI compute systems to rival Nvidia, and its next round is open to us"
+    headline: "Etched is building AI compute systems to rival Nvidia, and the next round is open to you."
     lede: "As AI use grows, more and more computing goes to running trained models, which is called inference. Etched builds complete compute systems for it: its own chips, the racks they sit in, and the software, designed together. It is already shipping to customers, has signed more than $1 billion in contracts, and its valuation has doubled at each round this year.\n\nA long-time investor is taking up to $100 million of Etched's next round, above its pro-rata, at a $40 billion pre-money valuation, and is sharing this opportunity with new and existing investors through its SPV."
     ctaNote: "Non-binding · Receive an invitation to the investor Q&A"
     quote:
@@ -265,6 +267,7 @@ content:
         - { term: "Company", detail: "Etched, San Jose, California (founded 2022)", facts: [A1, C1] }
         - { term: "Round", detail: "Next equity financing of about $500M in total; preempted by Khosla Ventures, per the sponsor; lead described as a Tier I+ investor", facts: [B2] }
         - { term: "Valuation", detail: "$40B pre-money (being finalized)", facts: [B5] }
+        - { term: "Security", detail: "Preferred stock", facts: [B3] }
         - { term: "Allocation", detail: "Up to $100M, above the sponsor’s pro-rata", facts: [B7] }
         - { term: "Vehicle", detail: "SPV run by the GP of a long-time Etched investor", facts: [B8, B9] }
         - { term: "Fees, option 1", detail: "2% administrative fee; 1% annual management fee capped at 5 years (reduced by 1% for checks above $10M); no carry", facts: [B10] }
@@ -461,3 +464,19 @@ content:
     infoFrom: "the sponsor, company statements and public sources"
 
   footerNote: "CONFIDENTIAL · Spyre Vantage Club"
+
+# The unbranded share page for associated broker-dealers (Dec 8, 2026). Spyre confirmed the audience and
+# that sharing it this way is allowed. Link token: SHARE_LINKS on the host, never in this file.
+share:
+  title: "Etched · Next round"
+  followUp: "our team"
+  fallbackContact: "the person who shared this page with you"
+  footerNote: "CONFIDENTIAL"
+  compensation: "The sponsor will receive fees and carried interest, and any other compensation will be disclosed in the offering documents."
+  omit: ["Spyre vehicle"]
+  replace:
+    - { find: "Spyre has partnered with the general partner of a long-time Etched investor.", with: "This opportunity comes through the general partner of a long-time Etched investor." }
+    - { find: "Source: Spyre research, Dec 2026.", with: "Source: competitive landscape research, Dec 2026." }
+    - { find: "Spyre research: Etched Competitive Landscape", with: "Research note: Etched Competitive Landscape" }
+    - { find: ", supplied by Spyre, Dec 2026", with: ", Dec 2026" }
+    - { find: "Spyre investors", with: "Investors" }

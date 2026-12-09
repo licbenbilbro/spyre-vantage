@@ -11,7 +11,7 @@ export default defineConfig({
     command: 'node dist/server/entry.mjs',
     url: 'http://localhost:4329/sign-in',
     reuseExistingServer: !process.env.CI,
-    env: { HOST: '127.0.0.1', PORT: '4329', VANTAGE_STANDIN: '1', SUPABASE_URL: '', SUPABASE_ANON_KEY: '', RESEND_API_KEY: '' },
+    env: { HOST: '127.0.0.1', PORT: '4329', VANTAGE_STANDIN: '1', SUPABASE_URL: '', SUPABASE_ANON_KEY: '', RESEND_API_KEY: '', SHARE_LINKS: 'etched:e2e-share-token-0123456789', SHARE_HOSTS: 'share.localhost=etched' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },

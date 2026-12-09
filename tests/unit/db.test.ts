@@ -296,3 +296,43 @@ describe('staff allowlist (Dec 8, 2026)', () => {
     expect(await db.query(`insert into public.staff_allowlist (email) values ('Mixed@Example.com')`).catch((e: Error) => e.message)).toMatch(/check constraint/);
   });
 });
+
+describe('share page interest (Dec 8, 2026)', () => {
+  const guest = (email: string, client: string | null = 'abcdef0123456789', offer = 'etched') =>
+    as(null, () => db.query<{ t: string }>(
+      `select public.submit_guest_interest($1, 'Jordan Broker', $2, 'Example Securities', '$1M – $5M', '', '2026-12-08', 'test', $3) as t`,
+      [offer, email, client],
+    ));
+
+  it('anyone can submit without signing in, and staff see it in the export', async () => {
+    expect((await guest('jordan@example.com')).rows[0]!.t).toBeTruthy();
+    const rows = (await as(STAFF, () => db.query<{ email: string; source: string; member_id: string | null; firm: string }>(`select * from public.export_interest('etched')`))).rows;
+    const g = rows.find((r) => r.email === 'jordan@example.com')!;
+    expect(g.source).toBe('share page');
+    expect(g.member_id).toBeNull();
+    expect(g.firm).toBe('Example Securities');
+  });
+
+  it('nobody but staff can read it, and nobody can write it directly', async () => {
+    expect(await as(null, () => db.query(`select 1 from public.guest_interest`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect((await as(ALEX, () => db.query(`select 1 from public.guest_interest`))).rows).toHaveLength(0);
+    expect((await as(STAFF, () => db.query(`select 1 from public.guest_interest`))).rows.length).toBeGreaterThan(0);
+    expect(await as(null, () => db.query(`insert into public.guest_interest (offer_slug, name, email, amount_band, legal_version) values ('etched', 'x', 'x@example.com', 'x', 'x')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`select * from public.export_interest('etched')`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+    expect(await as(null, () => db.query(`select * from public.export_interest('etched')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+  });
+
+  it('rate-limits by email and by network address', async () => {
+    await guest('repeat@example.com', 'aaaaaaaaaaaaaaaa');
+    await guest('repeat@example.com', 'bbbbbbbbbbbbbbbb');
+    await guest('repeat@example.com', 'cccccccccccccccc');
+    expect(await guest('repeat@example.com', 'dddddddddddddddd').catch((e: Error) => e.message)).toMatch(/rate_limited/);
+    for (let i = 0; i < 5; i++) await guest(`p${i}@example.com`, '1111111111111111');
+    expect(await guest('p9@example.com', '1111111111111111').catch((e: Error) => e.message)).toMatch(/rate_limited/);
+  });
+
+  it('rejects bad values', async () => {
+    expect(await guest('bad@example.com', null, 'Not A Slug').catch((e: Error) => e.message)).toMatch(/check constraint/);
+    expect(await guest('bad@example.com', 'not-hex').catch((e: Error) => e.message)).toMatch(/check constraint/);
+  });
+});

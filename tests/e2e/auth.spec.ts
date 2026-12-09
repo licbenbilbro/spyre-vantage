@@ -107,7 +107,7 @@ test.describe('Etched page draft (staff)', () => {
     const chart = page.locator('section#valuation .vt svg:visible');
     await expect(chart.locator('.pt')).toHaveCount(5);
     await expect(chart.locator('.gap text')).toHaveText(page.viewportSize()!.width > 640 ? ['18 months', '6 months', '1 month', '5 months'] : ['18 mo', '6 mo', '1 mo', '5 mo']);
-    await expect(page.locator('section#valuation table.sr-only tbody tr')).toHaveCount(5);
+    await expect(page.locator('section#valuation .sr-only table tbody tr')).toHaveCount(5);
   });
 
   test('the Competition section introduces the key points, with the detail in Read more', async ({ page }) => {

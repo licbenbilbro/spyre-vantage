@@ -416,6 +416,25 @@ export const Tags = z
   })
   .strict();
 
+/**
+ * The unbranded share page (/s/{token}, or a share domain's home page). The link token lives in
+ * the host's SHARE_LINKS setting, not here. Every string on the page goes through replace, then
+ * array items carrying any omit string are dropped; the e2e test fails if "Spyre" is left anywhere.
+ */
+export const Share = z
+  .object({
+    title: z.string(),
+    replace: z.array(z.object({ find: z.string().min(1), with: z.string() }).strict()).default([]),
+    omit: z.array(z.string().min(1)).default([]),
+    compensation: z.string(),
+    footerNote: z.string(),
+    /** Who the interest form says will follow up, and where to send details if it fails. */
+    followUp: z.string(),
+    fallbackContact: z.string(),
+  })
+  .strict();
+export type Share = z.infer<typeof Share>;
+
 export const Offer = z
   .object({
     slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -433,6 +452,7 @@ export const Offer = z
     tags: Tags.partial().optional(),
     facts: Facts,
     content: Page.optional(),
+    share: Share.optional(),
   })
   .strict();
 export type Offer = z.infer<typeof Offer>;

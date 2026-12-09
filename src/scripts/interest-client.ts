@@ -63,3 +63,34 @@ export async function submitInterest(rec: InterestPayload): Promise<{ record: In
     return attempt(rec);
   }
 }
+
+/** The share page (no sign-in): posts to /api/guest-interest. website is the hidden honeypot field. */
+export async function submitGuestInterest(rec: InterestPayload & { firm: string; website: string }): Promise<{ record: InterestRecord; updated: boolean }> {
+  const once = async () => {
+    let res: Response;
+    try {
+      res = await fetch(failMode() ? '/api/guest-interest?fail=1' : '/api/guest-interest', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(rec),
+        credentials: 'omit',
+      });
+    } catch {
+      throw new InterestError('Network error', 0, false);
+    }
+    const body = (await res.json().catch(() => ({}))) as { submittedAt?: string; error?: string };
+    if (res.ok) {
+      const at = body.submittedAt ?? new Date().toISOString();
+      return { record: { offer: rec.offer, name: rec.name, email: rec.email, amount: rec.amount, questions: rec.questions, submittedAt: at, updatedAt: at, legalVersion: '' }, updated: false };
+    }
+    if (res.status === 400 || res.status === 429) throw new InterestError(body.error ?? 'Please check the form.', res.status, true);
+    throw new InterestError(body.error ?? `HTTP ${res.status}`, res.status, false);
+  };
+  try {
+    return await once();
+  } catch (e) {
+    if (e instanceof InterestError && (e.inline || e.status === 404)) throw e;
+    await wait(600);
+    return once();
+  }
+}

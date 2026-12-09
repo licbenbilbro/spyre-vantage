@@ -18,8 +18,8 @@ export const GET: APIRoute = async ({ locals, params }) => {
     return new Response('Export failed', { status: 503 });
   }
   const csv = toCsv(
-    ['Submitted', 'Updated', 'Name', 'Email', 'Firm', 'Potential amount', 'Questions', 'Legal text version', 'Member ID'],
-    rows.map((r) => [r.submittedAt, r.updatedAt, r.name, r.email, r.firm, r.amount, r.questions, r.legalVersion, r.memberId]),
+    ['Submitted', 'Updated', 'Name', 'Email', 'Firm', 'Potential amount', 'Questions', 'Legal text version', 'Source', 'Member ID'],
+    rows.map((r) => [r.submittedAt, r.updatedAt, r.name, r.email, r.firm, r.amount, r.questions, r.legalVersion, r.source, r.memberId]),
   );
   const stamp = new Date().toISOString().slice(0, 10);
   return new Response(csv, {

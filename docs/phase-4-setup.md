@@ -72,6 +72,34 @@ Until this is done, interest is still saved and visible in the admin export; the
 3. **Deployment protection.** Leave Vercel Authentication on for Preview deployments, so pull-request previews are visible only to the Vercel team as well as being behind member sign-in.
 4. **Check after the first deploy:** opening any page signed out goes to /sign-in; your invite link signs you in; `/admin` works for staff; a test interest submission appears in the CSV and (once Resend is set up) in your inbox.
 
+## 5. Share page (unbranded, no sign-in)
+
+An offer with a `share` block in its YAML (Etched, Dec 8, 2026) can be shown on one unbranded page
+with the soft-interest form and no sign-in, for a small, known audience (Spyre confirmed the Etched
+audience and that this is allowed).
+
+1. Supabase SQL editor: run `20261211000000_guest_interest.sql` (once).
+2. Vercel → Settings → Environment Variables (Production): `SHARE_LINKS` = `etched:{token}`, with a
+   random token of 16 or more characters (see `.env.example`). Redeploy. The page is then
+   `https://{site}/s/{token}`. To retire a link, change or remove the token and redeploy.
+3. Own domain (optional): add the domain to the Vercel project, then `SHARE_HOSTS` =
+   `{domain}=etched`. That domain serves only the share page and its form; every other path is 404.
+   Etched uses **etchedinvestment.com**: Vercel → Settings → Domains, add `etchedinvestment.com` and
+   `www.etchedinvestment.com`; set the DNS records Vercel shows at the domain's registrar; then
+   `SHARE_HOSTS` = `etchedinvestment.com=etched,www.etchedinvestment.com=etched` and redeploy.
+
+Interest from the share page lands in `guest_interest` and comes out in the same staff CSV
+(`/admin/interest/etched.csv`) with Source "share page" and the visitor's firm. Visitors get no
+email; staff get one only when `INTEREST_NOTIFY_TO` and Resend are set. Limits: 5 submissions per
+network address and 3 per email address an hour, 300 per offer a day. A hidden honeypot field drops
+simple bots. The page is noindex, sends no engagement events and shows no legal-text version.
+
+What changes on the page is set in the offer's `share` block: `replace` (find and replace on every
+string), `omit` (drop list items such as the "Spyre vehicle" terms row), `compensation`,
+`footerNote`, `followUp` and `fallbackContact`. The disclaimer comes from `shareDisclaimer` in
+`content/site.yaml` (counsel to approve). A test fails if "Spyre" appears anywhere the page sends,
+scripts and styles included.
+
 ## What each piece does
 
 | Piece | Where |

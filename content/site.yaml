@@ -69,6 +69,29 @@ offerDisclaimer: >-
   consult their own advisors. Securities offered through {brokerDealer}, member FINRA/SIPC. Vehicles managed by
   {manager}. This page may not be reproduced or distributed without {shortName}'s prior written consent.
 
+# The unbranded share page (/s/{token}): no company names, no broker-dealer or manager placeholders.
+# Same wording as offerDisclaimer otherwise; counsel to approve before the link goes out.
+shareDisclaimer: >-
+  This page is provided on a confidential basis, for discussion purposes only, to persons reasonably believed to
+  be accredited investors. It is not an offer to sell, or a solicitation of an offer to buy, any security{extraOffer}.
+  Any offer will be made only through {vehicle}'s definitive offering and subscription documents, which contain
+  additional information, including risk factors, fees, expenses and conflicts of interest, and which control in
+  the event of any inconsistency.{extraRisk} Interests have not been registered under the Securities Act of 1933
+  or any state securities laws, are offered in reliance on exemptions from registration, and are subject to
+  restrictions on transfer. An investment is speculative and illiquid, involves a high degree of risk, and is
+  suitable only for investors who can bear the loss of their entire investment. This page contains
+  forward-looking statements, including {forwardLooking}, that rest on assumptions which may prove incorrect;
+  illustrative returns are not projections or guarantees, and actual results may differ materially. Returns are
+  shown gross of fees, carried interest and expenses unless noted. {compensation} Information about {company} and
+  third parties comes from {infoFrom} believed to be reliable but has not been independently verified, and no
+  representation is made as to its accuracy or completeness. Nothing herein is investment, legal, tax or
+  accounting advice; prospective investors should consult their own advisors. This page may not be reproduced or
+  distributed without prior written consent.
+
+shareInterestNotice: >-
+  Indicating interest is non-binding and is not an offer, or a commitment, to invest. Your details are used only
+  to follow up on this opportunity. Any investment is made solely through the {vehicle}'s offering documents.
+
 nav:
   - { label: "Offerings", href: "/offerings", key: "offerings" }
   - { label: "My investments", href: "/investments", key: "investments" }

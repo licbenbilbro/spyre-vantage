@@ -1,0 +1,25 @@
+---
+/** The unbranded share page's shell: no header, logo, site name or favicon. */
+import '../styles/global.css';
+interface Props { title: string; bodyClass?: string }
+const { title, bodyClass } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  .skip { position: absolute; left: 8px; top: -60px; background: var(--black); color: #fff; padding: 10px 14px; z-index: 50; }
+  .skip:focus { top: 8px; }
+</style>

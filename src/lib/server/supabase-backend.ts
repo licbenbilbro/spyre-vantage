@@ -11,7 +11,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -191,6 +191,25 @@ export class SupabaseBackend implements Backend {
     return { record: toRecord(result.record), updated: result.updated };
   }
 
+  async saveGuestInterest(input: GuestInterestSave) {
+    const { data, error } = await this.sb.rpc('submit_guest_interest', {
+      p_offer: input.offer,
+      p_name: input.name,
+      p_email: input.email,
+      p_firm: input.firm,
+      p_amount: input.amount,
+      p_questions: input.questions,
+      p_legal_version: input.legalVersion,
+      p_user_agent: input.userAgent,
+      p_client: input.client,
+    });
+    if (error) {
+      if (error.message.includes('rate_limited')) throw new RateLimitedError();
+      throw new Error(`submit_guest_interest failed: ${error.message}`);
+    }
+    return { submittedAt: String(data) };
+  }
+
   async recordEvents(_viewer: Viewer, events: EventInput[]) {
     const { error } = await this.sb.rpc('record_events', { p_events: events });
     if (error) throw new Error(`record_events failed: ${error.message}`);
@@ -214,6 +233,7 @@ export class SupabaseBackend implements Backend {
       amount: r.amount_band ?? '',
       questions: r.questions ?? '',
       legalVersion: r.legal_version ?? '',
+      source: r.source ?? 'member',
     }));
   }
 }
