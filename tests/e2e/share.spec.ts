@@ -64,6 +64,16 @@ test.describe('share page', () => {
     expect(csv).toContain('gate.visitor@example.com');
     expect((await staff.request.get('/admin/share-access/adventris.csv')).status()).toBe(404);
     expect(await (await staff.request.get('/admin')).text()).toContain('share page emails (CSV)');
+
+    // Who has looked: both share-page openings (entry and reload), and a members-site view.
+    await staff.request.get('/offerings/etched/');
+    const views = await (await staff.request.get('/admin/page-views/etched.csv')).text();
+    expect(views.split('\r\n')[0]).toContain('"Email","Where","Role","Views","First view","Last view"');
+    const line = views.split('\r\n').find((l) => l.startsWith('"gate.visitor@example.com"'))!;
+    expect(line).toContain('"share page"');
+    expect(Number(line.split(',')[3]!.replace(/"/g, ''))).toBeGreaterThanOrEqual(2);
+    expect(views).toContain('"members site"');
+    expect(await (await staff.request.get('/admin')).text()).toContain('page views (CSV)');
     await staff.close();
   });
 

@@ -23,6 +23,7 @@ import SourcesAndDisclaimer from '../../components/offer/SourcesAndDisclaimer.as
 import ShareGate from '../../components/offer/ShareGate.astro';
 import { sharedOffer, slugForHost, slugForToken } from '../../lib/share';
 import { accessEmail } from '../../lib/server/share-gate';
+import { clientHash } from '../../lib/server/sign-in';
 
 export const prerender = false;
 
@@ -37,6 +38,8 @@ const c = offer.content!;
 const gate = offer.share.gate;
 const entered = gate ? await accessEmail(Astro.cookies, offer.slug) : null;
 const gateError = Astro.url.searchParams.get('gate');
+// Who has looked: each opening by a let-in browser is logged against the address it entered.
+if (entered) await Astro.locals.backend.logShareView({ offer: offer.slug, email: entered, client: await clientHash(Astro) }).catch(() => {});
 ---
 {gate && !entered ? (
 <Bare title={offer.share.title} referrer="same-origin">

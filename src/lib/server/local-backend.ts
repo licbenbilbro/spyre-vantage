@@ -17,7 +17,7 @@ import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -29,7 +29,8 @@ const store = {
   guests: [] as (GuestInterestSave & { submittedAt: string; at: number })[],
   access: [] as (ShareAccessSave & { at: number })[],
   events: [] as (EventInput & { memberId: string; staff: boolean })[],
-  audit: [] as { memberId: string; action: string; offer: string; at: number }[],
+  audit: [] as { memberId: string; action: string; offer: string; at: number; email?: string; role?: string }[],
+  views: [] as { offer: string; email: string; client: string | null; at: number }[],
   signIns: [] as { entered: string; email: string | null; outcome: string; at: number }[],
   tokens: new Map<string, { email: string; at: number }>(),
   joined: new Map<string, { confirmedAt: number; termsVersion: string | null; termsAt: number | null }>(),
@@ -214,13 +215,38 @@ export class LocalBackend implements Backend {
     return [...byEmail.values()];
   }
 
+  async logShareView(input: { offer: string; email: string; client: string | null }) {
+    const since = Date.now() - ONE_HOUR;
+    if (input.client && store.views.filter((v) => v.at > since && v.client === input.client).length >= 120) return;
+    store.views.push({ ...input, email: input.email.trim().toLowerCase(), at: Date.now() });
+  }
+
+  async exportPageViews(viewer: Viewer, offer: string): Promise<PageViewRow[]> {
+    if (viewer.role !== 'staff') throw new Error('forbidden');
+    const rows = new Map<string, PageViewRow>();
+    const add = (email: string, source: string, role: string, at: number) => {
+      const iso = new Date(at).toISOString();
+      const k = `${source}|${email}`;
+      const r = rows.get(k);
+      if (r) {
+        r.views++;
+        if (iso < r.firstView) r.firstView = iso;
+        if (iso > r.lastView) r.lastView = iso;
+      } else rows.set(k, { email, source, role, views: 1, firstView: iso, lastView: iso });
+    };
+    for (const a of store.audit) if (a.action === 'page_view' && a.offer === offer && a.email) add(a.email, 'members site', a.role ?? 'member', a.at);
+    for (const v of store.views) if (v.offer === offer) add(v.email, 'share page', '', v.at);
+    store.audit.push({ memberId: viewer.memberId, action: 'admin_export', offer, at: Date.now() });
+    return [...rows.values()].sort((a, b) => b.lastView.localeCompare(a.lastView));
+  }
+
   async recordEvents(viewer: Viewer, events: EventInput[]) {
     store.events.push(...events.map((e) => ({ ...e, memberId: viewer.memberId, staff: viewer.role === 'staff' })));
     if (store.events.length > 5000) store.events.splice(0, store.events.length - 5000);
   }
 
   async logPageView(viewer: Viewer, offer: string) {
-    store.audit.push({ memberId: viewer.memberId, action: 'page_view', offer, at: Date.now() });
+    store.audit.push({ memberId: viewer.memberId, action: 'page_view', offer, at: Date.now(), email: viewer.email.toLowerCase(), role: viewer.role });
     if (store.audit.length > 5000) store.audit.splice(0, store.audit.length - 5000);
   }
 

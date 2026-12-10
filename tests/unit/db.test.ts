@@ -371,3 +371,36 @@ describe('share page email gate (Dec 9, 2026)', () => {
     expect(await enter('bad@example.com', 'not-hex').catch((e: Error) => e.message)).toMatch(/check constraint/);
   });
 });
+
+describe('page views for staff (Dec 10, 2026)', () => {
+  const view = (email: string, client: string | null = '3333333333333333') =>
+    as(null, () => db.query(`select public.log_share_view('etched', $1, $2)`, [email, client]));
+
+  it('joins members-site views and share-page views, one row per person and source', async () => {
+    await as(ALEX, () => db.query(`select public.log_page_view('etched')`));
+    await as(ALEX, () => db.query(`select public.log_page_view('etched')`));
+    await view('Looker@Example.com');
+    await view('looker@example.com');
+    await view('looker@example.com');
+    const rows = (await as(STAFF, () => db.query<{ email: string; source: string; role: string; views: number }>(`select * from public.export_page_views('etched')`))).rows;
+    const share = rows.find((r) => r.email === 'looker@example.com')!;
+    expect(share.source).toBe('share page');
+    expect(Number(share.views)).toBe(3);
+    const member = rows.find((r) => r.source === 'members site' && r.role === 'member')!;
+    expect(Number(member.views)).toBeGreaterThanOrEqual(2);
+  });
+
+  it('nobody but staff can read it, and nobody can write it directly', async () => {
+    expect(await as(null, () => db.query(`select 1 from public.share_views`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect((await as(ALEX, () => db.query(`select 1 from public.share_views`))).rows).toHaveLength(0);
+    expect(await as(null, () => db.query(`insert into public.share_views (offer_slug, email) values ('etched', 'x@example.com')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`select * from public.export_page_views('etched')`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+    expect(await as(null, () => db.query(`select * from public.export_page_views('etched')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+  });
+
+  it('stops recording past 120 views an hour from one address, without an error', async () => {
+    for (let i = 0; i < 125; i++) await view('spam@example.com', '4444444444444444');
+    const n = await db.query<{ n: number }>(`select count(*)::int as n from public.share_views where email = 'spam@example.com'`);
+    expect(n.rows[0]!.n).toBe(120);
+  });
+});

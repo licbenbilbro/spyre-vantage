@@ -48,6 +48,18 @@ export interface ShareAccessRow {
   timesEntered: number;
 }
 
+/** One row of the staff page-views list: one person on one site, with their view count. */
+export interface PageViewRow {
+  email: string;
+  /** "members site" or "share page". */
+  source: string;
+  /** member or staff on the members site; empty for the share page. */
+  role: string;
+  views: number;
+  firstView: string;
+  lastView: string;
+}
+
 export interface InterestExportRow {
   submittedAt: string;
   updatedAt: string;
@@ -119,6 +131,10 @@ export interface Backend {
   registerShareAccess(input: ShareAccessSave): Promise<void>;
   /** Staff only, one row per address, and logged (CS-9). */
   exportShareAccess(viewer: Viewer, offer: string): Promise<ShareAccessRow[]>;
+  /** A let-in browser opened a gated share page. Never throws: a failed log must not stop the page. */
+  logShareView(input: { offer: string; email: string; client: string | null }): Promise<void>;
+  /** Staff only: who has looked at the offer, on the members site and the share page. Logged (CS-9). */
+  exportPageViews(viewer: Viewer, offer: string): Promise<PageViewRow[]>;
   recordEvents(viewer: Viewer, events: EventInput[]): Promise<void>;
   logPageView(viewer: Viewer, offer: string): Promise<void>;
   /** IF-14: staff only, and logged (CS-9). */

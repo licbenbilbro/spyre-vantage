@@ -11,7 +11,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -231,6 +231,24 @@ export class SupabaseBackend implements Backend {
       firstEntered: String(r.first_entered ?? ''),
       lastEntered: String(r.last_entered ?? ''),
       timesEntered: Number(r.times_entered ?? 0),
+    }));
+  }
+
+  async logShareView(input: { offer: string; email: string; client: string | null }) {
+    const { error } = await this.sb.rpc('log_share_view', { p_offer: input.offer, p_email: input.email, p_client: input.client });
+    if (error) console.error('[share] view not logged', error.message);
+  }
+
+  async exportPageViews(_viewer: Viewer, offer: string): Promise<PageViewRow[]> {
+    const { data, error } = await this.sb.rpc('export_page_views', { p_offer: offer });
+    if (error) throw new Error(`export_page_views failed: ${error.message}`);
+    return (data as Record<string, string | number | null>[]).map((r) => ({
+      email: String(r.email ?? ''),
+      source: String(r.source ?? ''),
+      role: String(r.role ?? ''),
+      views: Number(r.views ?? 0),
+      firstView: String(r.first_view ?? ''),
+      lastView: String(r.last_view ?? ''),
     }));
   }
 
