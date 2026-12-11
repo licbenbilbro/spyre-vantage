@@ -1,0 +1,129 @@
+---
+/**
+ * /admin/offers/{slug}: staff only. One offer's activity on screen: who has looked (page views),
+ * the addresses entered at the share page's email gate, and expressions of interest. The same data
+ * as the CSV downloads; each list loaded here is recorded in the audit log like a download (CS-9).
+ */
+import Base from '../../../layouts/Base.astro';
+import Footer from '../../../components/Footer.astro';
+import { allOffers } from '../../../lib/offers';
+import type { InterestExportRow, PageViewRow, ShareAccessRow } from '../../../lib/server/backend';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer!;
+const offer = (await allOffers()).find((o) => o.slug === Astro.params.slug);
+if (!offer?.page) return new Response('Not found', { status: 404 });
+const name = offer.facts.A1.value ?? offer.slug;
+const gated = !!offer.share?.gate;
+const { backend } = Astro.locals;
+
+async function load<T>(what: string, fn: () => Promise<T[]>): Promise<T[] | null> {
+  try {
+    return await fn();
+  } catch (e) {
+    console.error(`[admin] ${what} failed`, e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+const [views, emails, interest] = await Promise.all([
+  load<PageViewRow>('page views', () => backend.exportPageViews(viewer, offer.slug)),
+  gated ? load<ShareAccessRow>('share page emails', () => backend.exportShareAccess(viewer, offer.slug)) : Promise.resolve([] as ShareAccessRow[]),
+  load<InterestExportRow>('interest', () => backend.exportInterest(viewer, offer.slug)),
+]);
+
+const when = (iso: string) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '—');
+const people = views ? new Set(views.filter((r) => r.role !== 'staff').map((r) => r.email)).size : 0;
+const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r) => n + r.views, 0) : 0;
+---
+<Base title={`${name}: activity`} nav="">
+  <main id="main" class="band cream act">
+    <div class="wrap">
+      <span class="eyebrow">Spyre staff</span>
+      <h1>{name}: activity</h1>
+      <p class="lede">Who has looked at the {name} page, and who has responded. Times are US Eastern. Opening this page is recorded in the audit log, like a download.</p>
+      <p><a href="/admin">← Staff tools</a></p>
+
+      <ul class="tiles" aria-label="Summary">
+        <li><b>{views ? people : '—'}</b><span>People who looked (staff excluded)</span></li>
+        <li><b>{views ? totalViews : '—'}</b><span>Page views (staff excluded)</span></li>
+        {gated && <li><b>{emails ? emails.length : '—'}</b><span>Share page emails</span></li>}
+        <li><b>{interest ? interest.length : '—'}</b><span>Expressions of interest</span></li>
+      </ul>
+
+      <section aria-labelledby="h-views">
+        <div class="hd"><h2 id="h-views">Page views</h2><a href={`/admin/page-views/${offer.slug}.csv`} download>Download CSV</a></div>
+        <p class="note">One row per person and site. Share page views are counted from Dec 10, 2026.</p>
+        {!views ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : views.length === 0 ? <p class="none">No views yet.</p> : (
+          <div class="scroll" tabindex="0" role="region" aria-label="Page views">
+            <table>
+              <thead><tr><th scope="col">Email</th><th scope="col">Where</th><th scope="col">Role</th><th scope="col" class="n">Views</th><th scope="col">First view</th><th scope="col">Last view</th></tr></thead>
+              <tbody>
+                {views.map((r) => (
+                  <tr class:list={[r.role === 'staff' && 'staff']}><td class="em">{r.email}</td><td>{r.source}</td><td>{r.role || '—'}</td><td class="n">{r.views}</td><td>{when(r.firstView)}</td><td>{when(r.lastView)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {gated && (
+        <section aria-labelledby="h-emails">
+          <div class="hd"><h2 id="h-emails">Share page emails</h2><a href={`/admin/share-access/${offer.slug}.csv`} download>Download CSV</a></div>
+          <p class="note">Every address entered at the share page's email gate. Addresses are not verified.</p>
+          {!emails ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : emails.length === 0 ? <p class="none">No addresses yet.</p> : (
+            <div class="scroll" tabindex="0" role="region" aria-label="Share page emails">
+              <table>
+                <thead><tr><th scope="col">Email</th><th scope="col">First entered</th><th scope="col">Last entered</th><th scope="col" class="n">Times entered</th></tr></thead>
+                <tbody>
+                  {emails.map((r) => (
+                    <tr><td class="em">{r.email}</td><td>{when(r.firstEntered)}</td><td>{when(r.lastEntered)}</td><td class="n">{r.timesEntered}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section aria-labelledby="h-int">
+        <div class="hd"><h2 id="h-int">Expressions of interest</h2><a href={`/admin/interest/${offer.slug}.csv`} download>Download CSV</a></div>
+        {!interest ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : interest.length === 0 ? <p class="none">No responses yet.</p> : (
+          <div class="scroll" tabindex="0" role="region" aria-label="Expressions of interest">
+            <table>
+              <thead><tr><th scope="col">Submitted</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Firm</th><th scope="col">Potential amount</th><th scope="col">Questions</th><th scope="col">Where</th></tr></thead>
+              <tbody>
+                {interest.map((r) => (
+                  <tr><td>{when(r.submittedAt)}</td><td>{r.name}</td><td class="em">{r.email}</td><td>{r.firm || '—'}</td><td>{r.amount}</td><td class="q">{r.questions || '—'}</td><td>{r.source}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
+<style>
+  .act { min-height: 60vh; border-bottom: 1px solid var(--line); }
+  h1 { font-size: var(--fs-h1); margin-top: 14px; }
+  .tiles { list-style: none; padding: 0; margin: 20px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tiles li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 14px 16px; }
+  .tiles b { display: block; font-size: 30px; line-height: 1.1; }
+  .tiles span { font-size: 13.5px; color: var(--mute); }
+  section { margin-top: 36px; }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h2 { font-size: 22px; margin: 0; }
+  .note, .none { color: var(--mute); font-size: 14.5px; margin: 6px 0 0; }
+  .msg { background: var(--card); border: 1px solid #a33; padding: 12px 16px; }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--card); }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+  th { font-weight: 600; background: var(--cream); }
+  .em { white-space: normal; overflow-wrap: anywhere; min-width: 200px; }
+  .q { white-space: normal; min-width: 240px; max-width: 420px; }
+  .n { text-align: right; }
+  tr.staff td { color: var(--mute); }
+</style>

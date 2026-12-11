@@ -1,5 +1,5 @@
 ---
-/** /admin: staff only (the middleware returns 404 to members). The visitor list, interest exports per offer (IF-14), page views and share page emails. */
+/** /admin: staff only (the middleware returns 404 to members). The visitor list and, per offer, an on-screen activity page plus CSV downloads of page views, share page emails and interest (IF-14). */
 import Placeholder from '../../components/Placeholder.astro';
 import { allOffers, sortOffers } from '../../lib/offers';
 
@@ -7,18 +7,25 @@ export const prerender = false;
 
 const offers = sortOffers(await allOffers()).filter((o) => o.page);
 ---
-<Placeholder title="Staff tools" eyebrow="Spyre staff" text="Download every expression of interest for an offer as a spreadsheet. Each download is recorded in the audit log, and the file contains investor data: keep it in an approved location and delete it when you no longer need it.">
+<Placeholder title="Staff tools" eyebrow="Spyre staff" text="See who has looked at each offer and who has responded, on screen or as a spreadsheet. Viewing or downloading these lists is recorded in the audit log, and they contain investor data: keep any downloaded file in an approved location and delete it when you no longer need it.">
   <p><a href="/admin/visitors">Visitors</a>: everyone who has entered an email address to sign in, with their status. Also downloadable as a spreadsheet.</p>
-  <ul class="exports">
-    {offers.map((o) => (<>
-      <li><a href={`/admin/interest/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: interest (CSV)</a>{o.draft && <span class="tag"> draft</span>}</li>
-      <li><a href={`/admin/page-views/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: page views (CSV)</a></li>
-      {o.share?.gate && <li><a href={`/admin/share-access/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: share page emails (CSV)</a></li>}
-    </>))}
-  </ul>
+  {offers.map((o) => (
+    <section class="offer">
+      <h2>{o.facts.A1.value ?? o.slug}{o.draft && <span class="tag"> draft</span>}</h2>
+      <p><a href={`/admin/offers/${o.slug}`}>View activity</a>: page views{o.share?.gate && ', share page emails'} and expressions of interest, on screen.</p>
+      <ul class="exports" aria-label={`${o.facts.A1.value ?? o.slug} downloads`}>
+        <li><a href={`/admin/page-views/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: page views (CSV)</a></li>
+        {o.share?.gate && <li><a href={`/admin/share-access/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: share page emails (CSV)</a></li>}
+        <li><a href={`/admin/interest/${o.slug}.csv`} download>{o.facts.A1.value ?? o.slug}: interest (CSV)</a></li>
+      </ul>
+    </section>
+  ))}
 </Placeholder>
 <style>
-  .exports { padding-left: 1.2em; }
+  .offer { margin: 22px 0; }
+  .offer h2 { font-size: 21px; margin: 0 0 4px; }
+  .offer p { margin: 4px 0; }
+  .exports { padding-left: 1.2em; margin: 4px 0 0; }
   .exports li { margin: 6px 0; }
   .tag { color: var(--mute); font-size: 14px; }
 </style>

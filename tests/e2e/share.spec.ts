@@ -74,7 +74,26 @@ test.describe('share page', () => {
     expect(Number(line.split(',')[3]!.replace(/"/g, ''))).toBeGreaterThanOrEqual(2);
     expect(views).toContain('"members site"');
     expect(await (await staff.request.get('/admin')).text()).toContain('page views (CSV)');
+
+    // The same lists on screen, for staff only.
+    const sp = await staff.newPage();
+    await sp.goto('/admin');
+    await sp.getByRole('link', { name: 'View activity' }).first().click();
+    await expect(sp).toHaveURL(/\/admin\/offers\/etched$/);
+    await expect(sp.getByRole('heading', { level: 1 })).toHaveText('Etched: activity');
+    await expect(sp.getByRole('region', { name: 'Page views' }).getByRole('row', { name: /gate\.visitor@example\.com/ })).toContainText('share page');
+    await expect(sp.getByRole('region', { name: 'Share page emails' }).getByRole('row', { name: /gate\.visitor@example\.com/ })).toBeVisible();
+    await expect(sp.getByRole('heading', { name: 'Expressions of interest' })).toBeVisible();
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
+    const r = await new AxeBuilder({ page: sp as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+    expect(await sp.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await staff.close();
+
+    const member = await browser.newContext();
+    await member.addCookies([{ name: 'vc_dev_role', value: 'member', url: new URL(page.url()).origin }]);
+    expect((await member.request.get('/admin/offers/etched')).status()).toBe(404);
+    await member.close();
   });
 
   test('a bad address, the honeypot and a forged cookie do not get in', async ({ page, context }) => {
