@@ -1,22 +1,104 @@
 ---
-/** OP-8: three illustrated steps, optional side-by-side contrast, Read more. */
+/**
+ * OP-8: three illustrated steps, optional side-by-side contrast, Read more.
+ * Adventris' "The company" spread adds, above the steps: paragraphs beside donut charts (the share of
+ * tumors carrying each mutation), then a sub-headed point with a Read more beside a speed timeline
+ * ("ready before surgery"), then the steps under their own sub-heading.
+ */
 import type { SectionOf } from '../../lib/schema';
+import { inline } from '../../lib/inline';
 import Section from './Section.astro';
+import ReadMore from './ReadMore.astro';
 interface Props { section: SectionOf<'howItWorks'> }
 const { section: s } = Astro.props;
+const d = s.donuts;
+const f = s.feature;
+const R = 36;
+const C = 2 * Math.PI * R;
+/** Arcs and in-ring labels for one donut; values are percentages. */
+const donut = (values: number[]) => {
+  const total = values.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0;
+  return values.map((x, k) => {
+    const frac = x / total;
+    const t = (acc + frac / 2) * 2 * Math.PI - Math.PI / 2;
+    const arc = { k, x, dash: `${frac * C} ${C}`, offset: -acc * C, lx: 50 + R * Math.cos(t), ly: 50 + R * Math.sin(t) + 3 };
+    acc += frac;
+    return arc;
+  });
+};
 ---
 <Section section={s}>
-  <div class="steps">
-    {s.steps.map((st) => (
-      <div class="step">
-        {st.icon === 'wave' && <svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="38" width="120" height="44" rx="22" fill="var(--gold)" opacity=".18" /><path d="M52 60c12-16 20 16 32 0s20 16 32 0 20 16 32 0" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" /></svg>}
-        {st.icon === 'burst' && <svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="34" fill="var(--gold)" /><g stroke="var(--gold)" stroke-width="5" stroke-linecap="round"><path d="M100 18v-8M100 102v8M58 60h-8M142 60h8M70 30l-6-6M130 90l6 6M130 30l6-6M70 90l-6 6" /></g><circle cx="100" cy="60" r="12" fill="#fff" opacity=".7" /></svg>}
-        {st.icon === 'target' && <svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="128" cy="60" r="30" fill="var(--gold-deep)" /><circle cx="128" cy="60" r="30" fill="none" stroke="var(--gold-deep)" stroke-width="3" stroke-dasharray="4 6" transform="translate(-32 -15) scale(1.25)" /><circle cx="66" cy="60" r="22" fill="var(--gold)" /><path d="M88 60h10" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" /></svg>}
-        <h3>{st.title}</h3>
-        <p>{st.text}</p>
+  {(s.paragraphs.length > 0 || d) && (
+    <div class="two">
+      <div>{s.paragraphs.map((p) => <p set:html={inline(p)} />)}</div>
+      {d && (
+        <figure class="kras" data-chart="donuts">
+          <figcaption class="kt">{d.title}</figcaption>
+          <ul class="kl" aria-hidden="true">{d.legend.map((l) => <li><i style={`background:${l.color}`}></i>{l.label}</li>)}</ul>
+          <div class="kd">
+            {d.items.map((it) => (
+              <div class="kr">
+                <svg viewBox="0 0 100 100" role="img" aria-label={`${it.name}: ${it.values.map((x, k) => `${d.legend[k]?.label ?? ''} ${x}%`).join(', ')}`}>
+                  {donut(it.values).map((a) => (
+                    <circle cx="50" cy="50" r={R} fill="none" style={`stroke:${d.legend[a.k]?.color}`} stroke-width="26" stroke-dasharray={a.dash} stroke-dashoffset={a.offset} transform="rotate(-90 50 50)" />
+                  ))}
+                  {donut(it.values).filter((a) => a.x >= 7).map((a) => (
+                    <text x={a.lx} y={a.ly} text-anchor="middle" font-size="8.5" font-weight="700" style={`fill:${d.legend[a.k]?.textColor}`}>{a.x}%</text>
+                  ))}
+                </svg>
+                <div><b>{it.name}</b><strong>{it.share}</strong><span>{it.note}</span></div>
+              </div>
+            ))}
+          </div>
+          {d.caption && <p class="cap">{d.caption}</p>}
+        </figure>
+      )}
+    </div>
+  )}
+  {f && (
+    <div class="two two2">
+      <div>
+        <h3 class="h3s">{f.heading}</h3>
+        {f.paragraphs.map((p) => <p set:html={inline(p)} />)}
+        {f.readMore.map((r) => <ReadMore item={r} section={s.id} />)}
       </div>
+      <div class="racew">
+        <div class="race" role="img" aria-label={f.speed.ariaLabel} data-chart="speed" style={`--m:${f.speed.markerAt}%`}>
+          {f.speed.rows.map((r) => (
+            <div class:list={['rr', r.style]}>
+              <b>{r.label}{r.sub && <span>{r.sub}</span>}</b>
+              {r.showMarkerLabel && <div class="rsl"><span>{f.speed.markerLabel}</span></div>}
+              <div class="rt"><i class="seg" style={`left:${r.from}%;width:${r.to - r.from}%`}></i><i class="rdot" style={`left:${r.dotAt}%`}></i></div>
+              <div class="rlab">{r.left && <span>{r.left}</span>}<strong>{r.right}</strong></div>
+            </div>
+          ))}
+        </div>
+        {f.speed.caption && <p class="cap">{f.speed.caption}</p>}
+      </div>
+    </div>
+  )}
+  {s.stepsHeading && <h3 class="howt">{s.stepsHeading}</h3>}
+  {s.stepsLede && <p class="howl" set:html={inline(s.stepsLede)} />}
+  <ol class="steps">
+    {s.steps.map((st) => (
+      <li class="step">
+        {st.icon === 'wave' && <svg viewBox="0 0 120 60" aria-hidden="true"><rect x="20" y="14" width="80" height="32" rx="16" fill="var(--line)" /><path d="M34 32c5-10 9-10 13 0s8 10 13 0 8-10 13 0 8 10 13 0" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" /></svg>}
+        {st.icon === 'burst' && (
+          <svg viewBox="0 0 120 60" aria-hidden="true">
+            <g stroke="var(--gold)" stroke-width="4" stroke-linecap="round">
+              <line x1="82" y1="30" x2="88" y2="30" /><line x1="75.6" y1="45.6" x2="79.8" y2="49.8" /><line x1="60" y1="52" x2="60" y2="58" /><line x1="44.4" y1="45.6" x2="40.2" y2="49.8" />
+              <line x1="38" y1="30" x2="32" y2="30" /><line x1="44.4" y1="14.4" x2="40.2" y2="10.2" /><line x1="60" y1="8" x2="60" y2="2" /><line x1="75.6" y1="14.4" x2="79.8" y2="10.2" />
+            </g>
+            <circle cx="60" cy="30" r="17" fill="var(--gold)" /><circle cx="60" cy="30" r="7" fill="var(--line)" />
+          </svg>
+        )}
+        {st.icon === 'target' && <svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="70" cy="30" r="21" fill="none" stroke="var(--gold-deep)" stroke-width="3" stroke-dasharray="4 4" /><circle cx="70" cy="30" r="16" fill="var(--gold-deep)" /><rect x="44" y="27" width="12" height="6" fill="var(--gold)" /><circle cx="40" cy="30" r="13" fill="var(--gold)" /></svg>}
+        <b>{st.title}</b>
+        <p>{st.text}</p>
+      </li>
     ))}
-  </div>
+  </ol>
   {s.contrast && (
     <div class="vs">
       {s.contrast.map((c) => (
@@ -26,14 +108,51 @@ const { section: s } = Astro.props;
   )}
 </Section>
 <style>
-  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 28px; }
+  .two2 { margin-top: 40px; }
+  .h3s { font-size: 17px; margin: 0 0 6px; }
+  /* KRAS donuts */
+  .kras { margin: 0; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .kt { font-weight: 700; font-size: 17px; }
+  .kl { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--mute); }
+  .kl i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .kd { display: grid; gap: 14px; margin: 14px 0; }
+  .kr { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .kd svg { width: 100%; height: auto; display: block; }
+  .kd text { font-family: var(--font); }
+  .kr b { display: block; font-size: 16px; }
+  .kr strong { display: block; font: 800 30px/1.1 var(--font); color: var(--gold); letter-spacing: var(--track-head); margin-top: 2px; }
+  .kr span { font-size: 14px; color: var(--mute); }
+  .kras .cap { font-size: 13px; margin: 0; }
+  /* Speed timeline */
+  .racew { background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .race { position: relative; margin: 0 0 8px; display: grid; gap: 18px; }
+  .rr > b { display: block; font-size: 15px; }
+  .rr > b span { font-weight: 400; font-size: 13px; color: var(--mute); margin-left: 6px; }
+  .rr.go > b { color: var(--gold); }
+  .rsl { position: relative; height: 18px; margin-top: 6px; }
+  .rsl span { position: absolute; left: var(--m); transform: translateX(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rt { position: relative; height: 16px; margin: 4px 0 6px; background: var(--cream); border-radius: 8px; }
+  .rt::after { content: ""; position: absolute; left: var(--m); top: -4px; bottom: -4px; border-left: 2px solid var(--ink); opacity: 0.6; }
+  .rt i { position: absolute; top: 2px; height: 12px; border-radius: 6px; }
+  .make .seg { background: repeating-linear-gradient(135deg, var(--mute) 0 2px, transparent 2px 7px); opacity: 0.7; }
+  .go .seg { background: var(--gold); opacity: 0.35; }
+  .rt .rdot { width: 18px; height: 18px; top: -1px; margin-left: -9px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bg); }
+  .go .rt .rdot { background: var(--gold); }
+  .rlab { display: flex; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
+  .rlab strong { color: var(--ink); font-weight: 600; }
+  .go .rlab strong { color: var(--gold); }
+  /* Steps */
+  .howt { margin-top: 48px; font-size: 22px; }
+  .howl { color: var(--mute); margin-top: 8px; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 20px 0 0; }
   .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  .step svg { width: 100%; height: 120px; display: block; margin-bottom: 12px; }
-  .step h3 { margin-bottom: 8px; }
-  .step p { font-size: 15.5px; color: var(--mute); margin: 0; }
+  .step svg { width: 100%; height: 84px; display: block; margin-bottom: 12px; }
+  .step b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .step p { font-size: 15px; color: var(--mute); margin: 0; }
   .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; }
   .vs div { border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--line); background: var(--card); }
   .vs b { font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); display: block; white-space: nowrap; }
   .vs b.hi { color: var(--gold); }
-  @media (max-width: 760px) { .steps, .vs { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .two, .steps, .vs { grid-template-columns: minmax(0, 1fr); } }
 </style>

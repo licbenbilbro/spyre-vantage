@@ -3,7 +3,7 @@
 import { inline } from '../../lib/inline';
 import DotPlot from './DotPlot.astro';
 interface Props {
-  item: { summary: string; paragraphs: string[]; bars?: { label: string; value: string; pct: number }[] | undefined; dots?: Parameters<typeof DotPlot>[0]['plot'] | undefined; caption?: string | undefined };
+  item: { summary: string; paragraphs: string[]; parts?: { heading?: string | undefined; paragraphs: string[]; bullets: string[] }[] | undefined; bars?: { label: string; value: string; pct: number }[] | undefined; dots?: Parameters<typeof DotPlot>[0]['plot'] | undefined; caption?: string | undefined };
   section: string;
 }
 const { item, section } = Astro.props;
@@ -13,6 +13,13 @@ const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, 
   <summary>{item.summary}</summary>
   <div>
     {item.paragraphs.map((p) => <p set:html={inline(p)} />)}
+    {(item.parts ?? []).map((pt) => (
+      <>
+        {pt.heading && <h3 class="ph">{pt.heading}</h3>}
+        {pt.paragraphs.map((p) => <p set:html={inline(p)} />)}
+        {pt.bullets.length > 0 && <ul class="pl">{pt.bullets.map((b) => <li set:html={inline(b)} />)}</ul>}
+      </>
+    ))}
     {item.bars && (
       <div class="hbars">
         {item.bars.map((b) => (
@@ -28,6 +35,9 @@ const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, 
   </div>
 </details>
 <style>
+  .ph { font-size: 17px; margin: 20px 0 6px; }
+  .pl { margin: 0 0 6px; padding-left: 20px; }
+  .pl li { margin: 6px 0; }
   .hb { margin: 10px 0 16px; }
   .t { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 6px; }
   .tr { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }

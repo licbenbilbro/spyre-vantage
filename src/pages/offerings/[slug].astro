@@ -40,7 +40,7 @@ const name = offer.facts.A1.value ?? offer.slug;
       switch (s.type) {
         case 'problem': return <ProblemSection section={s} />;
         case 'howItWorks': return <HowItWorksSection section={s} />;
-        case 'evidence': return <EvidenceSection section={s} />;
+        case 'evidence': return <EvidenceSection section={s} offer={offer} />;
         case 'team': return <TeamSection section={s} offer={offer} />;
         case 'returns': return <ReturnsSection section={s} offer={offer} />;
         case 'milestones': return <MilestonesSection section={s} offer={offer} />;

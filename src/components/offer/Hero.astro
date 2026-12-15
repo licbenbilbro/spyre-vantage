@@ -5,7 +5,11 @@
  * YouTube player (youtube-nocookie), so nothing loads from YouTube's player before that. Without
  * JavaScript the thumbnail links to the video on YouTube.
  *
- * With a video the hero is laid out in rows: headline beside the video, then the intro across the
+ * With video.embed false the still only links to YouTube (new tab) and no player is ever loaded here;
+ * video.poster swaps YouTube's thumbnail for a still under public/.
+ *
+ * hero.layout side (with a video): tag, headline and intro beside the video, as without one.
+ * Otherwise, with a video the hero is laid out in rows: headline beside the video, then the intro across the
  * page (two columns when the lede has a paragraph break, written as a blank line), then the quote
  * beside the button. Without one it keeps the original layout: copy beside the cover illustration.
  */
@@ -23,26 +27,28 @@ const v = h.video;
 const watchUrl = v && `https://www.youtube.com/watch?v=${v.youtubeId}${v.startSeconds ? `&t=${v.startSeconds}s` : ''}`;
 const cta = !offer.content!.navAtTop;
 const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+/** Copy beside the picture (no video, or a video in the side layout). */
+const side = !v || h.layout === 'side';
 ---
-<section class={v ? 'hero rows' : 'hero'}>
+<section class={v && !side ? 'hero rows' : 'hero'}>
   <div class="hgrid">
     <div>
       <span class="eyebrow tag">{h.dealLabel} · Updated {formatDate(offer.facts.A8.value)}</span>
       <h1>{h.headline}</h1>
-      {!v && paras.map((p) => <p class="lede" set:html={inline(p)} />)}
-      {!v && h.quote && <Quote quote={h.quote} />}
-      {!v && h.alert && (
+      {side && paras.map((p) => <p class="lede" set:html={inline(p)} />)}
+      {side && h.quote && <Quote quote={h.quote} />}
+      {side && h.alert && (
         <div class="alert"><b>{h.alert.title}</b> {h.alert.text} {h.alert.linkTo && <a href={h.alert.linkTo}>{h.alert.linkText}</a>}</div>
       )}
-      {!v && cta && <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>}
+      {side && cta && <div class="hcta"><CTAButton location="hero" /><small>{h.ctaNote}</small></div>}
     </div>
     {v ? (
-      <figure class="video" data-video={v.youtubeId} data-start={v.startSeconds ?? 0} data-title={v.title}>
+      <figure class="video" {...(v.embed !== false ? { 'data-video': v.youtubeId, 'data-start': v.startSeconds ?? 0, 'data-title': v.title } : {})}>
         <div class="frame">
           <a class="poster" href={watchUrl} target="_blank" rel="noopener noreferrer">
-            <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" width="480" height="360" />
+            <img src={v.poster ?? `https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" width="480" height="360" />
             <span class="play" aria-hidden="true"></span>
-            <span class="sr-only">Play video: {v.title}</span>
+            <span class="sr-only">{v.embed !== false ? 'Play video' : 'Play video (opens YouTube)'}: {v.title}</span>
           </a>
         </div>
         <figcaption>{v.title}</figcaption>
@@ -51,7 +57,7 @@ const paras = h.lede.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
       <figure class="art" {...(h.illustrationLabel ? { role: 'img', 'aria-label': h.illustrationLabel } : { 'aria-hidden': 'true' })}><Cover slug={offer.slug} variant="hero" /></figure>
     )}
   </div>
-  {v && (
+  {v && !side && (
     <div class="below">
       <div class:list={['intro', paras.length > 1 && 'cols']}>{paras.map((p) => <p class="lede" set:html={inline(p)} />)}</div>
       {h.alert && (

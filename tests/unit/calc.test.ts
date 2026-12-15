@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { compute, computeFeeOption, explain, fmtIrr, fmtMoney, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
+import { compute, computeFeeOption, explain, feeMath, fmtExit, fmtIrr, fmtMoney, fmtMoneyFine, fmtMultiple, sliderToValue, valueToSlider, type CalcConfig } from '../../src/lib/calc';
 
 const adv: CalcConfig = { mode: 'gross', entryUsd: 141e6, sliderMinUsd: 0.5e9, sliderMaxUsd: 25e9 };
 
-describe('returns calculator', () => {
+// The gross-multiple calculator, with the Nov 2026 Adventris figures (Adventris now uses the fee calculator below).
+describe('returns calculator (gross mode)', () => {
   it('$2B exit, 30% dilution → 9.9× and $500K → $5M gross (prototype behaviour)', () => {
     const r = compute(adv, 2e9, 0.3, 500_000);
     expect(fmtMultiple(r.multiple, 'gross')).toBe('9.9×');
@@ -32,6 +33,40 @@ describe('returns calculator', () => {
     expect(fmtMoney(500_000)).toBe('$500K');
     expect(fmtMoney(12.5e6)).toBe('$12.5M');
     expect(fmtMoney(141e6)).toBe('$141M');
+  });
+});
+
+describe('Adventris: one option, after fees and carry (approved page maths, Dec 14, 2026)', () => {
+  const adv1 = { label: 'After fees and carry', adminFee: 0, annualFee: 0.01, annualFeeYears: 5, oneTimeFee: 0, carry: 0.2, hurdle: 0.1 };
+  // Reference: the approved page's script, written out.
+  const page = (v: number, Y: number, d: number, C: number) => {
+    const g = (v / 0.141) * (1 - d), f = 0.01 * Math.min(Y, 5);
+    const p = C * (1 - f) * g, H = C * Math.pow(1.1, Y);
+    const carry = p > H ? Math.min(0.2 * (p - C), p - H) : 0;
+    return p - carry;
+  };
+  it('$500K, 4 years, 30% dilution, $2.1B → $4,103,000 / 8.21× / 69% IRR', () => {
+    const r = computeFeeOption(adv1, 141e6, 2.1e9, 0.3, 4, 500_000);
+    expect(Math.round(r.net / 1000) * 1000).toBe(4_103_000);
+    expect(r.multiple.toFixed(2)).toBe('8.21');
+    expect(fmtIrr(r.irr)).toBe('69%');
+    expect(feeMath([r], 141e6, '$141M post-money', 2.1e9, 0.3)).toBe('$2.1B ÷ $141M post-money = 14.9× · after 30% dilution = 10.43× gross · management fees: 4% of commitment · carry: $901K');
+  });
+  for (const [v, Y, d, C] of [[1, 4, 0.3, 5e5], [1.5, 2, 0.3, 5e5], [5.8, 8, 0.5, 2e6], [0.2, 4, 0.3, 5e5], [0.15, 1, 0, 1e6], [25, 15, 0.6, 5e5]] as const) {
+    it(`matches the page at $${v}B, ${Y} years, ${d * 100}% dilution, $${C / 1e3}K`, () => {
+      expect(computeFeeOption(adv1, 141e6, v * 1e9, d, Y, C).net).toBeCloseTo(page(v, Y, d, C), 2);
+    });
+  }
+  it('no carry at or below the hurdle', () => {
+    expect(computeFeeOption(adv1, 141e6, 0.2e9, 0.3, 4, 5e5).carryUsd).toBe(0);
+  });
+  it('formats exit values and carry as the page does', () => {
+    expect(fmtExit(0.5e9)).toBe('$500M');
+    expect(fmtExit(1e9)).toBe('$1B');
+    expect(fmtExit(2.1e9)).toBe('$2.1B');
+    expect(fmtExit(25e9)).toBe('$25B');
+    expect(fmtMoneyFine(1_234_567)).toBe('$1.23M');
+    expect(fmtMoneyFine(140e6)).toBe('$140M');
   });
 });
 

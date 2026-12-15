@@ -69,6 +69,7 @@ export interface FeeOptionRule {
   oneTimeFee: number;
   carry: number;
   carryStep?: { aboveMultiple: number; extra: number } | undefined;
+  hurdle?: number | undefined;
   largeCheck?: { overUsd: number; annualFeeCut: number; carryCut: number } | undefined;
 }
 
@@ -99,11 +100,49 @@ export function computeFeeOption(o: FeeOptionRule, entryUsd: number, exitUsd: nu
   const beforeCarry = investment * (1 - feeShare) * gross;
   const carry = Math.max(0, o.carry - (big ? o.largeCheck!.carryCut : 0));
   let carryUsd = carry * Math.max(beforeCarry - investment, 0);
+  // A hurdle compounding yearly, with a full catch-up: no carry below it, then carry up to the
+  // full share of profit, but never so much that the investor ends up below the hurdle.
+  if (o.hurdle !== undefined) {
+    const hurdleUsd = investment * Math.pow(1 + o.hurdle, years);
+    carryUsd = beforeCarry > hurdleUsd ? Math.min(carryUsd, beforeCarry - hurdleUsd) : 0;
+  }
   if (o.carryStep) carryUsd += o.carryStep.extra * Math.max(beforeCarry - o.carryStep.aboveMultiple * investment, 0);
   const net = beforeCarry - carryUsd;
   const multiple = net / investment;
   const irr = multiple > 0 ? Math.pow(multiple, 1 / Math.max(years, 1)) - 1 : -1;
   return { label: o.label, feeShare, beforeCarry, carryUsd, net, multiple, irr, largeCheck: big };
+}
+
+/** An exit value: "$500M" below $1B, otherwise as fmtBillions ("$2.1B", "$25B"). */
+export function fmtExit(usd: number): string {
+  return usd >= 1e9 ? fmtBillions(usd) : `$${Math.round(usd / 1e6)}M`;
+}
+
+/** "$901K", "$1.23M", "$141M" (two decimals below $100M). */
+export function fmtMoneyFine(usd: number): string {
+  if (usd >= 1e6) return `$${+(usd / 1e6).toFixed(usd >= 1e8 ? 0 : 2)}M`;
+  return `$${Math.round(usd / 1e3)}K`;
+}
+
+/**
+ * The fee calculator's arithmetic in words. One option: "$2.1B ÷ $141M post-money = 14.9× · after
+ * 30% dilution = 10.43× gross · management fees: 4% of commitment · carry: $901K". Two options:
+ * each option's fees and carry side by side.
+ */
+export function feeMath(rs: FeeOptionResult[], entryUsd: number, entryLabel: string, exitUsd: number, dilution: number): string {
+  const gross = (exitUsd / entryUsd) * (1 - dilution);
+  const d = Math.round(dilution * 100);
+  if (rs.length === 1) {
+    const a = rs[0]!;
+    return `${fmtExit(exitUsd)} ÷ ${entryLabel} = ${(exitUsd / entryUsd).toFixed(1)}× · after ${d}% dilution = ${gross.toFixed(2)}× gross · management fees: ${+(a.feeShare * 100).toFixed(1)}% of commitment · carry: ${fmtMoneyFine(a.carryUsd)}`;
+  }
+  const [a, b] = rs as [FeeOptionResult, FeeOptionResult];
+  return (
+    `${fmtExit(exitUsd)} ÷ ${entryLabel} = ${(exitUsd / entryUsd).toFixed(2)}× · after ${d}% dilution = ${gross.toFixed(2)}× gross · ` +
+    `${a.label} fees: ${+(a.feeShare * 100).toFixed(1)}% of commitment${a.carryUsd ? ` plus carry of ${fmtMoney(a.carryUsd)}` : ''} · ` +
+    `${b.label}: ${+(b.feeShare * 100).toFixed(1)}%${b.carryUsd ? ` plus carry of ${fmtMoney(b.carryUsd)}` : ''}` +
+    (a.largeCheck || b.largeCheck ? ' · large-check discounts applied' : '')
+  );
 }
 
 /** An IRR as a whole percentage, e.g. "11%" or "-4%". */
