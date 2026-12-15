@@ -12,6 +12,8 @@ export const Site = z
         /** For people who signed themselves up and have not given a name. */
         welcomeEyebrowNoName: z.string(),
         headline: z.string(),
+        /** Words of the headline shown in gold gradient text, e.g. "direct from the source". */
+        headlineAccent: z.string().optional(),
         subhead: z.string(),
         vantagePointLabel: z.string(),
         offeringsHeading: z.string(),

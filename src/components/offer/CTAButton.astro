@@ -7,9 +7,7 @@ const { location, variant = 'dark' } = Astro.props;
 <style is:global>
   .cta { font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; border: 0; background: var(--black); color: #fff; padding: 12px 22px; min-height: var(--tap); border-radius: var(--radius-s); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
   .cta:hover { background: #2a2520; }
-  .cta.gold { background: var(--gold-light); color: var(--black); }
-  .cta.gold:hover { background: #e6c793; }
-  .cta.done, .cta.done:hover { background: var(--gold-light); color: var(--black); }
+  /* .cta.gold and .cta.done: the metallic gold button in global.css. */
   .cta.ghost { background: none; color: var(--ink); border: 1.5px solid var(--line); }
   .cta:disabled { opacity: 0.7; cursor: progress; }
 </style>
