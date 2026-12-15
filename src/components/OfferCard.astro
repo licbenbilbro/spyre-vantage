@@ -49,7 +49,8 @@ const name = f.A1.value ?? '[TBD]';
   .pitch { color: var(--mute); font-size: 15px; }
   .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 6px 0 18px; }
   dt { display: block; font-size: 12.5px; color: var(--mute); }
-  dd { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; margin: 0; }
+  /* Values wrap inside their column so a long figure never runs into the next one. */
+  dd { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: break-word; text-wrap: balance; }
   .go { margin-top: auto; }
   .go a { font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); border-bottom: 1.5px solid var(--ink); }
   .go small { font-size: 14px; color: var(--mute); min-height: var(--tap); display: inline-flex; align-items: center; }

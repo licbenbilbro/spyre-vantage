@@ -108,6 +108,30 @@ test('home page has no serious accessibility violations', async ({ page }) => {
   expect(await seriousViolations(page)).toEqual([]);
 });
 
+test('home page card figures never run into each other', async ({ page }) => {
+  await page.goto('/offerings/');
+  const problems = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const card of document.querySelectorAll('article.card')) {
+      const boxes = [...card.querySelectorAll('.figs > div')].map((div) => {
+        const dd = div.querySelector('dd')!;
+        const cell = div.getBoundingClientRect();
+        const r = document.createRange();
+        r.selectNodeContents(dd);
+        const text = r.getBoundingClientRect();
+        if (dd.scrollWidth > dd.clientWidth + 1 || text.right > cell.right + 1) out.push(`${card.getAttribute('data-offer')}: "${dd.textContent}" overflows its column`);
+        return text;
+      });
+      for (let i = 1; i < boxes.length; i++) {
+        const a = boxes[i - 1]!, b = boxes[i]!;
+        if (a.right > b.left + 1 && a.top < b.bottom && b.top < a.bottom) out.push(`${card.getAttribute('data-offer')}: figures ${i} and ${i + 1} overlap`);
+      }
+    }
+    return out;
+  });
+  expect(problems).toEqual([]);
+});
+
 test.describe('layout', () => {
   test('desktop: chapter bar sticks, mobile bar hidden', async ({ page, isMobile }) => {
     test.skip(isMobile);
