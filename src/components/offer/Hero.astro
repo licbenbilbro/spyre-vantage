@@ -106,6 +106,8 @@ const side = !v || h.layout === 'side';
   .tag { margin-bottom: 16px; }
   h1 { font-size: var(--fs-h1); }
   .lede { font-size: 18px; }
+  /* Side layout: a second lede paragraph is set off by a fine line. */
+  .hgrid .lede + .lede { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
   .alert { margin-top: 18px; padding: 12px 14px; border-left: 3px solid var(--gold-light); background: var(--card); font-size: 15px; max-width: 60ch; }
   .alert a { color: var(--gold); font-weight: 600; }
   .hcta { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

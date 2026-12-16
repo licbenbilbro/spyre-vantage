@@ -4,7 +4,7 @@ Dec 6, 2026 · \@Ben · Last updated Dec 7, 2026
 
 ## Build status, decisions and next steps (living section)
 
-*Updated Dec 16, 2026 (sticky section bar's interest button made metallic gold; Dec 15: landing page given thespyre.com's textured paper, metallic gold buttons, gold headline words and rounded cards, and card figures now wrap instead of overlapping; Dec 14: Adventris page brought up to the version approved on claude.ai; earlier: Phase 4 built, Etched page migrated as a page draft, open sign-in with a Terms step). This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
+*Updated Dec 16, 2026 (Adventris copy changes: intro split with a fine line, fees in the term strip, no administrative fee, fees and liquidity risk removed; sticky section bar's interest button made metallic gold; Dec 15: landing page given thespyre.com's textured paper, metallic gold buttons, gold headline words and rounded cards, and card figures now wrap instead of overlapping; Dec 14: Adventris page brought up to the version approved on claude.ai; earlier: Phase 4 built, Etched page migrated as a page draft, open sign-in with a Terms step). This section is the running record of the build. Update it at the end of each working session; the rest of the PRD is the specification and changes only when a decision changes it.*
 
 ### Where the build is
 

@@ -510,7 +510,7 @@ export const Page = z
           .optional(),
         /** With a video: rows (headline beside the video, intro below) or side (headline and intro beside the video). */
         layout: z.enum(['rows', 'side']).default('rows'),
-        termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(4),
+        termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(5),
         /** A looping row of existing investors under the key dates; logo is a file under public/, or none to show the name as text. */
         investors: z
           .object({
