@@ -349,24 +349,6 @@ content:
       heading: "Priced at a fraction of what comparable companies sold for"
       caption: "Adventris at its $141M post-money Series A valuation, against recent acquisitions of RNA-immunotherapy and KRAS companies. Capstan and Mirati figures are \"up to\", including milestone payments. Revolution Medicines, maker of the approved KRAS pill, was worth about $35B in November 2026. These companies were at different stages, and a sale at these prices is not assured."
 
-    - type: deal
-      id: deal
-      nav: "The deal"
-      kicker: "The deal"
-      band: cream
-      heading: "Access through a co-managed SPV in the Series A"
-      paragraphs:
-        - "Spyre Vantage Club has partnered with Pacific Bridge NY, which has access to an allocation of up to $10 million in Adventris' Series A. The two firms will co-manage an SPV that buys Series A shares under that allocation. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces."
-        - "The $90 million round is co-led by a leading specialist life-sciences venture firm and the venture arm of a top global pharmaceutical company. Adventris receives the round in tranches as milestones are met. SPV investors fund their full commitment in a single, upfront capital call."
-      optionsHeading: "Fees and funding"
-      options:
-        - eyebrow: "Fees"
-          title: "Annual fee, with carry"
-          points: ["1% management fee a year, capped at 5 years", "20% carry on gains, above a 10% hurdle", "SPV expenses: to be confirmed"]
-        - eyebrow: "Funding"
-          title: "One capital call, upfront"
-          points: ["$500K minimum investment", "Full commitment funded at closing", "Soft commitment by Jan 12, 2027", "Firm commitment by Jan 22; wire by Jan 29"]
-
     - type: returns
       id: returns
       nav: "Returns"
@@ -433,7 +415,7 @@ content:
         - { term: "Valuation", detail: "$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)", facts: [B4, B5] }
         - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)", facts: [C9, D3] }
         - { term: "Allocation", detail: "Up to $10M, through Pacific Bridge NY", facts: [B7] }
-        - { term: "Vehicle", detail: "[SPV legal name], co-managed by Pacific Bridge NY and Spyre Vantage Club", facts: [B8, B9] }
+        - { term: "Vehicle", detail: "[SPV legal name], co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
         - { term: "Fees and carry", detail: "1% annual management fee, capped at 5 years; 20% carry with a 10% hurdle; SPV expenses [TBD]", facts: [B10] }
         - { term: "Minimum investment", detail: "$500K", facts: [B11] }
         - { term: "Capital calls", detail: "Single call, upfront", facts: [B12] }
