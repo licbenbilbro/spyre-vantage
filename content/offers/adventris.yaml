@@ -43,7 +43,7 @@ facts:
     source: provided
     ref: "SPV memo v16"
   A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
-  A8: { value: "2026-12-14", source: provided, ref: "Approved page, Dec 14, 2026" }
+  A8: { value: "2026-12-16", source: provided, ref: "Copy changes from Spyre, Dec 16, 2026" }
 
   # B. Deal terms and structure
   B1: { value: "Series A SPV", source: provided, ref: "SPV memo v16" }
