@@ -1,3 +1,5 @@
+# REMOVED from the site at Spyre's request (Dec 16, 2026). The leading "_" makes the build skip this file;
+# rename it back to moonshot-ai.yaml to restore the card.
 # Moonshot AI: home card only for now, staff-only while pending legal review (CS-3).
 # The full page exists as a prototype (reference/moonshot-ai.html) and migrates in Phase 5.
 slug: moonshot-ai

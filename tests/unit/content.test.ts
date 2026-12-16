@@ -8,7 +8,7 @@ describe('content', () => {
   const offers = loadOffers();
 
   it('every offer file and site.yaml validate against the schema', () => {
-    expect(offers.length).toBeGreaterThanOrEqual(5);
+    expect(offers.length).toBeGreaterThanOrEqual(4);
     expect(() => loadSite()).not.toThrow();
   });
 
