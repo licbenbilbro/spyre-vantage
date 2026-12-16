@@ -7,7 +7,7 @@ const { sections, top = false } = Astro.props;
 ---
 <nav class:list={['chapters', top && 'top']} aria-label="Sections">
   <div class="links">{sections.map((s) => <a href={`#${s.id}`}>{s.nav}</a>)}</div>
-  <CTAButton location="chapter_bar" />
+  <CTAButton location="chapter_bar" variant="gold" />
 </nav>
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('nav.chapters a')];
@@ -35,6 +35,7 @@ const { sections, top = false } = Astro.props;
   .links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
   a { flex: none; text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 8px 9px; border-radius: 99px; color: var(--mute); min-height: var(--tap); display: flex; align-items: center; }
   a:hover, a.on { background: var(--cream); color: var(--ink); }
+  /* The metallic gold button (global.css), slimmed for the bar; 44px tall for touch. */
   .chapters :global(.cta) { flex: none; padding: 8px 18px; font-size: 14px; }
   @media (min-width: 900px) { .chapters { position: sticky; top: 0; z-index: 5; } }
   .chapters.top { position: sticky; top: 0; z-index: 5; }
