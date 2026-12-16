@@ -33,15 +33,34 @@ test.describe('offer page', () => {
     await page.goto(OFFER);
   });
 
-  test('calculator presets update the result', async ({ page }) => {
-    const mult = page.locator('#calc-mult');
-    await expect(mult).toHaveText('9.9×');
-    await expect(page.locator('#calc-val')).toHaveText('$500K → $5M gross');
-    await page.getByRole('button', { name: 'Sale · $1.5B' }).click();
-    await expect(mult).toHaveText('7.4×');
-    await page.getByRole('button', { name: 'IPO · $20B' }).click();
-    await expect(mult).toHaveText('99×');
-    await expect(page.getByRole('button', { name: 'IPO · $20B' })).toHaveAttribute('aria-pressed', 'true');
+  test('calculator presets update the result after fees and carry', async ({ page }) => {
+    const box = page.locator('#returns .opt');
+    await expect(box).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Capstan sale · $2.1B' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(box.locator('.v')).toHaveText('$4,103,000');
+    await expect(box.locator('.m')).toHaveText('8.21×');
+    await expect(box.locator('.irr')).toHaveText('69%');
+    await expect(page.locator('#fc-math')).toHaveText('$2.1B ÷ $141M post-money = 14.9× · after 30% dilution = 10.43× gross · management fees: 4% of commitment · carry: $901K');
+    await page.getByRole('button', { name: 'Mirati sale · $5.8B' }).click();
+    await expect(page.getByRole('button', { name: 'Mirati sale · $5.8B' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Capstan sale · $2.1B' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#fc-exit-o')).toHaveText('$5.8B');
+    await expect(page.getByRole('button', { name: /IPO/ })).toHaveCount(0);
+  });
+
+  test('hero: key dates, investor logos and the video still linking to YouTube', async ({ page }) => {
+    await expect(page.locator('.dates li')).toHaveText(['Jan 12 Soft commitment', 'Jan 22 Firm commitment', 'Jan 29 Wire']);
+    await expect(page.locator('.inv ul').first().locator('img')).toHaveCount(5);
+    const poster = page.locator('.hero a.poster');
+    await expect(poster).toHaveAttribute('href', 'https://www.youtube.com/watch?v=o_2cR5ofTzs&t=99s');
+    await expect(poster.locator('img')).toHaveAttribute('src', '/media/adventris-video.jpg');
+    // Link only: no player is embedded on this page.
+    await expect(page.locator('.hero figure[data-video]')).toHaveCount(0);
+  });
+
+  test('team: founders up front, the rest under Read more', async ({ page }) => {
+    await expect(page.locator('#team ul.team').first().locator('li')).toHaveCount(3);
+    await expect(page.locator('#team details ul.team li')).toHaveCount(4);
   });
 
   test('express interest: submit, thanks, all buttons marked, persists', async ({ page }) => {
@@ -89,6 +108,30 @@ test('home page has no serious accessibility violations', async ({ page }) => {
   expect(await seriousViolations(page)).toEqual([]);
 });
 
+test('home page card figures never run into each other', async ({ page }) => {
+  await page.goto('/offerings/');
+  const problems = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const card of document.querySelectorAll('article.card')) {
+      const boxes = [...card.querySelectorAll('.figs > div')].map((div) => {
+        const dd = div.querySelector('dd')!;
+        const cell = div.getBoundingClientRect();
+        const r = document.createRange();
+        r.selectNodeContents(dd);
+        const text = r.getBoundingClientRect();
+        if (dd.scrollWidth > dd.clientWidth + 1 || text.right > cell.right + 1) out.push(`${card.getAttribute('data-offer')}: "${dd.textContent}" overflows its column`);
+        return text;
+      });
+      for (let i = 1; i < boxes.length; i++) {
+        const a = boxes[i - 1]!, b = boxes[i]!;
+        if (a.right > b.left + 1 && a.top < b.bottom && b.top < a.bottom) out.push(`${card.getAttribute('data-offer')}: figures ${i} and ${i + 1} overlap`);
+      }
+    }
+    return out;
+  });
+  expect(problems).toEqual([]);
+});
+
 test.describe('layout', () => {
   test('desktop: chapter bar sticks, mobile bar hidden', async ({ page, isMobile }) => {
     test.skip(isMobile);
@@ -102,7 +145,7 @@ test.describe('layout', () => {
     test.skip(!isMobile);
     await page.goto(OFFER);
     await expect(page.locator('.mbar')).toBeVisible();
-    await expect(page.locator('.mbar')).toContainText('$500K minimum');
+    await expect(page.locator('.mbar')).toContainText('$90M Series A · Wire by Jan 29');
   });
 });
 

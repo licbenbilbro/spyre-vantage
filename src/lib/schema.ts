@@ -68,7 +68,15 @@ const Milestone = z
   .object({ date: z.string(), title: z.string(), detail: z.string(), key: z.boolean().default(false) })
   .strict();
 const Comparable = z
-  .object({ company: z.string(), stage: z.string(), value: z.string(), extra: z.string().optional(), highlight: z.boolean().optional() })
+  .object({
+    company: z.string(),
+    stage: z.string(),
+    value: z.string(),
+    extra: z.string().optional(),
+    highlight: z.boolean().optional(),
+    /** A number for the valuation chart (chart: comparables); rows without one are left off the chart. */
+    valueUsd: Usd.optional(),
+  })
   .strict();
 const Scenario = z.object({ label: z.string(), exitUsd: Usd }).strict();
 const Source = z.object({ id: z.string(), text: z.string(), url: z.string().url().optional() }).strict();
@@ -174,6 +182,8 @@ const ReadMore = z
       })
       .strict()
       .optional(),
+    /** Sub-headed blocks after the paragraphs, each with optional paragraphs and a bullet list. */
+    parts: z.array(z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()).default([]), bullets: z.array(z.string()).default([]) }).strict()).default([]),
     caption: z.string().optional(),
   })
   .strict();
@@ -186,7 +196,19 @@ const sectionBase = {
   band: Band,
   readMore: z.array(ReadMore).default([]),
   caption: z.string().optional(),
+  /** No top padding, so the section reads as a continuation of the one above (same band). */
+  flush: z.boolean().default(false),
 };
+
+/** Where each treatment acts along the course of a disease (Adventris). */
+const Journey = z
+  .object({
+    ariaLabel: z.string(),
+    stages: z.array(z.string()).length(5),
+    rows: z.array(z.object({ label: z.string(), sub: z.string(), from: z.number().int().min(1).max(5), to: z.number().int().min(1).max(5), style: z.enum(['other', 'company', 'vision']), text: z.string() }).strict()),
+    caption: z.string(),
+  })
+  .strict();
 
 const ProblemSection = z
   .object({
@@ -194,15 +216,7 @@ const ProblemSection = z
     type: z.literal('problem'),
     bigStat: z.object({ value: z.string(), caption: z.string(), filled: z.number().int().min(0).max(10), total: z.literal(10).default(10) }).strict(),
     paragraphs: z.array(z.string()),
-    journey: z
-      .object({
-        ariaLabel: z.string(),
-        stages: z.array(z.string()).length(5),
-        rows: z.array(z.object({ label: z.string(), sub: z.string(), from: z.number().int().min(1).max(5), to: z.number().int().min(1).max(5), style: z.enum(['other', 'company', 'vision']), text: z.string() }).strict()),
-        caption: z.string(),
-      })
-      .strict()
-      .optional(),
+    journey: Journey.optional(),
   })
   .strict();
 
@@ -210,17 +224,75 @@ const HowItWorksSection = z
   .object({
     ...sectionBase,
     type: z.literal('howItWorks'),
+    /** Paragraphs beside the donut charts, above everything else. */
+    paragraphs: z.array(z.string()).default([]),
+    /** Donut charts: the share of each kind of tumor carrying each mutation (Adventris' KRAS chart). Values are percentages. */
+    donuts: z
+      .object({
+        title: z.string(),
+        legend: z.array(z.object({ label: z.string(), color: z.string(), textColor: z.string() }).strict()).min(2).max(8),
+        items: z.array(z.object({ name: z.string(), share: z.string(), note: z.string(), values: z.array(z.number().min(0)) }).strict()).min(1).max(4),
+        caption: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+    /** A sub-headed point with a Read more, beside a timeline comparing when each approach reaches the patient. */
+    feature: z
+      .object({
+        heading: z.string(),
+        paragraphs: z.array(z.string()).default([]),
+        readMore: z.array(ReadMore).default([]),
+        speed: z
+          .object({
+            ariaLabel: z.string(),
+            /** Where the surgery line sits, as a percentage of the track. */
+            markerAt: z.number().min(0).max(100),
+            markerLabel: z.string(),
+            rows: z
+              .array(
+                z
+                  .object({
+                    label: z.string(),
+                    sub: z.string().optional(),
+                    style: z.enum(['make', 'go']),
+                    from: z.number().min(0).max(100),
+                    to: z.number().min(0).max(100),
+                    dotAt: z.number().min(0).max(100),
+                    showMarkerLabel: z.boolean().default(false),
+                    left: z.string().optional(),
+                    right: z.string(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(3),
+            caption: z.string().optional(),
+          })
+          .strict(),
+      })
+      .strict()
+      .optional(),
+    stepsHeading: z.string().optional(),
+    stepsLede: z.string().optional(),
     steps: z.array(z.object({ title: z.string(), text: z.string(), icon: z.enum(['wave', 'burst', 'target']) }).strict()).min(3).max(4),
     contrast: z.array(z.object({ caption: z.string(), value: z.string(), note: z.string(), highlight: z.boolean().default(false) }).strict()).length(2).optional(),
   })
   .strict();
 
 const ProofCard = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('number'), number: z.string(), title: z.string(), text: z.string() }).strict(),
+  z.object({ kind: z.literal('number'), number: z.string(), title: z.string().optional(), text: z.string() }).strict(),
   z.object({ kind: z.literal('dots'), filled: z.number().int().min(0), total: z.number().int().min(1).max(20), title: z.string(), text: z.string() }).strict(),
   z.object({ kind: z.literal('bars'), bars: z.array(z.object({ label: z.string(), height: z.number().min(0).max(100), highlight: z.boolean().default(false) }).strict()).min(2).max(4), ariaLabel: z.string(), title: z.string(), text: z.string() }).strict(),
 ]);
-const EvidenceSection = z.object({ ...sectionBase, type: z.literal('evidence'), cards: z.array(ProofCard).min(1).max(4) }).strict();
+const EvidenceSection = z
+  .object({
+    ...sectionBase,
+    type: z.literal('evidence'),
+    cards: z.array(ProofCard).min(1).max(4),
+    /** The milestone timeline (F2) under a sub-heading, after the Read more. */
+    milestones: z.object({ heading: z.string(), caption: z.string().optional() }).strict().optional(),
+  })
+  .strict();
 
 const FactsGridSection = z
   .object({
@@ -247,6 +319,7 @@ const FactsGridSection = z
       })
       .strict()
       .optional(),
+    journey: Journey.optional(),
   })
   .strict();
 
@@ -256,8 +329,11 @@ const ValuationSection = z
     type: z.literal('valuation'),
     unit: z.string().default('$B'),
     entry: z.object({ label: z.string(), valueUsd: Usd }).strict().optional(),
-    /** bars: one bar per round. timeline: rounds at their dates, with the gaps between them (every round needs a date). */
-    chart: z.enum(['bars', 'timeline']).default('bars'),
+    /**
+     * bars: one bar per round. timeline: rounds at their dates, with the gaps between them (every round
+     * needs a date). comparables: one bar per E2 comparable that has a valueUsd.
+     */
+    chart: z.enum(['bars', 'timeline', 'comparables']).default('bars'),
   })
   .strict();
 
@@ -301,6 +377,8 @@ const FeeOption = z
     carry: z.number().min(0).max(0.5).default(0),
     /** Extra carry on gains above a multiple of the investment, e.g. 5% more above 3×. */
     carryStep: z.object({ aboveMultiple: z.number().min(1), extra: z.number().min(0).max(0.5) }).strict().optional(),
+    /** A hurdle compounding yearly; carry is taken only above it, with a full catch-up for the managers. */
+    hurdle: z.number().min(0).max(0.3).optional(),
     /** Discounts for large checks. */
     largeCheck: z.object({ overUsd: Usd, annualFeeCut: z.number().min(0).default(0), carryCut: z.number().min(0).default(0) }).strict().optional(),
   })
@@ -311,17 +389,22 @@ const ReturnsSection = z
   .object({
     ...sectionBase,
     type: z.literal('returns'),
-    /** Compares two fee options net of fees (Etched). Use instead of calculator. */
+    /** Compares two fee options net of fees (Etched), or shows one option's result (Adventris). Use instead of calculator. */
     feeOptions: z
       .object({
         exitLabel: z.string().default("Value at exit"),
+        dilutionLabel: z.string().default('Dilution from this and later rounds'),
+        dilutionStep: z.number().min(0.01).max(0.1).default(0.01),
+        /** How the entry valuation reads in the arithmetic line, e.g. "$141M post-money". Default: the B5 value in billions. */
+        entryLabel: z.string().optional(),
+        resultCaption: z.string().default('Illustrative value at exit, after fees and carry'),
         sliderMinUsd: Usd,
         sliderMaxUsd: Usd,
         defaultPreset: z.number().int().min(0).default(0),
         years: z.object({ default: z.number().int().min(1), max: z.number().int().min(1) }).strict(),
         dilutionMax: z.number().min(0).max(0.95).default(0.5),
         investment: z.object({ default: Usd, min: Usd, step: Usd.default(50_000) }).strict(),
-        options: z.array(FeeOption).length(2),
+        options: z.array(FeeOption).min(1).max(2),
         note: z.string(),
       })
       .strict()
@@ -418,9 +501,15 @@ export const Page = z
             youtubeId: z.string().regex(/^[\w-]{11}$/, 'An 11-character YouTube video id'),
             title: z.string(),
             startSeconds: z.number().int().min(0).optional(),
+            /** A still under public/ to show instead of YouTube's thumbnail. */
+            poster: z.string().regex(/^\/[\w\/.-]+\.(jpe?g|png|webp)$/).optional(),
+            /** false: the still links to YouTube in a new tab and the player is never embedded here. */
+            embed: z.boolean().default(true),
           })
           .strict()
           .optional(),
+        /** With a video: rows (headline beside the video, intro below) or side (headline and intro beside the video). */
+        layout: z.enum(['rows', 'side']).default('rows'),
         termStrip: z.array(z.object({ value: z.string(), label: z.string() }).strict()).min(2).max(4),
         /** A looping row of existing investors under the key dates; logo is a file under public/, or none to show the name as text. */
         investors: z

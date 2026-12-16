@@ -1,12 +1,16 @@
 ---
-/** OP-9: proof cards, each with a number or a mini-graphic (dots, bars), plus Read more. */
-import type { SectionOf } from '../../lib/schema';
+/**
+ * OP-9: proof cards, each with a number or a mini-graphic (dots, bars), plus Read more; optionally
+ * the milestone timeline (F2) under its own sub-heading after the Read more.
+ */
+import type { Offer, SectionOf } from '../../lib/schema';
 import Section from './Section.astro';
-interface Props { section: SectionOf<'evidence'> }
-const { section: s } = Astro.props;
+import Timeline from './Timeline.astro';
+interface Props { section: SectionOf<'evidence'>; offer: Offer }
+const { section: s, offer } = Astro.props;
 ---
 <Section section={s}>
-  <div class="proof">
+  <div class="proof" style={`--n:${s.cards.length}`}>
     {s.cards.map((c) => (
       <div class="pc">
         {c.kind === 'number' && <div class="n">{c.number}</div>}
@@ -20,16 +24,24 @@ const { section: s } = Astro.props;
             {c.bars.map((b) => <div><i class:list={[b.highlight && 'hi']} style={`height:${b.height}px`}></i><span>{b.label}</span></div>)}
           </div>
         )}
-        <b>{c.title}</b>
+        {c.title && <b>{c.title}</b>}
         <p class="cap">{c.text}</p>
       </div>
     ))}
   </div>
+  {s.milestones && (
+    <Fragment slot="after">
+      <h3 class="mh">{s.milestones.heading}</h3>
+      <Timeline milestones={offer.facts.F2.value ?? []} />
+      {s.milestones.caption && <p class="cap mc">{s.milestones.caption}</p>}
+    </Fragment>
+  )}
 </Section>
 <style>
-  .proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
-  .pc { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  .n { font: 700 46px/1 var(--font); letter-spacing: var(--track-head); color: var(--gold); margin-bottom: 10px; }
+  .proof { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .pc { background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  :global(.cream) .pc { background: var(--card); }
+  .n { font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); color: var(--gold); margin-bottom: 4px; }
   .dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
   .dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); }
   .dots i.off { background: none; border: 2px solid var(--line); }
@@ -38,7 +50,9 @@ const { section: s } = Astro.props;
   .x30 i.hi { background: var(--gold-deep); }
   .x30 span { font-size: 12.5px; color: var(--mute); display: block; text-align: center; }
   .pc > b { display: block; }
-  .pc p { margin-top: 6px; }
-  @media (max-width: 900px) { .proof { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  @media (max-width: 600px) { .proof { grid-template-columns: minmax(0, 1fr); } }
+  .pc p { margin: 0; }
+  .pc b + p { margin-top: 6px; }
+  .mh { margin-top: 40px; }
+  .mc { margin-top: 14px; }
+  @media (max-width: 760px) { .proof { grid-template-columns: minmax(0, 1fr); } }
 </style>

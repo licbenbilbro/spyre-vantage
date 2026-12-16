@@ -20,6 +20,22 @@
   --pill-soon-border: #e7c79c;
   --neutral-bar: #6f685f; /* darker than the prototype so white labels pass 4.5:1 */
 
+  /* thespyre.com finishes (Dec 15, 2026). The metallic gold of its buttons, with dark text, which
+     measures 7:1 or more over the middle of the button where the label sits. */
+  --gold-metal: linear-gradient(0deg, #6c4118 -5%, #bc934d 33%, #e6c47b 59%, #bf9559 100%);
+  --gold-metal-hover: linear-gradient(0deg, #7a4b1d -5%, #c9a05a 33%, #efd08a 59%, #cba265 100%);
+  /* Gold gradient text for a few headline words. thespyre.com's own text gradient runs to #e6c47b,
+     1.5:1 on cream, so this keeps its dark end and stops at #a3732f: at least 3.6:1 on the paper,
+     enough for large headline text (3:1). Use only at headline sizes. */
+  --gold-text: linear-gradient(5deg, #6c4118 0%, #8a5f24 38%, #a3732f 66%, #8a5f24 100%);
+  /* Warm paper, as thespyre.com's light sections: a cream base with fine grain and faint mottling,
+     drawn with SVG noise (no image file). Text on it: --mute 6:1, --gold 4.8:1. */
+  --paper-bg: light-dark(#f8f2e9, #1c1814);
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .16 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --radius-card: 11px;
+  --radius-btn: 6px;
+
   /* On-black text */
   --on-black: #e8e2dc;
   --on-black-mute: #bdb5aa;

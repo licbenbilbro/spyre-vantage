@@ -27,12 +27,13 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   const adv = loadOffers().find((o) => o.offer.slug === 'adventris')!.offer;
   const r = assess(adv);
 
-  it('counts 38 provided / 0 researched / 5 drafted / 9 missing / 3 N/A', () => {
-    expect(r.counts).toEqual({ provided: 38, researched: 0, drafted: 5, missing: 9, na: 3 });
+  // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
+  it('counts 39 provided / 0 researched / 5 drafted / 8 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 39, researched: 0, drafted: 5, missing: 8, na: 3 });
   });
 
   it('lists the Required facts still missing', () => {
-    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['A2', 'B3', 'B6', 'B13', 'C6', 'H1']);
+    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['A2', 'B3', 'B6', 'C6', 'H1']);
   });
 
   it('stays a draft until those are supplied', () => {
