@@ -244,6 +244,22 @@ content:
     questionsPlaceholder: "Anything you'd like us to cover"
 
   sections:
+    # Deal summary: the memo's Investment Summary, word for word (Dec 16 copy change). The memo's
+    # return footnote is the caption.
+    - type: summary
+      id: summary
+      nav: "Summary"
+      kicker: "Deal summary"
+      heading: "Investment summary"
+      points:
+        - { title: "The gap.", text: "Many cancer patients relapse after surgery. Today’s breakthroughs either treat cancer only after it forms or must be custom-made for each patient." }
+        - { title: "The product.", text: "An off-the-shelf mRNA vaccine that trains the body to kill KRAS-mutant cells: first to stop relapse, ultimately to prevent cancer." }
+        - { title: "Proven design principles.", text: "Moderna’s mRNA cancer vaccine succeeded in Phase 3 in 2026. Adventris’ Johns Hopkins predecessor was safe and drew immune responses in patients, and ADV8121 showed a ~30× stronger immune response in animals." }
+        - { title: "The team and backers.", text: "Leaders behind multiple $1B+ biotech sales. The round is co-led by a top life-sciences VC and a global pharma venture arm." }
+        - { title: "The return.", text: "An illustrative $1.5–2B sale as early as 2030 would return roughly 7–10× gross, with potential for ~100× via the IPO path." }
+        - { title: "The risks.", text: "The improved design (ADV8121) is untested in people; may need more capital; faces competition." }
+      caption: "Returns are illustrative, not a forecast, and before SPV fees and carry: a $1.5–2B sale ÷ $141M post-money is about 11–14×, or about 7–10× after an assumed ~30% dilution; an IPO at $20B is about 142×, or about 100× after the same dilution. IPOs add dilution and lock-ups, and few biotechs reach $20B."
+
     - type: problem
       id: problem
       nav: "The problem"

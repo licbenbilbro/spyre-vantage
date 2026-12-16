@@ -443,6 +443,11 @@ const EligibilitySection = z
 
 const RisksSection = z.object({ ...sectionBase, type: z.literal('risks') }).strict();
 
+/** A short list of headline points, each a bold lead-in and a sentence or two (Adventris' deal summary). */
+const SummarySection = z
+  .object({ ...sectionBase, type: z.literal('summary'), points: z.array(z.object({ title: z.string(), text: z.string() }).strict()).min(1).max(8) })
+  .strict();
+
 const TermsSection = z
   .object({
     ...sectionBase,
@@ -467,6 +472,7 @@ export const Section = z.discriminatedUnion('type', [
   EligibilitySection,
   RisksSection,
   TermsSection,
+  SummarySection,
 ]);
 export type Section = z.infer<typeof Section>;
 export type SectionOf<T extends Section['type']> = Extract<Section, { type: T }>;
