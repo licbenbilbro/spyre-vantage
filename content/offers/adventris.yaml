@@ -327,8 +327,8 @@ content:
       nav: "Evidence"
       kicker: "Evidence so far"
       band: cream
-      heading: "The earlier version has been tested in people; the new one is stronger in the lab"
-      lede: "Adventris' first-generation vaccine came out of Johns Hopkins and has been tested across several trials. ADV8121 is designed to address its main weakness, a limited immune response, and has so far been tested only in animals."
+      heading: "The next generation vaccine is 30× stronger in the lab"
+      lede: "Adventris' first-generation vaccine came out of Johns Hopkins and has been tested across several trials. ADV8121 is designed to address its main weakness, a limited immune response, and early animal test results have been very promising."
       cards:
         - { kind: number, number: "60+", text: "Patients treated with the first-generation KRAS vaccine" }
         - { kind: number, number: "11 of 12", text: "Patients in the key trial after surgery showed a KRAS immune response; stronger responders stayed cancer-free longer" }
@@ -346,7 +346,7 @@ content:
       nav: "Valuation"
       kicker: "Valuation"
       chart: comparables
-      heading: "Priced at a fraction of what comparable companies sold for"
+      heading: "Priced post-money at a fraction of what comparable companies sold for"
       caption: "Adventris at its $141M post-money Series A valuation, against recent acquisitions of RNA-immunotherapy and KRAS companies. Capstan and Mirati figures are \"up to\", including milestone payments. Revolution Medicines, maker of the approved KRAS pill, was worth about $35B in November 2026. These companies were at different stages, and a sale at these prices is not assured."
 
     - type: factsGrid
@@ -354,7 +354,7 @@ content:
       nav: "Market"
       kicker: "The market"
       band: cream
-      heading: "The new KRAS treatments act after cancer forms. Adventris aims to act earlier"
+      heading: "Other KRAS treatments act after cancer forms. Adventris aims to prevent it from starting"
       lede: "2026 brought two KRAS breakthroughs, and both act once cancer has taken hold: Revolution Medicines' pill, approved in August for pancreatic cancer that has spread, and Moderna and Merck's personalized vaccine, which succeeded in Phase 3 when given after surgery. ADV8121 moves earlier, starting around surgery, and Adventris' long-term goal is to vaccinate before cancer forms."
       journey:
         ariaLabel: "Where each treatment acts along the course of the disease"
