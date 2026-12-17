@@ -61,7 +61,6 @@ const donut = (values: number[]) => {
       <div>
         <h3 class="h3s">{f.heading}</h3>
         {f.paragraphs.map((p) => <p set:html={inline(p)} />)}
-        {f.readMore.map((r) => <ReadMore item={r} section={s.id} />)}
       </div>
       <div class="racew">
         <div class="race" role="img" aria-label={f.speed.ariaLabel} data-chart="speed" style={`--m:${f.speed.markerAt}%`}>
@@ -78,6 +77,7 @@ const donut = (values: number[]) => {
       </div>
     </div>
   )}
+  {f && f.readMore.length > 0 && <div class="fmore">{f.readMore.map((r) => <ReadMore item={r} section={s.id} />)}</div>}
   {s.stepsHeading && <h3 class="howt">{s.stepsHeading}</h3>}
   {s.stepsLede && <p class="howl" set:html={inline(s.stepsLede)} />}
   <ol class="steps">
@@ -110,18 +110,25 @@ const donut = (values: number[]) => {
 <style>
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 28px; }
   .two2 { margin-top: 40px; }
+  .fmore { margin-top: 8px; }
+  /* The panel spans the section: intro and closing line full width, the points between in columns. */
+  .fmore :global(details.more > div) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+  .fmore :global(details.more > div > p) { max-width: none; }
+  .fmore :global(details.more > div > p:first-child),
+  .fmore :global(details.more > div > p:last-child) { grid-column: 1 / -1; }
   .h3s { font-size: 17px; margin: 0 0 6px; }
   /* KRAS donuts */
   .kras { margin: 0; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
   .kt { font-weight: 700; font-size: 17px; }
   .kl { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--mute); }
   .kl i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  .kd { display: grid; gap: 14px; margin: 14px 0; }
-  .kr { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .kd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 16px 0 14px; }
+  .kr { display: grid; grid-template-rows: auto 1fr; gap: 12px; align-content: start; }
+  .kr svg { max-width: 150px; }
   .kd svg { width: 100%; height: auto; display: block; }
   .kd text { font-family: var(--font); }
   .kr b { display: block; font-size: 16px; }
-  .kr strong { display: block; font: 800 30px/1.1 var(--font); color: var(--gold); letter-spacing: var(--track-head); margin-top: 2px; }
+  .kr strong { display: block; font: 800 28px/1.1 var(--font); color: var(--gold); letter-spacing: var(--track-head); margin-top: 2px; }
   .kr span { font-size: 14px; color: var(--mute); }
   .kras .cap { font-size: 13px; margin: 0; }
   /* Speed timeline */
@@ -154,5 +161,11 @@ const donut = (values: number[]) => {
   .vs div { border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--line); background: var(--card); }
   .vs b { font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); display: block; white-space: nowrap; }
   .vs b.hi { color: var(--gold); }
-  @media (max-width: 760px) { .two, .steps, .vs { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .two, .steps, .vs { grid-template-columns: minmax(0, 1fr); }
+    /* On a phone each donut sits beside its label again. */
+    .kd { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .fmore :global(details.more > div) { grid-template-columns: minmax(0, 1fr); }
+    .kr { grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); grid-template-rows: none; gap: 20px; align-items: center; }
+  }
 </style>
