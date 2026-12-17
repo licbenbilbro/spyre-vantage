@@ -165,7 +165,8 @@ export type Facts = z.infer<typeof Facts>;
 
 /* ---------- Page copy and graphics ---------- */
 
-const Band = z.enum(['white', 'cream']).optional();
+/** Section background. black: reversed (the section switches to the dark colour tokens). */
+const Band = z.enum(['white', 'cream', 'black']).optional();
 const ReadMore = z
   .object({
     summary: z.string(),

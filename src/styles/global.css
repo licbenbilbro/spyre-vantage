@@ -57,6 +57,11 @@ img, svg { max-width: 100%; }
 .band { padding: var(--band-y) var(--side); }
 .band.cream { background: var(--cream); }
 .band.black { background: var(--black); color: #efe7dc; }
+/* Black offer sections (Dec 16, 2026): reversed copy and illustrations. color-scheme: dark makes every
+   light-dark() token inside resolve to its dark value (ink, mute, gold, lines, cards), so text keeps
+   4.5:1 or more on black. */
+section[data-section].band.black { color-scheme: dark; color: var(--ink); }
+section[data-section].band.black + .intband { border-top: 1px solid #ffffff26; }
 .eyebrow { display: block; font-size: var(--fs-eyebrow); letter-spacing: var(--track-eyebrow); text-transform: uppercase; font-weight: 500; color: var(--gold); }
 .lede { font-size: 18.5px; color: var(--mute); margin-top: 14px; }
 .cap { font-size: 14px; color: var(--mute); }
