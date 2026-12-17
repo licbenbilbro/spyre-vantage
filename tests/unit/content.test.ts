@@ -12,6 +12,14 @@ describe('content', () => {
     expect(() => loadSite()).not.toThrow();
   });
 
+  it('a team Read more can be a text panel (Adventris, Dec 17) or, without text, cards', () => {
+    const team = (slug: string) => offers.find((o) => o.offer.slug === slug)!.offer.content!.sections.find((s) => s.type === 'team');
+    const adv = team('adventris');
+    expect(adv?.type === 'team' && adv.more?.parts.length).toBeGreaterThan(0);
+    const etched = team('etched');
+    expect(etched?.type === 'team' && etched.more ? etched.more.paragraphs.length + etched.more.parts.length : 0).toBe(0);
+  });
+
   it('the fact registry has all 55 facts', () => {
     expect(FACTS).toHaveLength(55);
   });
