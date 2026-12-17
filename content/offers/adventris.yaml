@@ -21,7 +21,7 @@ tags:
   sector: biotech
   stage: series-a
   dealType: primary-spv
-  ticketSize: 500k-plus
+  ticketSize: 250k-plus
   geography: us
   riskLevel: very_high
 
@@ -39,7 +39,7 @@ facts:
     value:
       - { label: "Stage", value: "Series A" }
       - { label: "Post-money", value: "$141M" }
-      - { label: "Minimum", value: "$500K" }
+      - { label: "Minimum", value: "$250K" }
     source: provided
     ref: "SPV memo v16"
   A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
@@ -59,15 +59,15 @@ facts:
   B7: { value: { display: "Up to $10M, through Pacific Bridge NY", usd: 10000000 }, source: provided, ref: "SPV memo v16; s17" }
   B8:
     value:
-      - { name: "Spyre investors", detail: "$500K minimum · single upfront capital call", kind: investors }
+      - { name: "Spyre investors", detail: "$250K minimum · single upfront capital call", kind: investors }
       - { name: "Adventris SPV", detail: "Co-managed by Pacific Bridge NY and Spyre Vantage Club", kind: layer }
       - { name: "Adventris", detail: "Series A shares, $51M pre-money", kind: company }
     source: provided
     ref: "SPV memo v16; s17"
     note: "One SPV"
   B9: { value: "Pacific Bridge NY and Spyre Vantage Club, co-managers", source: provided, ref: "s17" }
-  B10: { value: "1% annual management fee, capped at 5 years; 20% carry with a 10% hurdle; SPV expenses to be confirmed", source: provided, ref: "SPV memo v16; s17", note: "No administrative fee (Spyre, Dec 16, 2026)" }
-  B11: { value: { usd: 500000, display: "$500K" }, source: provided, ref: "SPV memo v16" }
+  B10: { value: "5% management fee; 20% carry with a 10% hurdle", source: provided, ref: "Spyre, Dec 16, 2026", note: "No administrative fee (Spyre, Dec 16, 2026). Stated as a 5% management fee from Dec 16; the memo gives 1% a year for up to 5 years" }
+  B11: { value: { usd: 250000, display: "$250K" }, source: provided, ref: "Spyre, Dec 16, 2026", note: "Lowered from the memo's $500K (Spyre, Dec 16, 2026)" }
   B12: { value: "Single call, upfront; wire by Jan 29, 2027", source: provided, ref: "SPV memo v16; approved page, Dec 14, 2026" }
   B13: { value: "Soft commitment Jan 12, 2027; firm commitment Jan 22; wire Jan 29", source: provided, ref: "Approved page, Dec 14, 2026" }
   B14: { source: na, note: "Primary round" }
@@ -76,7 +76,7 @@ facts:
   B17: { source: missing, note: "Offering documents shared with those who express interest; none linked" }
 
   # C. The company
-  C1: { value: "Founded 2022. Y Combinator W23", source: provided, ref: "SPV memo v16", note: "Headquarters not given" }
+  C1: { value: "Baltimore, MD. Founded 2022. Y Combinator W23", source: provided, ref: "SPV memo v16; headquarters from Spyre, Dec 16, 2026" }
   C2: { value: "An off-the-shelf mRNA vaccine that trains the immune system to find and destroy KRAS-mutant cells", source: provided, ref: "SPV memo v16" }
   C3: { value: "ADV8121, preclinical; first patient targeted for 2H 2027", source: provided, ref: "SPV memo v16; s8" }
   C4: { value: "About 80% of pancreatic cancer patients relapse despite surgery and chemotherapy", source: provided, ref: "SPV memo v16; s3" }
@@ -216,7 +216,7 @@ content:
       - { value: "$51M", label: "Pre-money valuation" }
       - { value: "$90M", label: "Series A round" }
       - { value: "$10M", label: "Allocation" }
-      - { value: "$500K", label: "Minimum investment" }
+      - { value: "$250K", label: "Minimum investment" }
       - { value: "5% / 20%", label: "Mgmt fee & carry" }
     keyDates:
       title: "Key dates"
@@ -404,7 +404,7 @@ content:
         defaultPreset: 2
         years: { default: 4, max: 15 }
         dilutionMax: 0.6
-        investment: { default: 500000, min: 500000, step: 50000 }
+        investment: { default: 250000, min: 250000, step: 50000 }
         options:
           - label: "After fees and carry"
             summary: ["1% annual management fee, up to 5 years", "20% carry on gains above a 10% hurdle"]
@@ -431,14 +431,14 @@ content:
       showOwnership: false
       caption: "As described by the company and the sponsor; to be confirmed in the offering documents."
       rows:
-        - { term: "Company", detail: "Adventris Pharmaceuticals, [Headquarters] (founded 2022; Y Combinator W23)", facts: [A1, C1] }
+        - { term: "Company", detail: "Adventris Pharmaceuticals, Baltimore, MD (founded 2022; Y Combinator W23)", facts: [A1, C1] }
         - { term: "Round", detail: "$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company; released to the company in milestone-based tranches", facts: [B2] }
         - { term: "Valuation", detail: "$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)", facts: [B4, B5] }
         - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)", facts: [C9, D3] }
         - { term: "Allocation", detail: "Up to $10M, through Pacific Bridge NY", facts: [B7] }
-        - { term: "Vehicle", detail: "[SPV legal name], co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
-        - { term: "Fees and carry", detail: "1% annual management fee, capped at 5 years; 20% carry with a 10% hurdle; SPV expenses [TBD]", facts: [B10] }
-        - { term: "Minimum investment", detail: "$500K", facts: [B11] }
+        - { term: "Vehicle", detail: "An SPV co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
+        - { term: "Fees and carry", detail: "5% management fee; 20% carry with a 10% hurdle", facts: [B10] }
+        - { term: "Minimum investment", detail: "$250K", facts: [B11] }
         - { term: "Capital calls", detail: "Single call, upfront", facts: [B12] }
         - { term: "Key dates", detail: "Soft commitment Jan 12, 2027; firm commitment Jan 22; wire Jan 29", facts: [B13] }
         - { term: "Offering documents", detail: "Shared with those who express interest", facts: [B17] }
