@@ -411,7 +411,7 @@ content:
             oneTimeFee: 0.05
             carry: 0.2
             hurdle: 0.1
-        note: "Illustrative only, not a forecast. Assumes the 5% management fee comes out of your commitment up front, and that the 10% hurdle compounds yearly with a full catch-up for the managers; both still need confirming. Excludes SPV expenses and taxes. An IPO brings extra dilution, and the SPV could usually sell only after a lock-up, at the share price then. Recent clinical-stage oncology IPOs were valued at about $0.75–1B, and CG Oncology at about $1.75B after its 2024 debut."
+        note: "Illustrative only, not a forecast. Assumes the 5% management fee comes out of your commitment up front, and that the 10% hurdle compounds yearly with a full catch-up for the managers. An IPO brings extra dilution, and the SPV could usually sell only after a lock-up, at the share price then. Recent clinical-stage oncology IPOs were valued at about $0.75–1B, and CG Oncology at about $1.75B after its 2024 debut."
 
     - type: risks
       id: risks
