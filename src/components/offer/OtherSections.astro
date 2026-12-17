@@ -2,7 +2,7 @@
 /**
  * factsGrid (company facts, traction, market, optionally a journey grid), valuation (OP-10, from
  * D3 rounds or the E2 comparables), deal (access, ownership chain from B8, fee options) and
- * eligibility (OP-14).
+ * eligibility (OP-14) and summary (headline points with a bold lead-in).
  */
 import type { Offer, SectionOf } from '../../lib/schema';
 import { inline } from '../../lib/inline';
@@ -11,7 +11,7 @@ import OwnershipDiagram from './OwnershipDiagram.astro';
 import ValuationTimeline from './ValuationTimeline.astro';
 import StackDiagram from './StackDiagram.astro';
 import Journey from './Journey.astro';
-interface Props { section: SectionOf<'factsGrid'> | SectionOf<'valuation'> | SectionOf<'deal'> | SectionOf<'eligibility'>; offer: Offer }
+interface Props { section: SectionOf<'factsGrid'> | SectionOf<'valuation'> | SectionOf<'deal'> | SectionOf<'eligibility'> | SectionOf<'summary'>; offer: Offer }
 const { section: s, offer } = Astro.props;
 const rounds = s.type === 'valuation' ? (offer.facts.D3.value?.rounds ?? []) : [];
 const max = Math.max(...rounds.map((r) => r.valueUsd), s.type === 'valuation' ? (s.entry?.valueUsd ?? 0) : 0, 1);
@@ -89,6 +89,9 @@ const cmax = Math.max(...comps.map((c) => c.valueUsd ?? 0), 1);
       <div class="sr-only"><table><caption>Valuation compared with comparable companies</caption><tbody>{comps.map((c) => <tr><th scope="row">{c.company} ({c.stage})</th><td>{c.value}</td></tr>)}</tbody></table></div>
     </figure>
   )}
+  {s.type === 'summary' && (
+    <ul class="points">{s.points.map((pt) => <li><b>{pt.title}</b> <span set:html={inline(pt.text)} /></li>)}</ul>
+  )}
   {s.type === 'eligibility' && (
     <div class="rules">{s.rules.map((r) => <div><h3>{r.title}</h3><p set:html={inline(r.text)} /></div>)}</div>
   )}
@@ -117,6 +120,11 @@ const cmax = Math.max(...comps.map((c) => c.valueUsd ?? 0), 1);
   .after { margin-top: 20px; }
   .two :global(.chain) { margin-top: 0; }
   .oh { margin-top: 36px; }
+  .points { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+  .points li { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--radius); padding: 16px 20px; line-height: 1.5; }
+  .points b { display: block; margin-bottom: 4px; font-size: 17px; }
+  :global(.cream) .points li { background: var(--bg); }
+  @media (max-width: 760px) { .points { grid-template-columns: minmax(0, 1fr); } }
   .opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 16px; }
   .opts > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
   .opts b { display: block; font-size: 19px; margin: 4px 0 8px; }

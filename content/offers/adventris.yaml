@@ -21,7 +21,7 @@ tags:
   sector: biotech
   stage: series-a
   dealType: primary-spv
-  ticketSize: 500k-plus
+  ticketSize: 250k-plus
   geography: us
   riskLevel: very_high
 
@@ -39,7 +39,7 @@ facts:
     value:
       - { label: "Stage", value: "Series A" }
       - { label: "Post-money", value: "$141M" }
-      - { label: "Minimum", value: "$500K" }
+      - { label: "Minimum", value: "$250K" }
     source: provided
     ref: "SPV memo v16"
   A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
@@ -59,15 +59,15 @@ facts:
   B7: { value: { display: "Up to $10M, through Pacific Bridge NY", usd: 10000000 }, source: provided, ref: "SPV memo v16; s17" }
   B8:
     value:
-      - { name: "Spyre investors", detail: "$500K minimum · single upfront capital call", kind: investors }
+      - { name: "Spyre investors", detail: "$250K minimum · single upfront capital call", kind: investors }
       - { name: "Adventris SPV", detail: "Co-managed by Pacific Bridge NY and Spyre Vantage Club", kind: layer }
       - { name: "Adventris", detail: "Series A shares, $51M pre-money", kind: company }
     source: provided
     ref: "SPV memo v16; s17"
     note: "One SPV"
   B9: { value: "Pacific Bridge NY and Spyre Vantage Club, co-managers", source: provided, ref: "s17" }
-  B10: { value: "1% annual management fee, capped at 5 years; 20% carry with a 10% hurdle; SPV expenses to be confirmed", source: provided, ref: "SPV memo v16; s17", note: "No administrative fee (Spyre, Dec 16, 2026)" }
-  B11: { value: { usd: 500000, display: "$500K" }, source: provided, ref: "SPV memo v16" }
+  B10: { value: "5% management fee; 20% carry with a 10% hurdle", source: provided, ref: "Spyre, Dec 16, 2026", note: "No administrative fee. A 5% management fee taken once, up front (Spyre, Dec 16, 2026); the memo gave 1% a year for up to 5 years" }
+  B11: { value: { usd: 250000, display: "$250K" }, source: provided, ref: "Spyre, Dec 16, 2026", note: "Lowered from the memo's $500K (Spyre, Dec 16, 2026)" }
   B12: { value: "Single call, upfront; wire by Jan 29, 2027", source: provided, ref: "SPV memo v16; approved page, Dec 14, 2026" }
   B13: { value: "Soft commitment Jan 12, 2027; firm commitment Jan 22; wire Jan 29", source: provided, ref: "Approved page, Dec 14, 2026" }
   B14: { source: na, note: "Primary round" }
@@ -76,7 +76,7 @@ facts:
   B17: { source: missing, note: "Offering documents shared with those who express interest; none linked" }
 
   # C. The company
-  C1: { value: "Founded 2022. Y Combinator W23", source: provided, ref: "SPV memo v16", note: "Headquarters not given" }
+  C1: { value: "Baltimore, MD. Founded 2022. Y Combinator W23", source: provided, ref: "SPV memo v16; headquarters from Spyre, Dec 16, 2026" }
   C2: { value: "An off-the-shelf mRNA vaccine that trains the immune system to find and destroy KRAS-mutant cells", source: provided, ref: "SPV memo v16" }
   C3: { value: "ADV8121, preclinical; first patient targeted for 2H 2027", source: provided, ref: "SPV memo v16; s8" }
   C4: { value: "About 80% of pancreatic cancer patients relapse despite surgery and chemotherapy", source: provided, ref: "SPV memo v16; s3" }
@@ -196,7 +196,7 @@ facts:
 
   # H. Page operations
   H1: { source: missing, note: "Investor-relations email is a placeholder" }
-  H2: { value: ["Under $500K", "$501K – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Chat instruction", note: "Four bands set by Spyre" }
+  H2: { value: ["$250K – $500K", "$501K – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Chat instruction", note: "Four bands set by Spyre; the first starts at the $250K minimum (Dec 16, 2026)" }
   H3: { value: members, source: provided, ref: "Page settings", note: "Shared with the Spyre organization" }
 
 content:
@@ -216,7 +216,7 @@ content:
       - { value: "$51M", label: "Pre-money valuation" }
       - { value: "$90M", label: "Series A round" }
       - { value: "$10M", label: "Allocation" }
-      - { value: "$500K", label: "Minimum investment" }
+      - { value: "$250K", label: "Minimum investment" }
       - { value: "5% / 20%", label: "Mgmt fee & carry" }
     keyDates:
       title: "Key dates"
@@ -244,10 +244,28 @@ content:
     questionsPlaceholder: "Anything you'd like us to cover"
 
   sections:
+    # Deal summary: the memo's Investment Summary, word for word (Dec 16 copy change). The memo's
+    # return footnote is the caption.
+    - type: summary
+      id: summary
+      nav: "Summary"
+      kicker: "Deal summary"
+      band: black
+      heading: "Investment summary"
+      points:
+        - { title: "The gap.", text: "Many cancer patients relapse after surgery. Today’s breakthroughs either treat cancer only after it forms or must be custom-made for each patient." }
+        - { title: "The product.", text: "An off-the-shelf mRNA vaccine that trains the body to kill KRAS-mutant cells: first to stop relapse, ultimately to prevent cancer." }
+        - { title: "Proven design principles.", text: "Moderna’s mRNA cancer vaccine succeeded in Phase 3 in 2026. Adventris’ Johns Hopkins predecessor was safe and drew immune responses in patients, and ADV8121 showed a ~30× stronger immune response in animals." }
+        - { title: "The team and backers.", text: "Leaders behind multiple $1B+ biotech sales. The round is co-led by a top life-sciences VC and a global pharma venture arm." }
+        - { title: "The return.", text: "An illustrative $1.5–2B sale as early as 2030 would return roughly 7–10× gross, with potential for ~100× via the IPO path." }
+        - { title: "The risks.", text: "The improved design (ADV8121) is untested in people; may need more capital; faces competition." }
+      caption: "Returns are illustrative, not a forecast, and before SPV fees and carry: a $1.5–2B sale ÷ $141M post-money is about 11–14×, or about 7–10× after an assumed ~30% dilution; an IPO at $20B is about 142×, or about 100× after the same dilution. IPOs add dilution and lock-ups, and few biotechs reach $20B."
+
     - type: problem
       id: problem
       nav: "The problem"
       kicker: "The problem"
+      band: cream
       heading: "Surgery removes the tumor, but most pancreatic cancers come back"
       bigStat: { value: "8 in 10", caption: "Pancreatic cancer patients who relapse despite surgery and chemotherapy (about 80%).", filled: 8 }
       paragraphs:
@@ -258,7 +276,7 @@ content:
       id: company
       nav: "The company"
       kicker: "The company"
-      flush: true
+      band: black
       heading: "One ready-made vaccine, rather than one made for each patient"
       paragraphs:
         - "KRAS is the most commonly mutated oncogene, the kind of gene that drives cancer when it breaks. Adventris puts KRAS mutations in about 30% of all cancers, including about 95% of pancreatic cancers, 35–45% of colorectal cancers and 25–30% of non-small cell lung cancers. That reach is why KRAS is its first target: one off-the-shelf vaccine could serve far more patients than one aimed at a rarer mutation."
@@ -314,7 +332,7 @@ content:
       id: team
       nav: "Team"
       kicker: "The team"
-      flush: true
+      band: cream
       heading: "Leaders who have built and sold billion-dollar biotechs"
       lede: "Adventris was founded in 2022, went through Y Combinator's Winter 2023 batch and raised about $12.5M before this round. Co-founder and CEO Jenny Herbach helped drive Amunix to its $1B+ sale to Sanofi. Co-founder Elizabeth Jaffee co-led the National Cancer Moonshot expert panel, and co-founder and Chief Scientific Officer Mark Yarchoan wrote the NEJM editorial on Moderna's Phase 3 cancer-vaccine result."
       featured: 3
@@ -326,7 +344,7 @@ content:
       id: evidence
       nav: "Evidence"
       kicker: "Evidence so far"
-      band: cream
+      band: black
       heading: "The next generation vaccine is 30× stronger in the lab"
       lede: "Adventris' first-generation vaccine came out of Johns Hopkins and has been tested across several trials. ADV8121 is designed to address its main weakness, a limited immune response, and early animal test results have been very promising."
       cards:
@@ -345,6 +363,7 @@ content:
       id: valuation
       nav: "Valuation"
       kicker: "Valuation"
+      band: cream
       chart: comparables
       heading: "Priced post-money at a fraction of what comparable companies sold for"
       caption: "Adventris at its $141M post-money Series A valuation, against recent acquisitions of RNA-immunotherapy and KRAS companies. Capstan and Mirati figures are \"up to\", including milestone payments. Revolution Medicines, maker of the approved KRAS pill, was worth about $35B in November 2026. These companies were at different stages, and a sale at these prices is not assured."
@@ -353,7 +372,7 @@ content:
       id: market
       nav: "Market"
       kicker: "The market"
-      band: cream
+      band: black
       heading: "Other KRAS treatments act after cancer forms. Adventris aims to prevent it from starting"
       lede: "2026 brought two KRAS breakthroughs, and both act once cancer has taken hold: Revolution Medicines' pill, approved in August for pancreatic cancer that has spread, and Moderna and Merck's personalized vaccine, which succeeded in Phase 3 when given after surgery. ADV8121 moves earlier, starting around surgery, and Adventris' long-term goal is to vaccinate before cancer forms."
       journey:
@@ -370,6 +389,7 @@ content:
       id: returns
       nav: "Returns"
       kicker: "Potential returns"
+      band: cream
       heading: "A sale to a larger drugmaker could come as early as 2030"
       lede: "One of the round's co-leads is the venture arm of an acquisitive pharma company, which puts a natural buyer close to the program, though no one has committed to buy. See what different outcomes could return to you after SPV fees and carry."
       showComparables: false
@@ -384,20 +404,20 @@ content:
         defaultPreset: 2
         years: { default: 4, max: 15 }
         dilutionMax: 0.6
-        investment: { default: 500000, min: 500000, step: 50000 }
+        investment: { default: 250000, min: 250000, step: 50000 }
         options:
           - label: "After fees and carry"
-            summary: ["1% annual management fee, up to 5 years", "20% carry on gains above a 10% hurdle"]
-            annualFee: 0.01
-            annualFeeYears: 5
+            summary: ["5% management fee, taken once from your commitment", "20% carry on gains above a 10% hurdle"]
+            oneTimeFee: 0.05
             carry: 0.2
             hurdle: 0.1
-        note: "Illustrative only, not a forecast. Assumes management fees come out of your commitment, one year at a time for up to five years, and that the 10% hurdle compounds yearly with a full catch-up for the managers; both still need confirming. Excludes SPV expenses and taxes. An IPO brings extra dilution, and the SPV could usually sell only after a lock-up, at the share price then. Recent clinical-stage oncology IPOs were valued at about $0.75–1B, and CG Oncology at about $1.75B after its 2024 debut."
+        note: "Illustrative only, not a forecast. Assumes the 5% management fee comes out of your commitment up front, and that the 10% hurdle compounds yearly with a full catch-up for the managers. An IPO brings extra dilution, and the SPV could usually sell only after a lock-up, at the share price then. Recent clinical-stage oncology IPOs were valued at about $0.75–1B, and CG Oncology at about $1.75B after its 2024 debut."
 
     - type: risks
       id: risks
       nav: "Risks"
       kicker: "Key risks"
+      band: black
       heading: "What could go wrong, and how each risk is being managed"
       lede: "A single trial result can make or break an early-stage biotech, and ADV8121 has not yet been given to people. This investment is illiquid, and investors could lose their entire investment."
 
@@ -410,14 +430,14 @@ content:
       showOwnership: false
       caption: "As described by the company and the sponsor; to be confirmed in the offering documents."
       rows:
-        - { term: "Company", detail: "Adventris Pharmaceuticals, [Headquarters] (founded 2022; Y Combinator W23)", facts: [A1, C1] }
+        - { term: "Company", detail: "Adventris Pharmaceuticals, Baltimore, MD (founded 2022; Y Combinator W23)", facts: [A1, C1] }
         - { term: "Round", detail: "$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company; released to the company in milestone-based tranches", facts: [B2] }
         - { term: "Valuation", detail: "$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)", facts: [B4, B5] }
         - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)", facts: [C9, D3] }
         - { term: "Allocation", detail: "Up to $10M, through Pacific Bridge NY", facts: [B7] }
-        - { term: "Vehicle", detail: "[SPV legal name], co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
-        - { term: "Fees and carry", detail: "1% annual management fee, capped at 5 years; 20% carry with a 10% hurdle; SPV expenses [TBD]", facts: [B10] }
-        - { term: "Minimum investment", detail: "$500K", facts: [B11] }
+        - { term: "Vehicle", detail: "An SPV co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
+        - { term: "Fees and carry", detail: "5% management fee; 20% carry with a 10% hurdle", facts: [B10] }
+        - { term: "Minimum investment", detail: "$250K", facts: [B11] }
         - { term: "Capital calls", detail: "Single call, upfront", facts: [B12] }
         - { term: "Key dates", detail: "Soft commitment Jan 12, 2027; firm commitment Jan 22; wire Jan 29", facts: [B13] }
         - { term: "Offering documents", detail: "Shared with those who express interest", facts: [B17] }

@@ -294,6 +294,7 @@ content:
       id: company
       nav: "The product"
       kicker: "The product"
+      band: black
       heading: "A full-stack infrastructure purpose-built for AI inference"
       paragraphs:
         - "From 2022 to 2025, general-purpose GPUs used in LLM training got bigger, but not better in performance. With Moore's law slowing, Etched made the right bet that the only way to improve performance is to specialize."
@@ -330,9 +331,9 @@ content:
 
     - type: team
       id: team
-      band: cream
       nav: "Team"
       kicker: "The team"
+      band: cream
       heading: "Generational founders attracting world-class talent"
       lede: "The three co-founders met at Harvard, where Uberti and Zhu took Math 55 together, and all three left as Thiel Fellows."
       featured: 3
@@ -345,6 +346,7 @@ content:
       id: market
       nav: "Market"
       kicker: "The market"
+      band: black
       layout: wide
       heading: "AI hardware is one of the largest markets in technology"
       paragraphs:
@@ -358,9 +360,9 @@ content:
 
     - type: factsGrid
       id: competition
-      band: cream
       nav: "Competition"
       kicker: "Competition"
+      band: cream
       heading: "The most valuable independent inference-chip company, in a field that is filling up"
       paragraphs:
         - "**Ahead of its cohort.** Etched is the only company founded since 2022 with custom silicon running in a customer's data center. MatX has not taped out, and Positron's custom chip tapes out at the end of 2026."
@@ -383,6 +385,7 @@ content:
       id: traction
       nav: "Traction"
       kicker: "Traction"
+      band: black
       layout: wide
       heading: "Its first customer tested the system, then led the last round"
       lede: "Jane Street, the quantitative trading firm, tested Etched's chip and installed a rack in its own data center. It then led the $700 million round at $21 billion."
@@ -393,9 +396,9 @@ content:
         - { value: "~12×", label: "Run-rate growth next year in management's base case" }
     - type: valuation
       id: valuation
-      band: cream
       nav: "Valuation"
       kicker: "Valuation"
+      band: cream
       chart: timeline
       heading: "Etched's valuation has doubled at each round in 2026"
       readMore:
@@ -437,6 +440,7 @@ content:
       id: terms
       nav: "Deal terms"
       kicker: "Deal terms"
+      band: black
       heading: "The offer at a glance"
       showOwnership: false
       caption: "As described by the sponsor; to be confirmed in the deal memo and offering documents."
@@ -457,6 +461,7 @@ content:
       showComparables: false
       nav: "Returns"
       kicker: "Potential returns"
+      band: cream
       heading: "Two investment options"
       lede: "Determine how your selection can impact your return."
       feeOptions:
@@ -487,9 +492,9 @@ content:
 
     - type: risks
       id: risks
-      band: cream
       nav: "Risks"
       kicker: "Key risks"
+      band: black
       heading: "Hardware is hard"
       lede: "Building chips is capital-intensive, development cycles are long, and every new generation, manufacturing ramp and customer deployment carries execution risk. Etched's progress so far does not remove those risks, and investors could lose their entire investment."
 

@@ -37,10 +37,10 @@ test.describe('offer page', () => {
     const box = page.locator('#returns .opt');
     await expect(box).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Capstan sale · $2.1B' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(box.locator('.v')).toHaveText('$4,103,000');
-    await expect(box.locator('.m')).toHaveText('8.21×');
+    await expect(box.locator('.v')).toHaveText('$2,031,000');
+    await expect(box.locator('.m')).toHaveText('8.12×');
     await expect(box.locator('.irr')).toHaveText('69%');
-    await expect(page.locator('#fc-math')).toHaveText('$2.1B ÷ $141M post-money = 14.9× · after 30% dilution = 10.43× gross · management fees: 4% of commitment · carry: $901K');
+    await expect(page.locator('#fc-math')).toHaveText('$2.1B ÷ $141M post-money = 14.9× · after 30% dilution = 10.43× gross · management fees: 5% of commitment · carry: $445K');
     await page.getByRole('button', { name: 'Mirati sale · $5.8B' }).click();
     await expect(page.getByRole('button', { name: 'Mirati sale · $5.8B' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Capstan sale · $2.1B' })).toHaveAttribute('aria-pressed', 'false');
