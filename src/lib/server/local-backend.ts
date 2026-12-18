@@ -38,6 +38,8 @@ const store = {
 
 const COOKIE_OPTS = { path: '/', httpOnly: true, sameSite: 'lax' as const, maxAge: 60 * 60 * 24 * 30 };
 const ONE_HOUR = 60 * 60 * 1000;
+/** STAND-IN reviewer list (fictional address), like public.offer_reviewers: sign in as this address to preview Adventris. */
+const STANDIN_REVIEWERS: Record<string, string[]> = { 'reviewer@example.com': ['adventris'] };
 
 export class LocalBackend implements Backend {
   readonly kind = 'local' as const;
@@ -57,10 +59,10 @@ export class LocalBackend implements Backend {
     const role: Role = email ? 'member' : (cookieRole ?? env('STUB_ROLE')) === 'member' ? 'member' : 'staff';
     if (signedInAt !== undefined && sessionExpired(role, Number(signedInAt))) return null;
     if (email) {
-      return { role, memberId, firstName: '', fullName: '', email, termsVersion: cookies.get('vc_dev_terms')?.value ?? null, stub: true };
+      return { role, memberId, firstName: '', fullName: '', email, termsVersion: cookies.get('vc_dev_terms')?.value ?? null, stub: true, reviewOffers: role === 'member' ? (STANDIN_REVIEWERS[email.toLowerCase()] ?? []) : [] };
     }
     const m = getSite().stubMember;
-    return { role, memberId, firstName: m.firstName, fullName: m.fullName, email: m.email, termsVersion: getSite().legalVersion, stub: true };
+    return { role, memberId, firstName: m.firstName, fullName: m.fullName, email: m.email, termsVersion: getSite().legalVersion, stub: true, reviewOffers: [] };
   }
 
   /** Stand-in: records the request like production and returns the link instead of emailing it. */

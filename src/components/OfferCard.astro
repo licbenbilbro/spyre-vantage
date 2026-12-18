@@ -4,10 +4,11 @@ import StatusPill from './StatusPill.astro';
 import Cover from './Cover.astro';
 import { inline } from '../lib/inline';
 import { offerHref, showNewBadge, isHiddenFromMembers, hasPageFor } from '../lib/offers';
-interface Props { offer: Offer; staff: boolean }
-const { offer, staff } = Astro.props;
+/** preview: a reviewer's early look at an offer not yet released to members. */
+interface Props { offer: Offer; staff: boolean; preview?: boolean }
+const { offer, staff, preview = false } = Astro.props;
 const f = offer.facts;
-const href = hasPageFor(offer, { role: staff ? 'staff' : 'member' }) ? offerHref(offer) : undefined;
+const href = hasPageFor(offer, { role: staff ? 'staff' : 'member', reviewOffers: preview ? [offer.slug] : [] }) ? offerHref(offer) : undefined;
 const isNew = showNewBadge(offer);
 const name = f.A1.value ?? '[TBD]';
 ---
@@ -19,6 +20,7 @@ const name = f.A1.value ?? '[TBD]';
   )}
   <div class="body">
     {staff && isHiddenFromMembers(offer) && <p class="staffnote">{offer.draft ? 'Draft' : 'Staff only'} — not visible to members</p>}
+    {!staff && preview && isHiddenFromMembers(offer) && <p class="staffnote">Preview — not yet released to members</p>}
     {staff && !isHiddenFromMembers(offer) && offer.page && offer.pageDraft && <p class="staffnote">Page draft — members see this card only</p>}
     <div class="row">
       <span class="eyebrow">{f.A3.value ?? '[TBD]'}</span>

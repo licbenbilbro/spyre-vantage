@@ -88,7 +88,14 @@ export class SupabaseBackend implements Backend {
         await this.sb.auth.signOut({ scope: 'local' });
         return null;
       }
-      return { role, memberId: m.id, firstName: m.first_name ?? '', fullName: m.full_name ?? '', email: m.email, termsVersion: m.terms_version ?? null, stub: false };
+      // Offers this member may preview before release. If the list can't be read, preview nothing (fail closed).
+      let reviewOffers: string[] = [];
+      if (role === 'member') {
+        const { data: rev, error: revErr } = await this.sb.rpc('my_review_offers');
+        if (revErr) console.error('[auth] my_review_offers failed', revErr.message);
+        else reviewOffers = ((rev ?? []) as unknown[]).filter((x): x is string => typeof x === 'string');
+      }
+      return { role, memberId: m.id, firstName: m.first_name ?? '', fullName: m.full_name ?? '', email: m.email, termsVersion: m.terms_version ?? null, stub: false, reviewOffers };
     })();
     return this.viewer;
   }
