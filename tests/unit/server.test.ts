@@ -110,7 +110,7 @@ describe('interest emails', () => {
     const [staff, member] = interestEmails({
       record: { offer: 'adventris', name: 'Alex\r\nBcc: x@evil.example', email: 'alex@example.com', amount: '$5M – $10M', questions: '', submittedAt: 't', updatedAt: 't', legalVersion: 'v1' },
       updated: false,
-      viewer: { role: 'member', memberId: 'm1', firstName: 'Alex', fullName: 'Alex Morgan', email: 'alex@example.com', termsVersion: 'v1', stub: false },
+      viewer: { role: 'member', memberId: 'm1', firstName: 'Alex', fullName: 'Alex Morgan', email: 'alex@example.com', termsVersion: 'v1', stub: false, reviewOffers: [] },
       offerLabel: 'Adventris',
       pageUrl: 'https://site/offerings/adventris',
       interestNotice: 'Non-binding.',
