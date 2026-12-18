@@ -28,7 +28,7 @@ tags:
 facts:
   # A. Listing and home card
   A1: { value: "Adventris", source: provided, ref: "SPV memo v16", note: "Legal name: Adventris Pharmaceuticals" }
-  A2: { source: missing, note: "Not on the page" }
+  A2: { value: "https://www.adventris.com/", source: provided, ref: "Ben Bilbrough (Spyre), Dec 17, 2026" }
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
   A4: { value: open, source: drafted, ref: "Assumed; confirm" }
   A5:
@@ -166,10 +166,10 @@ facts:
   G2: { value: "FDA clearance milestone; no investment restrictions identified", source: provided, ref: "SPV memo v16" }
   G3: { value: "Confidential; may not be reproduced or distributed without Spyre’s prior written consent", source: provided, ref: "Memo disclaimer" }
   G4:
-    value: { sponsor: "Pacific Bridge NY and Spyre Vantage Club" }
+    value: { sponsor: "Pacific Bridge NY and Spyre Vantage Club", brokerDealer: "Pacific Bridge NY", manager: "Pacific Bridge NY and Spyre, LLC" }
     source: provided
-    ref: "Memo disclaimer; s17"
-    note: "Broker-dealer and manager entity not named"
+    ref: "Memo disclaimer; s17; broker-dealer and co-managers from Ben Bilbrough (Spyre), Dec 17, 2026"
+    note: "The vehicle is co-managed by Pacific Bridge NY and Spyre, LLC"
   G5:
     value:
       - { id: s1, text: "Y Combinator, Adventris launch post, Jan 31, 2023; Caplight, Adventris funding history" }
