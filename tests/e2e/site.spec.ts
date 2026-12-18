@@ -64,9 +64,22 @@ test.describe('offer page', () => {
     await expect(page.locator('#team details ul.team')).toHaveCount(0);
     const panel = page.locator('#team details.more');
     await panel.locator('summary', { hasText: 'Read more: the wider team and advisors' }).click();
-    await expect(panel.locator('ul.pl li')).toHaveCount(4);
+    // Each line has its people's photos beside it (Catherine Wu and Rekha Hemrajani share one; so do Neeha Zaidi and Amanda Huff).
+    await expect(panel.locator('ul.ppl > li')).toHaveCount(5);
+    await expect(panel.locator('ul.ppl .faces img')).toHaveCount(7);
     await expect(panel).toContainText('Timothy Herpin, PhD');
     await expect(panel).toContainText('The Hopkins link.');
+  });
+
+  test('team photos: the founders and the wider team, every picture loads', async ({ page }) => {
+    await expect(page.locator('#team ul.team').first().locator('img.pic')).toHaveCount(3);
+    await page.locator('#team details.more summary').click();
+    const imgs = page.locator('#team img');
+    await expect(imgs).toHaveCount(10);
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
   });
 
   test('read more panels: one in each section that has one, all closed at first', async ({ page }) => {

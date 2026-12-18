@@ -3,7 +3,7 @@
 import { inline } from '../../lib/inline';
 import DotPlot from './DotPlot.astro';
 interface Props {
-  item: { summary: string; paragraphs: string[]; parts?: { heading?: string | undefined; paragraphs: string[]; bullets: string[] }[] | undefined; bars?: { label: string; value: string; pct: number }[] | undefined; dots?: Parameters<typeof DotPlot>[0]['plot'] | undefined; caption?: string | undefined };
+  item: { summary: string; paragraphs: string[]; parts?: { heading?: string | undefined; paragraphs: string[]; bullets: string[]; people?: { photos: string[]; text: string }[] | undefined }[] | undefined; bars?: { label: string; value: string; pct: number }[] | undefined; dots?: Parameters<typeof DotPlot>[0]['plot'] | undefined; caption?: string | undefined };
   section: string;
 }
 const { item, section } = Astro.props;
@@ -18,6 +18,16 @@ const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, 
         {pt.heading && <h3 class="ph">{pt.heading}</h3>}
         {pt.paragraphs.map((p) => <p set:html={inline(p)} />)}
         {pt.bullets.length > 0 && <ul class="pl">{pt.bullets.map((b) => <li set:html={inline(b)} />)}</ul>}
+        {(pt.people ?? []).length > 0 && (
+          <ul class="ppl">
+            {(pt.people ?? []).map((pp) => (
+              <li>
+                <span class="faces" aria-hidden="true">{pp.photos.map((src) => <img src={src} alt="" width="44" height="44" decoding="async" />)}</span>
+                <span set:html={inline(pp.text)} />
+              </li>
+            ))}
+          </ul>
+        )}
       </>
     ))}
     {item.bars && (
@@ -38,6 +48,13 @@ const panelId = `${section}-${item.summary.toLowerCase().replace(/[^a-z0-9]+/g, 
   .ph { font-size: 17px; margin: 20px 0 6px; }
   .pl { margin: 0 0 6px; padding-left: 20px; }
   .pl li { margin: 6px 0; }
+  /* People with their photos beside the line about them; names stay in the text, so the photos are decorative. */
+  .ppl { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 14px; }
+  .ppl li { display: flex; align-items: center; gap: 14px; }
+  .faces { flex: none; display: flex; width: 78px; }
+  .faces img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--line); border: 2px solid var(--bg); }
+  .faces img + img { margin-left: -10px; }
+  @media (max-width: 600px) { .ppl li { align-items: flex-start; } .faces { width: 64px; } .faces img { width: 36px; height: 36px; } .faces img + img { margin-left: -8px; } }
   .hb { margin: 10px 0 16px; }
   .t { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 6px; }
   .tr { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }
