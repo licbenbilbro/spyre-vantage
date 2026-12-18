@@ -167,6 +167,8 @@ export type Facts = z.infer<typeof Facts>;
 
 /** Section background. black: reversed (the section switches to the dark colour tokens). */
 const Band = z.enum(['white', 'cream', 'black']).optional();
+/** A sub-headed block inside a Read more panel: optional heading, paragraphs, then bullets. */
+const ReadMorePart = z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()).default([]), bullets: z.array(z.string()).default([]) }).strict();
 const ReadMore = z
   .object({
     summary: z.string(),
@@ -184,7 +186,7 @@ const ReadMore = z
       .strict()
       .optional(),
     /** Sub-headed blocks after the paragraphs, each with optional paragraphs and a bullet list. */
-    parts: z.array(z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()).default([]), bullets: z.array(z.string()).default([]) }).strict()).default([]),
+    parts: z.array(ReadMorePart).default([]),
     caption: z.string().optional(),
   })
   .strict();
@@ -344,7 +346,12 @@ const TeamSection = z
     type: z.literal('team'),
     /** Show only the first N people (e.g. the founders); the rest go under a "Read more" with its own lead-in. */
     featured: z.number().int().min(1).optional(),
-    more: z.object({ summary: z.string(), lede: z.string().optional() }).strict().optional(),
+    /** The "Read more" under the featured people. With paragraphs or parts it is a text panel (like any
+     *  Read more) instead of cards for the rest of C8 (Adventris, Dec 17, 2026). */
+    more: z
+      .object({ summary: z.string(), lede: z.string().optional(), paragraphs: z.array(z.string()).default([]), parts: z.array(ReadMorePart).default([]) })
+      .strict()
+      .optional(),
   })
   .strict();
 

@@ -4,15 +4,22 @@ import type { Offer, SectionOf } from '../../lib/schema';
 import { monogram } from '../../lib/format';
 import { inline } from '../../lib/inline';
 import Section from './Section.astro';
+import ReadMore from './ReadMore.astro';
 interface Props { section: SectionOf<'team'>; offer: Offer }
 const { section: s, offer } = Astro.props;
 const team = offer.facts.C8.value ?? [];
 const shown = s.featured ? team.slice(0, s.featured) : team;
 const rest = s.featured ? team.slice(s.featured) : [];
+/** A text panel (paragraphs or parts) replaces the cards for the rest of the team. */
+// Astro's content cache can hold an offer parsed before these fields existed (no defaults), so default here too.
+const morePars = s.more?.paragraphs ?? [];
+const moreParts = s.more?.parts ?? [];
+const textPanel = !!s.more && (morePars.length > 0 || moreParts.length > 0);
 ---
 <Section section={s}>
   <ul class="team">{shown.map((m) => <li class="tm"><span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span><div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>)}</ul>
-  {rest.length > 0 && (
+  {textPanel && s.more && <ReadMore item={{ summary: s.more.summary, paragraphs: morePars, parts: moreParts }} section={s.id} />}
+  {!textPanel && rest.length > 0 && (
     <details class="more" data-panel={`${s.id}-more`} data-section={s.id}>
       <summary>{s.more?.summary ?? 'Read more: the rest of the team'}</summary>
       <div>

@@ -58,9 +58,26 @@ test.describe('offer page', () => {
     await expect(page.locator('.hero figure[data-video]')).toHaveCount(0);
   });
 
-  test('team: founders up front, the rest under Read more', async ({ page }) => {
+  test('team: founders up front, the wider team in a Read more text panel', async ({ page }) => {
     await expect(page.locator('#team ul.team').first().locator('li')).toHaveCount(3);
-    await expect(page.locator('#team details ul.team li')).toHaveCount(4);
+    // Since Dec 17 the panel is text (bullets), not cards for the rest of C8.
+    await expect(page.locator('#team details ul.team')).toHaveCount(0);
+    const panel = page.locator('#team details.more');
+    await panel.locator('summary', { hasText: 'Read more: the wider team and advisors' }).click();
+    await expect(panel.locator('ul.pl li')).toHaveCount(4);
+    await expect(panel).toContainText('Timothy Herpin, PhD');
+    await expect(panel).toContainText('The Hopkins link.');
+  });
+
+  test('read more panels: one in each section that has one, all closed at first', async ({ page }) => {
+    const panels = page.locator('main section[data-section] details.more:not([data-panel^="risk-"])');
+    const bySection = await panels.evaluateAll((ds) => ds.map((d) => (d as HTMLElement).dataset.section));
+    expect(bySection).toEqual(['company', 'team', 'evidence', 'valuation', 'market', 'returns', 'terms']);
+    for (const d of await panels.all()) await expect(d).not.toHaveAttribute('open', '');
+    await expect(page.locator('#risks details.more summary')).toHaveText([
+      'ADV8121 has not yet been tested in people', 'More capital may be needed', 'Manufacturing and management gaps',
+      'Competition', 'Patents and exit', 'The round may not close as described',
+    ]);
   });
 
   test('express interest: submit, thanks, all buttons marked, persists', async ({ page }) => {

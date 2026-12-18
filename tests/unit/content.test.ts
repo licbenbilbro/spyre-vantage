@@ -12,6 +12,14 @@ describe('content', () => {
     expect(() => loadSite()).not.toThrow();
   });
 
+  it('a team Read more can be a text panel (Adventris, Dec 17) or, without text, cards', () => {
+    const team = (slug: string) => offers.find((o) => o.offer.slug === slug)!.offer.content!.sections.find((s) => s.type === 'team');
+    const adv = team('adventris');
+    expect(adv?.type === 'team' && adv.more?.parts.length).toBeGreaterThan(0);
+    const etched = team('etched');
+    expect(etched?.type === 'team' && etched.more ? etched.more.paragraphs.length + etched.more.parts.length : 0).toBe(0);
+  });
+
   it('the fact registry has all 55 facts', () => {
     expect(FACTS).toHaveLength(55);
   });
@@ -28,12 +36,12 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   const r = assess(adv);
 
   // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
-  it('counts 39 provided / 0 researched / 5 drafted / 8 missing / 3 N/A', () => {
-    expect(r.counts).toEqual({ provided: 39, researched: 0, drafted: 5, missing: 8, na: 3 });
+  it('counts 42 provided / 0 researched / 5 drafted / 5 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 42, researched: 0, drafted: 5, missing: 5, na: 3 });
   });
 
   it('lists the Required facts still missing', () => {
-    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['A2', 'B3', 'B6', 'C6', 'H1']);
+    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['B6', 'C6']);
   });
 
   it('stays a draft until those are supplied', () => {

@@ -28,7 +28,7 @@ tags:
 facts:
   # A. Listing and home card
   A1: { value: "Adventris", source: provided, ref: "SPV memo v16", note: "Legal name: Adventris Pharmaceuticals" }
-  A2: { source: missing, note: "Not on the page" }
+  A2: { value: "https://www.adventris.com/", source: provided, ref: "Ben Bilbrough (Spyre), Dec 17, 2026" }
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
   A4: { value: open, source: drafted, ref: "Assumed; confirm" }
   A5:
@@ -52,7 +52,7 @@ facts:
     source: provided
     ref: "SPV memo v16; approved page, Dec 14, 2026"
     note: "Lead investors unnamed"
-  B3: { source: missing, note: "Share class not stated" }
+  B3: { value: "Series A preferred stock; 1x liquidation preference", source: provided, ref: "Adventris 10-pager (Nov 3, 2026) p. 1; Series A term sheet, Type of Securities" }
   B4: { value: 1.0737, source: provided, ref: "SPV memo v16" }
   B5: { value: { usd: 141000000, basis: post, display: "$51M pre-money / $141M post-money" }, source: provided, ref: "SPV memo v16" }
   B6: { source: missing, note: "No prior priced round given; ~$12.5M raised to date. Comparables used instead" }
@@ -143,33 +143,33 @@ facts:
   G1:
     value:
       - title: "ADV8121 has not yet been tested in people"
-        risk: "Animal results may not translate. Elicio’s KRAS vaccine missed its Phase II goal in June 2026."
-        mitigant: "ADV8121 is engineered to overcome the weak immune responses of earlier vaccines, and its randomized trial measures relapse directly."
+        risk: "Everything so far on ADV8121 comes from lab and animal studies, which may not predict results in patients. Elicio's KRAS vaccine produced strong immune responses yet missed its main Phase II goal in June 2026, which shows that a strong immune response does not guarantee patient benefit. ADV8121's design differs (engineered targets, mRNA delivery), so how much of that result carries over is uncertain."
+        mitigant: "ADV8121 is designed to produce stronger immune responses than earlier vaccines, and its randomized trial will measure relapse directly rather than rely on lab markers. Animal safety studies and FDA discussions come before the first dose."
       - title: "More capital may be needed"
-        risk: "The randomized trial may need more money than this round provides, which would dilute this round’s investors."
-        mitigant: "The company receives funding in milestone-based tranches, and targets a partnership or sale before late-stage spending."
-      - title: "Execution"
-        risk: "The product is multi-component and frozen, and a permanent chief medical officer has yet to be hired."
-        mitigant: "Established mRNA manufacturing partners, an experienced COO and an acting CMO."
+        risk: "The company's financing plan puts about $40.3M toward the randomized trial, within this $90M round. If the trial costs more or runs longer, the company would need to raise more money by issuing more shares, which would shrink this round's investors' percentage stake."
+        mitigant: "Money is released in three installments tied to milestones (first close, FDA clearance to begin human studies, and Phase I results). The company intends to seek a partner or buyer rather than fund late-stage trials alone."
+      - title: "Manufacturing and management gaps"
+        risk: "ADV8121 is supplied as several vials that are mixed before dosing, and it is stored frozen, which makes consistent manufacturing and handling at trial sites harder. The company has no permanent chief medical officer yet; Chairman Andrew Allen is acting in the role."
+        mitigant: "The plan uses established RNA-manufacturing methods and outside manufacturers (candidates are still being evaluated), with further work on stability and quality testing. The COO has led regulatory and manufacturing functions. Starting searches for a permanent chief medical officer and a clinical operations lead is a condition of the first closing."
       - title: "Competition"
-        risk: "Revolution’s KRAS pill is in a Phase 3 trial after surgery, and personalized vaccines are advancing."
-        mitigant: "Adventris’ randomized trial starts before surgery, and KRAS pills could be combined with the vaccine."
+        risk: "Others are further along. Revolution Medicines' KRAS pill is approved for advanced pancreatic cancer and is in a Phase 3 trial after surgery, the setting ADV8121 targets first. Personalized vaccines from Moderna and Merck, and from BioNTech and Genentech, are advancing, and Elicio is continuing development after its setback."
+        mitigant: "ADV8121 is off the shelf, so it can be given before surgery, and its randomized trial is designed to start there. The company also says KRAS pills could be combined with the vaccine, based on unpublished mouse data."
       - title: "Patents and exit"
-        risk: "Key patents are pending, and no buyer is committed."
-        mitigant: "Overlapping patent families, IP diligence before closing, and a strategic investor in the round."
+        risk: "Key patent applications are still pending and their final scope is uncertain; if granted, estimated protection runs into the mid-2040s. Separately, no buyer has committed, and any sale would depend on trial results and buyer interest at the time."
+        mitigant: "Five overlapping patent areas, partly licensed from Johns Hopkins, give several layers of protection. Satisfactory patent checks and signed licenses are conditions of closing. One round co-lead is a drugmaker's venture arm, which gives a potential buyer an early look but no commitment to buy."
       - title: "The round may not close as described"
-        risk: "The financing may not come together on these terms or this timeline, and the allocation could be reduced."
-        mitigant: "Interest expressed here is non-binding, and final terms are set in the offering documents."
+        risk: "The Series A term sheet is non-binding and depends on checks still to be completed: legal, patent, manufacturing and commercial reviews, investor identity checks, a foreign-investment and export-control review, and each lead investor's committee approval. Terms, timing or this SPV's allocation could change."
+        mitigant: "Interest expressed here is non-binding, and final terms are set in the offering documents, which are sent to those who express interest."
     source: provided
-    ref: "SPV memo v16; approved page, Dec 14, 2026"
-    note: "Six risks, each with a mitigant; the fees and liquidity risk was removed at Spyre's request (Dec 16, 2026)"
+    ref: "Adventris Read more panels - Dec 17 2026 (approved by Spyre), from the SPV memo p. 3, 10-pager, term sheet and corporate overview"
+    note: "Six risks, each with a mitigant, reworded Dec 17, 2026; risk 3 renamed from Execution. The fees and liquidity risk stays removed (Spyre, Dec 16, 2026)"
   G2: { value: "FDA clearance milestone; no investment restrictions identified", source: provided, ref: "SPV memo v16" }
   G3: { value: "Confidential; may not be reproduced or distributed without Spyre’s prior written consent", source: provided, ref: "Memo disclaimer" }
   G4:
-    value: { sponsor: "Pacific Bridge NY and Spyre Vantage Club" }
+    value: { sponsor: "Pacific Bridge NY and Spyre Vantage Club", brokerDealer: "Pacific Bridge NY", manager: "Pacific Bridge NY and Spyre, LLC" }
     source: provided
-    ref: "Memo disclaimer; s17"
-    note: "Broker-dealer and manager entity not named"
+    ref: "Memo disclaimer; s17; broker-dealer and co-managers from Ben Bilbrough (Spyre), Dec 17, 2026"
+    note: "The vehicle is co-managed by Pacific Bridge NY and Spyre, LLC"
   G5:
     value:
       - { id: s1, text: "Y Combinator, Adventris launch post, Jan 31, 2023; Caplight, Adventris funding history" }
@@ -195,7 +195,7 @@ facts:
     note: "Memo footnotes and the approved page's source list"
 
   # H. Page operations
-  H1: { source: missing, note: "Investor-relations email is a placeholder" }
+  H1: { value: { irEmail: "rebecca.zhang@thespyre.com", routeTo: "Rebecca Zhang and Ben Bilbrough (INTEREST_NOTIFY_TO)" }, source: provided, ref: "Ben Bilbrough (Spyre), Dec 17, 2026", note: "Shown to members as the contact; Ben approved committing this address" }
   H2: { value: ["$250K – $500K", "$501K – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Chat instruction", note: "Four bands set by Spyre; the first starts at the $250K minimum (Dec 16, 2026)" }
   H3: { value: members, source: provided, ref: "Page settings", note: "Shared with the Spyre organization" }
 
@@ -302,17 +302,11 @@ content:
         readMore:
           - summary: "Read more: how ADV8121 builds on the Johns Hopkins vaccine"
             paragraphs:
-              - "Adventris holds an exclusive license from Johns Hopkins to a first-generation KRAS vaccine that has already been tested in patients. It has built an improved version, **ADV8121**, on the same mRNA approach behind COVID-19 vaccines."
-            parts:
-              - heading: "The starting point"
-                paragraphs:
-                  - "The licensed vaccine, mKRAS-VAX, was developed at Johns Hopkins. It is also off the shelf: a mix of synthetic protein fragments matching the six most common KRAS mutations (G12D, G12V, G12R, G12C, G12A and G13D), given with an immune-boosting adjuvant. In a trial after pancreatic cancer surgery, nearly every patient mounted a KRAS immune response, with only mild to moderate side effects. In a second trial of 20 people at high inherited risk, 18 responded, and none had developed pancreatic cancer or a high-risk lesion after a median 16.5 months."
-              - heading: "What ADV8121 changes"
-                bullets:
-                  - "**Stronger immune response.** The first-generation vaccine's main weakness is how strongly it trains the immune system. In animal studies, ADV8121 produced a far stronger KRAS response."
-                  - "**mRNA in place of protein fragments.** ADV8121 delivers mRNA instructions, the approach behind COVID-19 vaccines, so the patient's own cells make the KRAS targets for the immune system to learn."
-                  - "**Still one product for every patient.** It keeps the off-the-shelf design, so there is no wait to build a vaccine from each patient's tumor."
-                  - "**Tested properly next.** Adventris plans a randomized trial that measures relapse directly."
+              - "Adventris licensed a first-generation KRAS vaccine from Johns Hopkins and redesigned it in three ways."
+              - "**Better targets.** The first-generation vaccine used fragments of mutant KRAS protein that the immune system recognized weakly, especially for the G12D mutation. In the company's analysis of that trial, G12D drew the weakest responses, which the company links to earlier relapse in those patients. Adventris edited the fragments so immune cells recognize them more strongly. Its lab tests found little response to normal KRAS."
+              - "**Amplifying mRNA.** ADV8121 delivers mRNA instructions in tiny lipid particles, plus a second RNA component that boosts how much of each target the body's cells make, and for how long."
+              - "**Wider coverage.** One mix of about 20 engineered fragments covers five common KRAS mutations (G12D, G12V, G12C, G12R, G12A; the first-generation vaccine also included G13D). The company says that would cover at least 97% of pancreatic patients with a G12-type mutation."
+              - "ADV8121 has not yet been given to people."
         speed:
           ariaLabel: "Timeline: a personalized vaccine's first dose comes a median of about 64 days after surgery, once it is made from the tumor. ADV8121 is in stock and can be given before surgery."
           markerAt: 22
@@ -337,7 +331,17 @@ content:
       lede: "Adventris was founded in 2022, went through Y Combinator's Winter 2023 batch and raised about $12.5M before this round. Co-founder and CEO Jenny Herbach helped drive Amunix to its $1B+ sale to Sanofi. Co-founder Elizabeth Jaffee co-led the National Cancer Moonshot expert panel, and co-founder and Chief Scientific Officer Mark Yarchoan wrote the NEJM editorial on Moderna's Phase 3 cancer-vaccine result."
       featured: 3
       more:
-        summary: "Read more: leadership and advisors"
+        summary: "Read more: the wider team and advisors"
+        paragraphs:
+          - "The page profiles three co-founders. Around them:"
+        parts:
+          - bullets:
+              - "**Andrew Allen, MD, PhD** (Chairman, acting chief medical officer): 25+ years in oncology drug development; supported a $2.9B acquisition."
+              - "**Erin Jones** (COO): 30+ years in oncology drug development; has led multiple products through global approval."
+              - "**Timothy Herpin, PhD** (part-time chief business officer): 20+ years in deal-making, from licensing to multi-billion-dollar acquisitions."
+              - "**Catherine Wu** (advisor) pioneered individualized cancer vaccines. **Rekha Hemrajani** (advisor) has 30+ years in life sciences and finance and worked on Onyx's $10.4B sale to Amgen."
+          - paragraphs:
+              - "**The Hopkins link.** Co-founders **Neeha Zaidi** and **Amanda Huff** led the first-generation vaccine's trial and its immune analysis, so the people who ran the earlier trial are part of the company."
       caption: "Bios from Adventris' corporate overview."
 
     - type: evidence
@@ -352,9 +356,14 @@ content:
         - { kind: number, number: "11 of 12", text: "Patients in the key trial after surgery showed a KRAS immune response; stronger responders stayed cancer-free longer" }
         - { kind: number, number: "~30×", text: "Stronger immune response for ADV8121 than first-generation KRAS vaccines, in animal studies" }
       readMore:
-        - summary: "Read more: what this evidence does and doesn't show"
+        - summary: "Read more: what the evidence does and doesn't show"
           paragraphs:
-            - "No one has been dosed with ADV8121 yet; the first patient is targeted for 2H 2027. The 12-patient trial was too small to prove the vaccine prevents relapse, and animal results do not always carry over to people. A competitor's KRAS vaccine, from Elicio, missed its Phase II goal in June 2026. Adventris' randomized trial is designed to measure relapse directly, and it is the key test."
+            - "The evidence comes in three layers, each answering a different question."
+            - "**People, earlier vaccine.** In the 12-patient trial after surgery, 11 patients responded and stronger responders stayed cancer-free longer. That is a pattern, not proof; 12 patients is too few to show the vaccine prevents relapse."
+            - "**Mice, ADV8121.** The ~30× figure is company-reported, measured in mice carrying one human immune-recognition type, against the first-generation vaccine. It shows a stronger lab response, not fewer relapses."
+            - "**Another cancer, another vaccine.** In Moderna and Merck's Phase 3 melanoma trial (1,137 patients), an estimated 82.2% on the personalized vaccine plus pembrolizumab were alive and recurrence-free at two years, against 70.0% on pembrolizumab alone. No difference showed in the first six months."
+            - "**Why this is not enough.** Elicio's off-the-shelf KRAS vaccine produced strong immune responses yet missed its main Phase II goal in June 2026: a strong immune response does not guarantee patient benefit. ADV8121's design differs (engineered targets, mRNA delivery), so how much carries over is uncertain."
+            - "**Next (company targets):** a Phase I of about 20 patients from 2H 2027, then a randomized trial of about 210 patients, run alongside a checkpoint-inhibitor drug."
       milestones:
         heading: "Funding is released in stages as the science proves out"
         caption: "Dates are company targets. The highlighted milestones are the main value inflection points."
@@ -366,6 +375,20 @@ content:
       band: cream
       chart: comparables
       heading: "Priced post-money at a fraction of what comparable companies sold for"
+      readMore:
+        - summary: "Read more: how to read these comparisons"
+          paragraphs:
+            - "**Pre- and post-money.** Pre-money ($51M) is the agreed value before new investment; post-money ($141M) adds the new $90M. The page compares post-money with other companies' sale prices."
+          parts:
+            - heading: "Why the comparisons differ"
+              bullets:
+                - "**Stage:** Orbital was preclinical, Capstan in Phase 1, Mirati had an approved drug. Adventris is preclinical."
+                - "**What was bought:** Orbital and Capstan were RNA or mRNA immunotherapy companies; Mirati and Revolution Medicines make KRAS drugs. None is an exact match for an mRNA KRAS vaccine."
+                - "**\"Up to\" prices** (Capstan, Mirati) include milestone payments that are paid only if goals are met."
+                - "**Revolution Medicines (~$35B)** is a stock-market value, not a purchase price."
+                - "**Dates:** Mirati's deal was announced in October 2023 and completed in January 2024."
+            - paragraphs:
+                - "Stage alone does not explain the gap: Orbital was also preclinical when it sold for $1.5B. These deals show what buyers have paid for other companies, not what Adventris will fetch."
       caption: "Adventris at its $141M post-money Series A valuation, against recent acquisitions of RNA-immunotherapy and KRAS companies. Capstan and Mirati figures are \"up to\", including milestone payments. Revolution Medicines, maker of the approved KRAS pill, was worth about $35B in November 2026. These companies were at different stages, and a sale at these prices is not assured."
 
     - type: factsGrid
@@ -373,8 +396,21 @@ content:
       nav: "Market"
       kicker: "The market"
       band: black
-      heading: "Other KRAS treatments act after cancer forms. Adventris aims to prevent it from starting"
-      lede: "2026 brought two KRAS breakthroughs, and both act once cancer has taken hold: Revolution Medicines' pill, approved in August for pancreatic cancer that has spread, and Moderna and Merck's personalized vaccine, which succeeded in Phase 3 when given after surgery. ADV8121 moves earlier, starting around surgery, and Adventris' long-term goal is to vaccinate before cancer forms."
+      heading: "Other leading treatments act after cancer forms. Adventris aims to prevent it from starting"
+      lede: "2026 brought two breakthroughs, and both act once cancer has taken hold: Revolution Medicines' KRAS pill, approved in August for pancreatic cancer that has spread, and Moderna and Merck's personalized vaccine, which succeeded in Phase 3 in melanoma when given after surgery. ADV8121 moves earlier, starting around surgery, and Adventris' long-term goal is to vaccinate before cancer forms."
+      readMore:
+        - summary: "Read more: the KRAS treatments and how each works"
+          paragraphs:
+            - "KRAS, when mutated, keeps a cell's growth signal switched on. The treatments on this page tackle it differently:"
+          parts:
+            - bullets:
+                - "**Revolution Medicines' pill (daraxonrasib):** blocks the mutated KRAS protein. Approved August 2026 for pancreatic cancer that has spread; in its Phase 3 trial, median survival in previously treated patients was 13.2 months against 6.7 on chemotherapy (company's summary). It extends life but is not a cure; a Phase 3 trial after surgery is under way."
+                - "**Moderna and Merck's vaccine:** not a KRAS drug. Each dose targets up to 34 mutations found in one patient's tumor. Its Phase 3 success was in melanoma."
+                - "**BioNTech and Genentech's vaccine:** also personalized. In an early pancreatic study, about half of patients developed immune responses linked to delayed recurrence."
+                - "**Elicio's vaccine:** off the shelf, built from KRAS protein fragments. It drew strong immune responses but missed its Phase II main goal in June 2026."
+                - "**ADV8121:** off the shelf, aimed at the time around surgery."
+            - paragraphs:
+                - "The company says KRAS pills also loosen a tumor's hold on the immune system, so the two could combine; so far that rests on unpublished mouse data."
       journey:
         ariaLabel: "Where each treatment acts along the course of the disease"
         stages: ["Healthy", "Pre-cancer", "Cancer forms", "Surgery", "Spread"]
@@ -392,6 +428,11 @@ content:
       band: cream
       heading: "A sale to a larger drugmaker could come as early as 2030"
       lede: "One of the round's co-leads is the venture arm of an acquisitive pharma company, which puts a natural buyer close to the program, though no one has committed to buy. See what different outcomes could return to you after SPV fees and carry."
+      readMore:
+        - summary: "Read more: what's already counted, and what an exit depends on"
+          paragraphs:
+            - "**What is already counted.** The $141M post-money value assumes the full $90M is invested. The later installments are priced the same ($1.0737 a share), and the 15% employee option pool is already inside the $141M, so both are already reflected in your ownership percentage. The calculator's 30% is a separate assumption for future rounds; raising more than the $90M would add to it."
+            - "**What an exit depends on.** Mainly the trial results at the time and whether a buyer is interested then. The company's plan puts early human data in 2028, an early randomized signal in 2029 and mature randomized data in 2H 2030, the first exit window. These are company targets."
       showComparables: false
       feeOptions:
         exitLabel: "Adventris' value at exit"
@@ -427,6 +468,17 @@ content:
       kicker: "Deal terms"
       band: cream
       heading: "The offer at a glance"
+      readMore:
+        - summary: "Read more: what an SPV is, and what the fee and carry mean"
+          paragraphs:
+            - "**SPV (special purpose vehicle).** A company set up to make one investment, here in Adventris' Series A. Members pool their money, so each can invest less than the company would take alone. You would typically own an interest in the SPV, which holds the Adventris shares (to be confirmed in the offering documents)."
+          parts:
+            - heading: "Fee and carry, on a $250K commitment (illustrative)"
+              bullets:
+                - "**5% management fee, once:** $12,500 is deducted at the start, so $237,500 is invested."
+                - "**20% carry above a 10% hurdle:** the managers share in profit only if the investment beats a 10% yearly return. The calculator assumes a full catch-up: once the hurdle is cleared, they take 20% of the whole gain, not just the part above it. No carry is paid on a loss."
+            - paragraphs:
+                - "**One payment, several installments.** You pay once (wire Jan 29), but the company receives its $90M in three installments. The company's term sheet converts a late-paying investor's shares to common stock on a 10:1 basis and removes its preferred rights; the offering documents should explain how the SPV handles this."
       showOwnership: false
       caption: "As described by the company and the sponsor; to be confirmed in the offering documents."
       rows:

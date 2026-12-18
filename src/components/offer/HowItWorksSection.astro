@@ -61,7 +61,6 @@ const donut = (values: number[]) => {
       <div>
         <h3 class="h3s">{f.heading}</h3>
         {f.paragraphs.map((p) => <p set:html={inline(p)} />)}
-        {f.readMore.map((r) => <ReadMore item={r} section={s.id} />)}
       </div>
       <div class="racew">
         <div class="race" role="img" aria-label={f.speed.ariaLabel} data-chart="speed" style={`--m:${f.speed.markerAt}%`}>
@@ -69,7 +68,7 @@ const donut = (values: number[]) => {
             <div class:list={['rr', r.style]}>
               <b>{r.label}{r.sub && <span>{r.sub}</span>}</b>
               {r.showMarkerLabel && <div class="rsl"><span>{f.speed.markerLabel}</span></div>}
-              <div class="rt"><i class="seg" style={`left:${r.from}%;width:${r.to - r.from}%`}></i><i class="rdot" style={`left:${r.dotAt}%`}></i></div>
+              <div class="rt"><i class="seg" style={`left:${r.from}%;width:${r.to - r.from}%`}></i><svg class="rdot" style={`left:${r.dotAt}%`} viewBox="0 0 20 30" aria-hidden="true"><path d="M5 1.5h10M10 1.5v5M3.5 6.5h13" /><rect x="6" y="6.5" width="8" height="13" rx="1.5" /><path d="M8 11.5h4M8 15h4" /><path d="M10 19.5v9.5" /></svg></div>
               <div class="rlab">{r.left && <span>{r.left}</span>}<strong>{r.right}</strong></div>
             </div>
           ))}
@@ -78,6 +77,7 @@ const donut = (values: number[]) => {
       </div>
     </div>
   )}
+  {f && f.readMore.length > 0 && <div class="fmore">{f.readMore.map((r) => <ReadMore item={r} section={s.id} />)}</div>}
   {s.stepsHeading && <h3 class="howt">{s.stepsHeading}</h3>}
   {s.stepsLede && <p class="howl" set:html={inline(s.stepsLede)} />}
   <ol class="steps">
@@ -110,19 +110,26 @@ const donut = (values: number[]) => {
 <style>
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 28px; }
   .two2 { margin-top: 40px; }
+  .fmore { margin-top: 8px; }
+  /* The panel spans the section: intro and closing line full width, the points between in columns. */
+  .fmore :global(details.more > div) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+  .fmore :global(details.more > div > p) { max-width: none; }
+  .fmore :global(details.more > div > p:first-child),
+  .fmore :global(details.more > div > p:last-child) { grid-column: 1 / -1; }
   .h3s { font-size: 17px; margin: 0 0 6px; }
   /* KRAS donuts */
   .kras { margin: 0; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
   .kt { font-weight: 700; font-size: 17px; }
   .kl { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--mute); }
   .kl i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  .kd { display: grid; gap: 14px; margin: 14px 0; }
-  .kr { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .kd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 16px 0 14px; }
+  .kr { display: grid; grid-template-rows: auto 1fr; gap: 12px; align-content: start; }
+  .kr svg { max-width: 150px; }
   .kd svg { width: 100%; height: auto; display: block; }
   .kd text { font-family: var(--font); }
-  .kr b { display: block; font-size: 16px; }
-  .kr strong { display: block; font: 800 30px/1.1 var(--font); color: var(--gold); letter-spacing: var(--track-head); margin-top: 2px; }
-  .kr span { font-size: 14px; color: var(--mute); }
+  .kr b { display: block; font-size: clamp(13px, calc(1.15vw + 2px), 15px); line-height: 1.3; min-height: 2.6em; }
+  .kr strong { display: block; font: 800 clamp(20px, 1.9vw, 24px)/1.15 var(--font); white-space: nowrap; color: var(--gold); letter-spacing: var(--track-head); margin-top: 2px; }
+  .kr span { display: block; font-size: 13.5px; line-height: 1.35; color: var(--mute); }
   .kras .cap { font-size: 13px; margin: 0; }
   /* Speed timeline */
   .racew { background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
@@ -137,8 +144,11 @@ const donut = (values: number[]) => {
   .rt i { position: absolute; top: 2px; height: 12px; border-radius: 6px; }
   .make .seg { background: repeating-linear-gradient(135deg, var(--mute) 0 2px, transparent 2px 7px); opacity: 0.7; }
   .go .seg { background: var(--gold); opacity: 0.35; }
-  .rt .rdot { width: 18px; height: 18px; top: -1px; margin-left: -9px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bg); }
-  .go .rt .rdot { background: var(--gold); }
+  /* Syringe marking the first dose: its needle tip touches the middle of the track. */
+  .rt .rdot { position: absolute; width: 22px; height: 33px; top: -25px; margin-left: -11px; color: var(--ink); fill: var(--bg); stroke: currentColor; stroke-width: 2; stroke-linecap: round; overflow: visible; }
+  .go .rt .rdot { color: var(--gold); }
+  .rr:not(:has(.rsl)) .rt { margin-top: 32px; }
+  .rsl { margin-top: 12px; }
   .rlab { display: flex; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
   .rlab strong { color: var(--ink); font-weight: 600; }
   .go .rlab strong { color: var(--gold); }
@@ -154,5 +164,13 @@ const donut = (values: number[]) => {
   .vs div { border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--line); background: var(--card); }
   .vs b { font: 700 34px/1.1 var(--font); letter-spacing: var(--track-head); display: block; white-space: nowrap; }
   .vs b.hi { color: var(--gold); }
-  @media (max-width: 760px) { .two, .steps, .vs { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .two, .steps, .vs { grid-template-columns: minmax(0, 1fr); }
+    /* On a phone each donut sits beside its label again. */
+    .kd { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .fmore :global(details.more > div) { grid-template-columns: minmax(0, 1fr); }
+    .kr { grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); grid-template-rows: none; gap: 20px; align-items: center; }
+    .kr b { min-height: 0; }
+    .kr strong { font-size: 26px; }
+  }
 </style>
