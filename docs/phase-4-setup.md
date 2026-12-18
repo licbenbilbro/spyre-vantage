@@ -8,7 +8,7 @@ Order matters: set up Supabase and invite yourself **before** importing the repo
 
 ## 1. Supabase project `spyre-vantage`
 
-1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql` and `20261210000000_staff_allowlist.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) Later migrations go in the same way, in date order: `20261211000000_guest_interest.sql` (share page interest) and `20261212000000_share_access.sql` (the share page email gate, Dec 9, 2026; run it before deploying the code that turns the gate on, or every email entry fails) and `20261213000000_page_views.sql` (who has looked at an offer page, Dec 10, 2026; run it before deploying, or share-page views go unrecorded and the page-views CSV fails). It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
+1. **Run the migrations, in order.** SQL Editor → New query → paste `supabase/migrations/20261208000000_init.sql` → Run, then the same for `20261209000000_open_sign_in.sql` and `20261210000000_staff_allowlist.sql`. (Or, with the Supabase CLI linked to the project, `supabase db push`.) Later migrations go in the same way, in date order: `20261211000000_guest_interest.sql` (share page interest) and `20261212000000_share_access.sql` (the share page email gate, Dec 9, 2026; run it before deploying the code that turns the gate on, or every email entry fails) and `20261213000000_page_views.sql` (who has looked at an offer page, Dec 10, 2026; run it before deploying, or share-page views go unrecorded and the page-views CSV fails) and `20261218000000_offer_reviewers.sql` (reviewers who preview one offer, Dec 17, 2026; until it runs, nobody gets a preview and the site logs `my_review_offers failed`). It creates the tables, row-level security and the functions the site calls. It is tested in `tests/unit/db.test.ts`.
 2. **Sign-ups on (open sign-in, Dec 8).** Authentication → Sign In / Providers: keep "Allow new users to sign up" **on**, the Email provider on, and "Confirm email" on. Anyone who confirms an email address can enter the site. To go back to invite-only later, turn sign-ups off: existing members keep working and new addresses get no link (the site still records them).
 3. **URLs.** Authentication → URL Configuration:
    - Site URL: the site's address (for now the Vercel production URL; later the Spyre domain).
@@ -34,6 +34,17 @@ insert into public.staff_allowlist (email, note) values ('name@thespyre.com', 'R
 ```
 
 Addresses must be lower-case. Removing an address does not demote anyone; set `members.role` back to 'member' for that.
+
+## 2a. Reviewers: an early look at one offer (Dec 17, 2026)
+
+For people outside Spyre (a co-sponsor, advisers) who should see an offer before it is released to members, without becoming staff. A reviewer sees that offer's card and full page even while it is a draft, with a "Preview" note on the card; they get no admin pages, no member data and no other drafts. They sign in like anyone else and accept the Terms. Add one row per person and offer in the SQL Editor (lower-case, the address they will sign in with):
+
+```sql
+insert into public.offer_reviewers (email, offer_slug, note) values
+  ('name@example.com', 'adventris', 'Co-sponsor');
+```
+
+Remove the row to end the preview: `delete from public.offer_reviewers where email = 'name@example.com' and offer_slug = 'adventris';`. Once the offer is released to members, the rows no longer matter.
 
 ### Inviting by script (needs working email templates)
 

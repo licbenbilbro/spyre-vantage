@@ -16,6 +16,8 @@ export interface Viewer {
   termsVersion: string | null;
   /** True for the local stand-in viewer, never for a real signed-in member. */
   stub: boolean;
+  /** Offers this person may preview before release (public.offer_reviewers, Dec 17, 2026). Staff see every offer anyway. */
+  reviewOffers: string[];
 }
 
 /**

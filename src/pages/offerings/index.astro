@@ -4,7 +4,7 @@ import Footer from '../../components/Footer.astro';
 import OfferCard from '../../components/OfferCard.astro';
 import Benefits from '../../components/Benefits.astro';
 import { getSite, fill } from '../../lib/site';
-import { visibleOffers, countLine } from '../../lib/offers';
+import { visibleOffers, countLine, isReviewerOf } from '../../lib/offers';
 import { formatDate } from '../../lib/format';
 
 export const prerender = false;
@@ -37,7 +37,7 @@ const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review
           <p class="key">Status key: {statusKey}</p>
         </div>
         <div class="grid">
-          {offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} />)}
+          {offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} preview={isReviewerOf(o, viewer)} />)}
         </div>
         {offers.length === 0 && <p class="meta">No open offerings right now.</p>}
       </div>

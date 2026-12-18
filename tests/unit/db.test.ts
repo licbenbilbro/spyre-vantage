@@ -404,3 +404,29 @@ describe('page views for staff (Dec 10, 2026)', () => {
     expect(n.rows[0]!.n).toBe(120);
   });
 });
+
+describe('offer reviewers (Dec 17, 2026)', () => {
+  const mine = (uid: string | null) => as(uid, () => db.query<{ s: string }>(`select s from public.my_review_offers() as s`)).then((r) => r.rows.map((x) => x.s));
+
+  it('a listed address previews only its own offers, matched on the member address', async () => {
+    await db.exec(`insert into public.offer_reviewers (email, offer_slug, note) values ('alex@example.com', 'adventris', 'Co-sponsor'), ('alex@example.com', 'lights', null), ('other@example.com', 'etched', null)`);
+    expect(await mine(ALEX)).toEqual(['adventris', 'lights']);
+    expect(await mine(SAM)).toEqual([]);
+  });
+
+  it('reviewers do not become staff, and a suspended member previews nothing', async () => {
+    expect((await db.query<{ role: string }>(`select role from public.members where id = $1`, [ALEX])).rows[0]!.role).toBe('member');
+    await db.exec(`update public.members set status = 'suspended' where id = '${ALEX}'`);
+    expect(await mine(ALEX)).toEqual([]);
+    await db.exec(`update public.members set status = 'active' where id = '${ALEX}'`);
+  });
+
+  it('only staff read the list; nobody writes it through the API; anonymous callers get nothing', async () => {
+    expect((await as(ALEX, () => db.query(`select 1 from public.offer_reviewers`))).rows).toHaveLength(0);
+    expect((await as(STAFF, () => db.query(`select 1 from public.offer_reviewers`))).rows).toHaveLength(3);
+    expect(await as(ALEX, () => db.query(`insert into public.offer_reviewers (email, offer_slug) values ('alex@example.com', 'etched')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(STAFF, () => db.query(`delete from public.offer_reviewers`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(null, () => db.query(`select public.my_review_offers()`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await db.query(`insert into public.offer_reviewers (email, offer_slug) values ('Mixed@Example.com', 'adventris')`).catch((e: Error) => e.message)).toMatch(/check constraint/);
+  });
+});
