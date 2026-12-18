@@ -195,7 +195,7 @@ facts:
     note: "Memo footnotes and the approved page's source list"
 
   # H. Page operations
-  H1: { source: missing, note: "Investor-relations email is a placeholder" }
+  H1: { value: { irEmail: "rebecca.zhang@thespyre.com", routeTo: "Rebecca Zhang and Ben Bilbrough (INTEREST_NOTIFY_TO)" }, source: provided, ref: "Ben Bilbrough (Spyre), Dec 17, 2026", note: "Shown to members as the contact; Ben approved committing this address" }
   H2: { value: ["$250K – $500K", "$501K – $5M", "$5M – $10M", "$10M +"], source: provided, ref: "Chat instruction", note: "Four bands set by Spyre; the first starts at the $250K minimum (Dec 16, 2026)" }
   H3: { value: members, source: provided, ref: "Page settings", note: "Shared with the Spyre organization" }
 
