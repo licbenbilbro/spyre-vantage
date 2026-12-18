@@ -91,6 +91,10 @@ Tests: 91 unit tests (including who sees which offer: staff, members and reviewe
 2.  Restricted deals with an approved list (CS-3) before the first restricted deal is published. Not needed for Etched.
 3.  Re-export `docs/PRD.docx` (pandoc was not available on Ben's Windows machine on Dec 8).
 
+**When Adventris is released to members (Ben to decide; Claude to remind Ben):**
+
+1.  **The six Adventris reviewers** (Pacific Bridge NY, Tangent Capital and N2 Comms, listed in `public.offer_reviewers` on Dec 17, 2026): decide whether to remove them from the reviewer list. Once the offer is released their rows stop mattering for Adventris, but they would still be members of the site and still listed. To remove them: `delete from public.offer_reviewers where offer_slug = 'adventris';` in the Supabase SQL editor.
+
 **Needed from Spyre:**
 
 1.  **Open sign-in check:** Spyre and counsel to confirm that showing offer pages to anyone who confirms an email is acceptable, and to approve the Terms checkbox wording, the Terms of use and the Privacy notice.
