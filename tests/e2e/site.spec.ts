@@ -88,7 +88,7 @@ test.describe('offer page', () => {
     expect(bySection).toEqual(['company', 'team', 'evidence', 'valuation', 'market', 'returns', 'terms']);
     for (const d of await panels.all()) await expect(d).not.toHaveAttribute('open', '');
     await expect(page.locator('#risks details.more summary')).toHaveText([
-      'ADV8121 has not yet been tested in people', 'More capital may be needed', 'Manufacturing and management gaps',
+      'ADV8121 is still preclinical', 'More capital may be needed', 'Manufacturing and management gaps',
       'Competition', 'Patents and exit', 'The round may not close as described',
     ]);
   });
