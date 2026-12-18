@@ -52,7 +52,7 @@ facts:
     source: provided
     ref: "SPV memo v16; approved page, Dec 14, 2026"
     note: "Lead investors unnamed"
-  B3: { source: missing, note: "Share class not stated" }
+  B3: { value: "Series A preferred stock; 1x liquidation preference", source: provided, ref: "Adventris 10-pager (Nov 3, 2026) p. 1; Series A term sheet, Type of Securities" }
   B4: { value: 1.0737, source: provided, ref: "SPV memo v16" }
   B5: { value: { usd: 141000000, basis: post, display: "$51M pre-money / $141M post-money" }, source: provided, ref: "SPV memo v16" }
   B6: { source: missing, note: "No prior priced round given; ~$12.5M raised to date. Comparables used instead" }
