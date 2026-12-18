@@ -57,11 +57,13 @@ export type Visibility = z.infer<typeof Visibility>;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const LabelValue = z.object({ label: z.string(), value: z.string() }).strict();
 const Usd = z.number().nonnegative();
+/** A picture served from public/ (same origin, so the strict CSP allows it), e.g. /people/name.jpg. */
+const Photo = z.string().regex(/^\/[\w\/.-]+\.(jpe?g|png|webp)$/);
 
 export const DEFAULT_BANDS = ['Under $500K', '$501K – $5M', '$5M – $10M', '$10M +'];
 
 const TeamMember = z
-  .object({ name: z.string(), role: z.string(), bio: z.string(), monogram: z.string().max(3).optional() })
+  .object({ name: z.string(), role: z.string(), bio: z.string(), monogram: z.string().max(3).optional(), photo: Photo.optional() })
   .strict();
 const Risk = z.object({ title: z.string(), risk: z.string(), mitigant: z.string().optional() }).strict();
 const Milestone = z
@@ -168,7 +170,9 @@ export type Facts = z.infer<typeof Facts>;
 /** Section background. black: reversed (the section switches to the dark colour tokens). */
 const Band = z.enum(['white', 'cream', 'black']).optional();
 /** A sub-headed block inside a Read more panel: optional heading, paragraphs, then bullets. */
-const ReadMorePart = z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()).default([]), bullets: z.array(z.string()).default([]) }).strict();
+/** A line about one or more people, with their photos beside it (the team Read more, Dec 17, 2026). */
+const PersonLine = z.object({ photos: z.array(Photo).min(1).max(3), text: z.string() }).strict();
+const ReadMorePart = z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()).default([]), bullets: z.array(z.string()).default([]), people: z.array(PersonLine).default([]) }).strict();
 const ReadMore = z
   .object({
     summary: z.string(),

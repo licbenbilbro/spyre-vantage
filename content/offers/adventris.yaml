@@ -85,13 +85,13 @@ facts:
   C7: { value: "Exclusive Johns Hopkins license to a first-generation KRAS vaccine", source: provided, ref: "SPV memo v16" }
   C8:
     value:
-      - { monogram: "JH", name: "Jenny Herbach", role: "Co-founder & CEO", bio: "Drove strategy at Amunix through its $1B+ sale to Sanofi." }
-      - { monogram: "EJ", name: "Elizabeth Jaffee", role: "Co-founder", bio: "Co-led the National Cancer Moonshot expert panel." }
-      - { monogram: "MY", name: "Mark Yarchoan", role: "Co-founder & Chief Scientific Officer", bio: "Wrote the NEJM editorial on Moderna’s Phase 3 cancer-vaccine result." }
-      - { monogram: "AA", name: "Andrew Allen", role: "Chairman · acting CMO", bio: "Supported a $2.9B acquisition." }
-      - { monogram: "EJ", name: "Erin Jones", role: "Chief Operating Officer", bio: "Has taken multiple oncology drugs through global approval." }
-      - { monogram: "CW", name: "Catherine Wu", role: "Advisor", bio: "Cancer-vaccine pioneer." }
-      - { monogram: "RH", name: "Rekha Hemrajani", role: "Advisor", bio: "Worked on Onyx’s $10.4B sale to Amgen." }
+      - { monogram: "JH", name: "Jenny Herbach", role: "Co-founder & CEO", bio: "Drove strategy at Amunix through its $1B+ sale to Sanofi.", photo: "/people/adventris-jenny-herbach.jpg" }
+      - { monogram: "EJ", name: "Elizabeth Jaffee", role: "Co-founder", bio: "Co-led the National Cancer Moonshot expert panel.", photo: "/people/adventris-elizabeth-jaffee.jpg" }
+      - { monogram: "MY", name: "Mark Yarchoan", role: "Co-founder & Chief Scientific Officer", bio: "Wrote the NEJM editorial on Moderna’s Phase 3 cancer-vaccine result.", photo: "/people/adventris-mark-yarchoan.jpg" }
+      - { monogram: "AA", name: "Andrew Allen", role: "Chairman · acting CMO", bio: "Supported a $2.9B acquisition.", photo: "/people/adventris-andrew-allen.jpg" }
+      - { monogram: "EJ", name: "Erin Jones", role: "Chief Operating Officer", bio: "Has taken multiple oncology drugs through global approval.", photo: "/people/adventris-erin-jones.jpg" }
+      - { monogram: "CW", name: "Catherine Wu", role: "Advisor", bio: "Cancer-vaccine pioneer.", photo: "/people/adventris-catherine-wu.jpg" }
+      - { monogram: "RH", name: "Rekha Hemrajani", role: "Advisor", bio: "Worked on Onyx’s $10.4B sale to Amgen.", photo: "/people/adventris-rekha-hemrajani.jpg" }
     source: provided
     ref: "SPV memo v16; s8"
   C9: { value: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures, Blackbird BioVentures, Riverine Ventures", source: provided, ref: "SPV memo v16; approved page, Dec 14, 2026" }
@@ -335,13 +335,17 @@ content:
         paragraphs:
           - "The page profiles three co-founders. Around them:"
         parts:
-          - bullets:
-              - "**Andrew Allen, MD, PhD** (Chairman, acting chief medical officer): 25+ years in oncology drug development; supported a $2.9B acquisition."
-              - "**Erin Jones** (COO): 30+ years in oncology drug development; has led multiple products through global approval."
-              - "**Timothy Herpin, PhD** (part-time chief business officer): 20+ years in deal-making, from licensing to multi-billion-dollar acquisitions."
-              - "**Catherine Wu** (advisor) pioneered individualized cancer vaccines. **Rekha Hemrajani** (advisor) has 30+ years in life sciences and finance and worked on Onyx's $10.4B sale to Amgen."
-          - paragraphs:
-              - "**The Hopkins link.** Co-founders **Neeha Zaidi** and **Amanda Huff** led the first-generation vaccine's trial and its immune analysis, so the people who ran the earlier trial are part of the company."
+          - people:
+              - photos: ["/people/adventris-andrew-allen.jpg"]
+                text: "**Andrew Allen, MD, PhD** (Chairman, acting chief medical officer): 25+ years in oncology drug development; supported a $2.9B acquisition."
+              - photos: ["/people/adventris-erin-jones.jpg"]
+                text: "**Erin Jones** (COO): 30+ years in oncology drug development; has led multiple products through global approval."
+              - photos: ["/people/adventris-timothy-herpin.jpg"]
+                text: "**Timothy Herpin, PhD** (part-time chief business officer): 20+ years in deal-making, from licensing to multi-billion-dollar acquisitions."
+              - photos: ["/people/adventris-catherine-wu.jpg", "/people/adventris-rekha-hemrajani.jpg"]
+                text: "**Catherine Wu** (advisor) pioneered individualized cancer vaccines. **Rekha Hemrajani** (advisor) has 30+ years in life sciences and finance and worked on Onyx's $10.4B sale to Amgen."
+              - photos: ["/people/adventris-neeha-zaidi.jpg", "/people/adventris-amanda-huff.jpg"]
+                text: "**The Hopkins link.** Co-founders **Neeha Zaidi** and **Amanda Huff** led the first-generation vaccine's trial and its immune analysis, so the people who ran the earlier trial are part of the company."
       caption: "Bios from Adventris' corporate overview."
 
     - type: evidence

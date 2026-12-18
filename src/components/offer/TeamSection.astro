@@ -17,14 +17,14 @@ const moreParts = s.more?.parts ?? [];
 const textPanel = !!s.more && (morePars.length > 0 || moreParts.length > 0);
 ---
 <Section section={s}>
-  <ul class="team">{shown.map((m) => <li class="tm"><span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span><div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>)}</ul>
+  <ul class="team">{shown.map((m) => <li class="tm">{m.photo ? <img class="mono pic" src={m.photo} alt="" width="52" height="52" loading="lazy" decoding="async" /> : <span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span>}<div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>)}</ul>
   {textPanel && s.more && <ReadMore item={{ summary: s.more.summary, paragraphs: morePars, parts: moreParts }} section={s.id} />}
   {!textPanel && rest.length > 0 && (
     <details class="more" data-panel={`${s.id}-more`} data-section={s.id}>
       <summary>{s.more?.summary ?? 'Read more: the rest of the team'}</summary>
       <div>
         {s.more?.lede && <p class="lead" set:html={inline(s.more.lede)} />}
-        <ul class="team rest">{rest.map((m) => <li class="tm"><span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span><div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>)}</ul>
+        <ul class="team rest">{rest.map((m) => <li class="tm">{m.photo ? <img class="mono pic" src={m.photo} alt="" width="52" height="52" loading="lazy" decoding="async" /> : <span class="mono" aria-hidden="true">{m.monogram ?? monogram(m.name)}</span>}<div><b>{m.name}</b><em>{m.role}</em><p>{m.bio}</p></div></li>)}</ul>
       </div>
     </details>
   )}
@@ -33,6 +33,7 @@ const textPanel = !!s.more && (morePars.length > 0 || moreParts.length > 0);
   .team { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .tm { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; gap: 14px; }
   .mono { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--black); color: var(--gold-light); display: grid; place-items: center; font: 700 18px var(--font); letter-spacing: var(--track-head); }
+  .pic { object-fit: cover; padding: 0; background: var(--line); }
   b { display: block; font-size: 16px; }
   em { font-style: normal; font-size: 13.5px; color: var(--gold); font-weight: 600; display: block; margin-bottom: 6px; }
   p { font-size: 15px; color: var(--mute); margin: 0; }
