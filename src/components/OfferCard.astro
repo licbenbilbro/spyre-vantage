@@ -3,7 +3,7 @@ import type { Offer } from '../lib/schema';
 import StatusPill from './StatusPill.astro';
 import Cover from './Cover.astro';
 import { inline } from '../lib/inline';
-import { offerHref, showNewBadge, isHiddenFromMembers, hasPageFor } from '../lib/offers';
+import { offerHref, showNewBadge, isHiddenFromMembers, hasPageFor, groupOf, dealLabel } from '../lib/offers';
 /** preview: a reviewer's early look at an offer not yet released to members. */
 interface Props { offer: Offer; staff: boolean; preview?: boolean }
 const { offer, staff, preview = false } = Astro.props;
@@ -11,6 +11,10 @@ const f = offer.facts;
 const href = hasPageFor(offer, { role: staff ? 'staff' : 'member', reviewOffers: preview ? [offer.slug] : [] }) ? offerHref(offer) : undefined;
 const isNew = showNewBadge(offer);
 const name = f.A1.value ?? '[TBD]';
+const group = groupOf(offer);
+const deal = dealLabel(offer);
+/** Why there is no link: only Active offers open for members (Dec 20, 2026). */
+const noLink = group === 'past' ? 'This offering has closed' : group === 'coming' ? 'Opening soon' : 'Offer page coming soon';
 ---
 <article class="card" data-offer={offer.slug}>
   {href ? (
@@ -26,13 +30,16 @@ const name = f.A1.value ?? '[TBD]';
       <span class="eyebrow">{f.A3.value ?? '[TBD]'}</span>
       {f.A4.value && <StatusPill status={f.A4.value} />}
     </div>
-    <h3>{name}</h3>
+    <h4>{name}</h4>
     <p class="pitch" set:html={inline(f.A5.value ?? '[TBD]')} />
-    <dl class="figs">
-      {(f.A6.value ?? []).map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
-    </dl>
+    <div class="terms">
+      {deal && <p class="deal"><span class="sr-only">Deal: </span>{deal}</p>}
+      <dl class="figs">
+        {(f.A6.value ?? []).map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+      </dl>
+    </div>
     <div class="go">
-      {href ? <a href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a> : <small>Offer page coming soon</small>}
+      {href ? <a href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a> : <small>{noLink}</small>}
     </div>
   </div>
 </article>
@@ -47,9 +54,11 @@ const name = f.A1.value ?? '[TBD]';
   .body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
   .staffnote { font-size: 12.5px; font-weight: 600; color: var(--mute); background: var(--cream); border-left: 3px solid var(--gold); padding: 4px 10px; margin-bottom: 12px; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  h3 { font-size: 24px; margin: 10px 0 8px; }
+  h4 { font-size: 24px; margin: 10px 0 8px; }
   .pitch { color: var(--mute); font-size: 15px; }
-  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 6px 0 18px; }
+  .terms { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 6px 0 18px; }
+  .deal { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
   dt { display: block; font-size: 12.5px; color: var(--mute); }
   /* Values wrap inside their column so a long figure never runs into the next one. */
   dd { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: break-word; text-wrap: balance; }

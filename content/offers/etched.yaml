@@ -37,6 +37,7 @@ draft: false
 page: true
 pageDraft: true
 sortOrder: 1
+round: { type: primary, stage: "Series D", source: provided, ref: "Ben Bilbrough (Spyre), Dec 9, 2026: the round on offer follows the Series C-1" }
 publishedAt: "2026-12-03"
 tags:
   sector: semiconductors

@@ -38,13 +38,14 @@ const fact = <T extends z.ZodTypeAny>(value: T) =>
     // An absent fact counts as Missing, so the report always accounts for all 55.
     .default({ source: 'missing' } as never);
 
-export const STATUSES = ['open', 'closing_soon', 'pending_legal_review', 'oversubscribed', 'closed', 'archived'] as const;
+export const STATUSES = ['open', 'closing_soon', 'oversubscribed', 'coming_soon', 'pending_legal_review', 'closed', 'archived'] as const;
 export const Status = z.enum(STATUSES);
 export type Status = z.infer<typeof Status>;
 
 export const STATUS_LABELS: Record<Status, string> = {
   open: 'Open',
   closing_soon: 'Closing soon',
+  coming_soon: 'Coming soon',
   pending_legal_review: 'Pending legal review',
   oversubscribed: 'Oversubscribed',
   closed: 'Closed',
@@ -620,6 +621,15 @@ export const Offer = z
      */
     pageDraft: z.boolean().default(false),
     sortOrder: z.number().optional(),
+    /**
+     * What is being sold, shown on the home card's deal summary: a secondary sale, or a funding round
+     * and its stage (e.g. "Series D"). Sourced like a fact. See dealLabel() in visibility.ts.
+     */
+    round: z
+      .object({ type: z.enum(['secondary', 'primary']), stage: z.string().min(1).optional(), source: SourceTag, ref: z.string().optional() })
+      .strict()
+      .refine((r) => r.type === 'secondary' || !!r.stage, { message: 'A funding round needs its stage, e.g. "Series A"' })
+      .optional(),
     publishedAt: isoDate.optional(),
     badge: z.enum(['auto', 'none']).default('auto'),
     tags: Tags.partial().optional(),

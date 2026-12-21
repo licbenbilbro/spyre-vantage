@@ -22,6 +22,17 @@ test.describe('home', () => {
     await expect(page.locator('h1')).toContainText('A vaccine designed');
   });
 
+  test('groups offers as Active, Coming soon and Past, each card naming the deal', async ({ page }) => {
+    await page.goto('/offerings/');
+    const active = page.getByRole('region', { name: 'Active' });
+    await expect(active.getByRole('heading', { level: 3, name: 'Active' })).toBeVisible();
+    await expect(active.locator('article[data-offer="etched"] .deal')).toHaveText('Deal: Series D funding round');
+    await expect(active.locator('article[data-offer="adventris"] .deal')).toHaveText('Deal: Series A funding round');
+    await expect(page.getByRole('heading', { level: 4, name: 'Etched' })).toBeVisible();
+    await expect(page.locator('#offerings .meta').first()).toContainText(/\d+ active/);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test('is not indexable', async ({ page }) => {
     await page.goto('/offerings/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

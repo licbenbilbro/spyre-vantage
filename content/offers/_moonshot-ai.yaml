@@ -6,6 +6,7 @@ slug: moonshot-ai
 draft: false
 page: false
 sortOrder: 3
+round: { type: secondary, source: provided, ref: "Home page prototype (Pre-IPO secondary)" }
 publishedAt: "2026-12-03"
 badge: none
 facts:

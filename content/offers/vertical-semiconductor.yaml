@@ -4,6 +4,7 @@ slug: vertical-semiconductor
 draft: true
 page: false
 sortOrder: 5
+round: { type: primary, stage: "Series A", source: provided, ref: "Home page prototype" }
 facts:
   A1: { value: "Vertical Semiconductor", source: provided, ref: "Home page prototype" }
   A3: { value: "Semiconductors · AI infrastructure", source: drafted, ref: "Home page prototype" }

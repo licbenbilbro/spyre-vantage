@@ -15,6 +15,7 @@ slug: adventris
 draft: true
 page: true
 sortOrder: 2
+round: { type: primary, stage: "Series A", source: provided, ref: "SPV memo v16" }
 publishedAt: "2026-11-23"
 badge: auto
 tags:

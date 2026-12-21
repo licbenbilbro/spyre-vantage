@@ -4,6 +4,7 @@ slug: project-lights
 draft: true
 page: false
 sortOrder: 4
+round: { type: primary, stage: "Growth", source: provided, ref: "Home page prototype" }
 facts:
   A1: { value: "Project Lights", source: provided, ref: "Home page prototype", note: "Code name" }
   A3: { value: "Medical technology", source: drafted, ref: "Home page prototype" }
