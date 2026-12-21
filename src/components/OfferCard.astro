@@ -39,7 +39,7 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
       </dl>
     </div>
     <div class="go">
-      {href ? <a href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a> : <small>{noLink}</small>}
+      {href ? <a class="btn-gold" href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a> : <small>{noLink}</small>}
     </div>
   </div>
 </article>
@@ -65,7 +65,8 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
   /* Values wrap inside their column so a long figure never runs into the next one. */
   dd { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: break-word; text-wrap: balance; }
   .go { margin-top: auto; }
-  .go a { font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); border-bottom: 1.5px solid var(--ink); }
+  /* The metallic gold of the offer page's Express soft interest button (.btn-gold in global.css). */
+  .go a { font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--tap); padding: 12px 22px; }
   .go small { font-size: 14px; color: var(--mute); min-height: var(--tap); display: inline-flex; align-items: center; }
   @media (max-width: 520px) { dd { font-size: 15px; } }
 </style>

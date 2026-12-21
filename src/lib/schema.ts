@@ -646,7 +646,8 @@ export const Offer = z
       .refine((r) => r.type === 'secondary' || !!r.stage, { message: 'A funding round needs its stage, e.g. "Series A"' })
       .optional(),
     publishedAt: isoDate.optional(),
-    badge: z.enum(['auto', 'none']).default('auto'),
+    /** "New" badge: auto = for 21 days after publishedAt; new = always (until changed); none = never. */
+    badge: z.enum(['auto', 'new', 'none']).default('auto'),
     tags: Tags.partial().optional(),
     facts: Facts,
     content: Page.optional(),

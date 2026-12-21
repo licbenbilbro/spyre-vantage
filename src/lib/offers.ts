@@ -29,8 +29,9 @@ export async function visibleOffers(viewer: Viewer): Promise<Offer[]> {
   return sortOffers((await allOffers()).filter((o) => canSee(o, viewer)));
 }
 
-/** "New" badge for 21 days after publishedAt unless badge: none. */
+/** "New" badge for 21 days after publishedAt; badge: new shows it regardless, badge: none never. */
 export function showNewBadge(offer: Offer, today = todayIso()): boolean {
+  if (offer.badge === 'new') return true;
   if (offer.badge === 'none' || !offer.publishedAt) return false;
   const age = daysBetween(offer.publishedAt, today);
   return age >= 0 && age <= NEW_BADGE_DAYS;

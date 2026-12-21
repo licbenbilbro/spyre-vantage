@@ -46,6 +46,7 @@ cover:
   source: provided
   ref: "Etched media assets (team photo, sequoia_etched.png) and brand assets (white wordmark), Dec 2026"
 publishedAt: "2026-12-03"
+badge: none   # Spyre, Dec 20, 2026: the New label moves to Adventris
 tags:
   sector: semiconductors
   stage: late-stage
