@@ -38,8 +38,8 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
   // Dec 20, 2026: B6 (reference valuation) is now provided: the $22M seed post-money valuation.
   // Dec 20, 2026: C6 (business model) is now provided, from Spyre.
-  it('counts 44 provided / 0 researched / 5 drafted / 3 missing / 3 N/A', () => {
-    expect(r.counts).toEqual({ provided: 44, researched: 0, drafted: 5, missing: 3, na: 3 });
+  it('counts 45 provided / 0 researched / 4 drafted / 3 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 45, researched: 0, drafted: 4, missing: 3, na: 3 });
   });
 
   it('lists the Required facts still missing', () => {

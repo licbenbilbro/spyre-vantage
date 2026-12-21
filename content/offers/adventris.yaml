@@ -16,6 +16,12 @@ draft: true
 page: true
 sortOrder: 2
 round: { type: primary, stage: "Series A", source: provided, ref: "SPV memo v16" }
+cover:
+  photo: "/covers/adventris.jpg"
+  cardPosition: "70% 50%"
+  heroPosition: "78% 50%"
+  source: provided
+  ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026, cover image"
 publishedAt: "2026-11-23"
 badge: auto
 tags:
@@ -43,7 +49,7 @@ facts:
       - { label: "Minimum", value: "$250K" }
     source: provided
     ref: "SPV memo v16"
-  A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
+  A7: { value: "An immune cell, the cover image of the company's corporate overview", source: provided, ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026" }
   A8: { value: "2026-12-16", source: provided, ref: "Copy changes from Spyre, Dec 16, 2026" }
 
   # B. Deal terms and structure

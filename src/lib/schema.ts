@@ -625,6 +625,21 @@ export const Offer = z
      * What is being sold, shown on the home card's deal summary: a secondary sale, or a funding round
      * and its stage (e.g. "Series D"). Sourced like a fact. See dealLabel() in visibility.ts.
      */
+    /**
+     * A real photo in place of the drawn cover (Dec 20, 2026): a file in public/covers/, how to crop it
+     * (CSS object-position, for the card and for the hero), and an optional logo laid over it.
+     */
+    cover: z
+      .object({
+        photo: z.string().regex(/^\/covers\/[a-z0-9-]+\.(jpg|png|webp)$/),
+        cardPosition: z.string().default('50% 50%'),
+        heroPosition: z.string().default('50% 50%'),
+        logo: z.object({ src: z.string().regex(/^\/covers\/[a-z0-9-]+\.svg$/), alt: z.string() }).strict().optional(),
+        source: SourceTag,
+        ref: z.string().optional(),
+      })
+      .strict()
+      .optional(),
     round: z
       .object({ type: z.enum(['secondary', 'primary']), stage: z.string().min(1).optional(), source: SourceTag, ref: z.string().optional() })
       .strict()

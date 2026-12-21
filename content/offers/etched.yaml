@@ -38,6 +38,13 @@ page: true
 pageDraft: true
 sortOrder: 1
 round: { type: primary, stage: "Series D", source: provided, ref: "Ben Bilbrough (Spyre), Dec 9, 2026: the round on offer follows the Series C-1" }
+cover:
+  photo: "/covers/etched.jpg"
+  cardPosition: "50% 22%"
+  heroPosition: "62% 50%"
+  logo: { src: "/covers/etched-wordmark-white.svg", alt: "Etched" }
+  source: provided
+  ref: "Etched media assets (team photo, sequoia_etched.png) and brand assets (white wordmark), Dec 2026"
 publishedAt: "2026-12-03"
 tags:
   sector: semiconductors
@@ -64,7 +71,7 @@ facts:
       - { label: "Wire by", value: "Dec 24" }
     source: provided
     ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026"
-  A7: { value: "A gold inference chip in a server rack", source: drafted }
+  A7: { value: "The Etched team with a Sohu server rack, with the Etched wordmark", source: provided, ref: "Etched media and brand assets, Dec 2026" }
   A8: { value: "2026-12-09", source: provided, ref: "Spyre copy review 2 applied, Dec 9, 2026" }
 
   # B. Deal terms and structure

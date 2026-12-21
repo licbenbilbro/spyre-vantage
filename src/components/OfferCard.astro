@@ -18,9 +18,9 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
 ---
 <article class="card" data-offer={offer.slug}>
   {href ? (
-    <a class="cov" href={href} tabindex="-1" aria-hidden="true"><Cover slug={offer.slug} variant="card" />{isNew && <span class="new">New</span>}</a>
+    <a class="cov" href={href} tabindex="-1" aria-hidden="true"><Cover slug={offer.slug} variant="card" cover={offer.cover} />{isNew && <span class:list={['new', { right: !!offer.cover?.logo }]}>New</span>}</a>
   ) : (
-    <div class="cov"><Cover slug={offer.slug} variant="card" />{isNew && <span class="new">New</span>}</div>
+    <div class="cov"><Cover slug={offer.slug} variant="card" cover={offer.cover} />{isNew && <span class:list={['new', { right: !!offer.cover?.logo }]}>New</span>}</div>
   )}
   <div class="body">
     {staff && isHiddenFromMembers(offer) && <p class="staffnote">{offer.draft ? 'Draft' : 'Staff only'} — not visible to members</p>}
@@ -50,7 +50,9 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
   .cov :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
   a.cov :global(svg) { transition: transform 0.35s ease; }
   a.cov:hover :global(svg) { transform: scale(1.03); }
-  .new { position: absolute; top: 14px; left: 14px; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; padding: 4px 10px; background: var(--gold-light); color: var(--black); }
+  .new { z-index: 2; position: absolute; top: 14px; left: 14px; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; padding: 4px 10px; background: var(--gold-light); color: var(--black); }
+  /* With a logo top left, the badge moves to the right. */
+  .new.right { left: auto; right: 14px; }
   .body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
   .staffnote { font-size: 12.5px; font-weight: 600; color: var(--mute); background: var(--cream); border-left: 3px solid var(--gold); padding: 4px 10px; margin-bottom: 12px; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
