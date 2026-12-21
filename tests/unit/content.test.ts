@@ -36,17 +36,21 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   const r = assess(adv);
 
   // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
-  it('counts 42 provided / 0 researched / 5 drafted / 5 missing / 3 N/A', () => {
-    expect(r.counts).toEqual({ provided: 42, researched: 0, drafted: 5, missing: 5, na: 3 });
+  // Dec 20, 2026: B6 (reference valuation) is now provided: the $22M seed post-money valuation.
+  // Dec 20, 2026: C6 (business model) is now provided, from Spyre.
+  it('counts 44 provided / 0 researched / 5 drafted / 3 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 44, researched: 0, drafted: 5, missing: 3, na: 3 });
   });
 
   it('lists the Required facts still missing', () => {
-    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['B6', 'C6']);
+    expect(r.requiredMissing.map((x) => x.def.id)).toEqual([]);
   });
 
-  it('stays a draft until those are supplied', () => {
+  // Dec 20, 2026: every Required fact is in, so nothing blocks publishing; it stays a draft until
+  // counsel has reviewed the efficacy wording and Spyre releases it.
+  it('has no blockers but stays a draft until released', () => {
     expect(adv.draft).toBe(true);
-    expect(r.blockers.length).toBeGreaterThan(0);
+    expect(r.blockers).toEqual([]);
   });
 });
 
