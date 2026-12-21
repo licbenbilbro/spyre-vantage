@@ -12,14 +12,18 @@ const site = getSite();
 const viewer = Astro.locals.viewer!;
 const offers = await visibleOffers(viewer);
 const c = countLine(offers);
-const count = `${c.active} active${c.coming ? ` · ${c.coming} coming soon` : ''}${c.past ? ` · ${c.past} past` : ''} · Updated ${formatDate(c.updated)}`;
-/** Offers grouped Active, Coming soon, Past (Dec 20, 2026). Only Active offers open a full page for members. */
-const GROUPS: { id: Group; title: string; note: string; empty?: string }[] = [
-  { id: 'active', title: 'Active', note: 'Open for expressions of interest.', empty: 'No active offerings right now.' },
-  { id: 'coming', title: 'Coming soon', note: 'A preview of what is next. Full details open when the offering does.' },
-  { id: 'past', title: 'Past', note: 'Offerings that have closed.' },
+const count = `Updated ${formatDate(c.updated)}`;
+/**
+ * Offers grouped Active, Coming soon, Past (Dec 20, 2026), shown as three tabs; each tab names its count.
+ * Only Active offers open a full page for members. Without JavaScript the groups show one after another.
+ * `hash` lets a link open a tab, e.g. /offerings#past.
+ */
+const GROUPS: { id: Group; hash: string; title: string; note: string; empty: string }[] = [
+  { id: 'active', hash: 'active', title: 'Active', note: 'Open for expressions of interest.', empty: 'No active offerings right now.' },
+  { id: 'coming', hash: 'coming-soon', title: 'Coming soon', note: 'A preview of what is next. Full details open when the offering does.', empty: 'Nothing announced yet.' },
+  { id: 'past', hash: 'past', title: 'Past', note: 'Offerings that have closed.', empty: 'No past offerings yet.' },
 ];
-const grouped = GROUPS.map((g) => ({ ...g, offers: offers.filter((o) => groupOf(o) === g.id) })).filter((g) => g.offers.length || g.empty);
+const grouped = GROUPS.map((g) => ({ ...g, offers: offers.filter((o) => groupOf(o) === g.id) }));
 // The headline with its accent words in gold gradient text (site.yaml headlineAccent).
 const hl = site.home.headline;
 const accentAt = site.home.headlineAccent ? hl.indexOf(site.home.headlineAccent) : -1;
@@ -40,8 +44,15 @@ const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!
         <div class="head">
           <div><h2 id="offerings-h">{site.home.offeringsHeading}</h2><p class="meta">{count}</p></div>
         </div>
+        <div class="tabs" role="tablist" aria-label="Offerings by status" data-tabs hidden>
+          {grouped.map((g, i) => (
+            <button type="button" role="tab" id={`tab-${g.id}`} aria-controls={`panel-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-hash={g.hash}>
+              {g.title}{' '}<span class="n">{g.offers.length}</span>
+            </button>
+          ))}
+        </div>
         {grouped.map((g) => (
-          <section class="group" aria-labelledby={`g-${g.id}`}>
+          <section class="group" id={`panel-${g.id}`} aria-labelledby={`g-${g.id}`} data-panel>
             <div class="ghead"><h3 id={`g-${g.id}`}>{g.title}</h3><p class="meta">{g.note}</p></div>
             {g.offers.length ? (
               <div class="grid">
@@ -62,6 +73,37 @@ const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!
   </main>
   <Footer variant="home" />
 </Base>
+<script>
+  // Turn the three groups into tabs (WAI-ARIA tabs pattern, automatic activation).
+  const list = document.querySelector<HTMLElement>('[data-tabs]');
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const pairs = tabs.map((tab) => ({ tab, panel: document.getElementById(tab.getAttribute('aria-controls')!)! }));
+    list.parentElement!.classList.add('tabbed');
+    list.hidden = false;
+    for (const { tab, panel } of pairs) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id); panel.tabIndex = 0; }
+    const select = (i: number, focus = false, remember = true) => {
+      pairs.forEach(({ tab, panel }, j) => { const on = j === i; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; panel.hidden = !on; });
+      const tab = tabs[i];
+      if (!tab) return;
+      if (focus) tab.focus();
+      if (remember) history.replaceState(null, '', `#${tab.dataset.hash}`);
+    };
+    const fromHash = () => tabs.findIndex((t) => `#${t.dataset.hash}` === location.hash);
+    select(Math.max(fromHash(), 0), false, false);
+    // A link to another tab on this page, e.g. #past, switches tabs too.
+    addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) select(i, false, false); });
+    tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+    list.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      select(to, true);
+    });
+  }
+</script>
 <style>
   .sub { font-size: 18px; color: var(--mute); margin-top: 18px; max-width: 58ch; }
   .wrap { max-width: var(--wrap-home); }
@@ -72,6 +114,21 @@ const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!
   .head h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
   .meta { font-size: 14px; color: var(--mute); margin: 0; }
   .group + .group { margin-top: clamp(36px, 4vw, 56px); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+  .tabs[hidden] { display: none; }
+  .tabs button {
+    appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+    padding: 10px 18px; min-height: var(--tap); font: inherit; font-size: 17px; font-weight: 600; color: var(--mute);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+  .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+  .n { font-size: 13px; line-height: 1; min-width: 22px; padding: 4px 7px; border-radius: 999px; background: var(--line); color: var(--ink); text-align: center; }
+  .tabbed .group + .group { margin-top: 0; }
+  .tabbed .ghead { border-bottom: 0; padding-bottom: 0; }
+  .tabbed .ghead h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabbed .group:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 8px; }
   .ghead { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .ghead h3 { font-size: 21px; margin: 0; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -80,5 +137,5 @@ const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!
   .h3 { font-size: 22px; max-width: none; line-height: 1.2; }
   .rep p { color: var(--mute); margin: 4px 0 0; }
   .btn { font-size: 16px; padding: 12px 24px; min-height: var(--tap); display: inline-flex; align-items: center; }
-  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } .tabs button { padding: 10px 12px; font-size: 16px; } }
 </style>

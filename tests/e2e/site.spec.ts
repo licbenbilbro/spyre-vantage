@@ -16,21 +16,45 @@ test.describe('home', () => {
   test('lists the offers with a link to Adventris', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/offerings\/?$/);
-    await expect(page.locator('article.card')).toHaveCount(4);
+    await expect(page.locator('article.card')).toHaveCount(5);
+    // Kalshi: a card in Past, with no offer page behind it.
+    await expect(page.locator('#panel-past article[data-offer="kalshi"]')).toContainText('This offering has closed');
+    await expect(page.locator('article[data-offer="kalshi"] a')).toHaveCount(0);
     await expect(page.locator('article[data-offer="etched"]')).toContainText('Page draft — members see this card only');
     await page.locator('article[data-offer="adventris"] a', { hasText: 'View offer' }).click();
     await expect(page.locator('h1')).toContainText('A vaccine designed');
   });
 
-  test('groups offers as Active, Coming soon and Past, each card naming the deal', async ({ page }) => {
+  test('shows offers in Active, Coming soon and Past tabs, each card naming the deal', async ({ page }) => {
     await page.goto('/offerings/');
-    const active = page.getByRole('region', { name: 'Active' });
-    await expect(active.getByRole('heading', { level: 3, name: 'Active' })).toBeVisible();
+    const tabs = page.getByRole('tablist', { name: 'Offerings by status' });
+    await expect(tabs.getByRole('tab')).toHaveText(['Active 2', 'Coming soon 2', 'Past 1']);
+    const active = page.getByRole('tabpanel', { name: /Active/ });
     await expect(active.locator('article[data-offer="etched"] .deal')).toHaveText('Deal: Series D funding round');
     await expect(active.locator('article[data-offer="adventris"] .deal')).toHaveText('Deal: Series A funding round');
-    await expect(page.getByRole('heading', { level: 4, name: 'Etched' })).toBeVisible();
-    await expect(page.locator('#offerings .meta').first()).toContainText(/\d+ active/);
+    await expect(page.locator('article[data-offer="project-lights"]')).toBeHidden();
+    await expect(page.locator('#offerings .meta').first()).toContainText(/Updated/);
     expect(await seriousViolations(page)).toEqual([]);
+
+    await tabs.getByRole('tab', { name: /Coming soon/ }).click();
+    await expect(page).toHaveURL(/#coming-soon$/);
+    await expect(page.locator('article[data-offer="project-lights"]')).toBeVisible();
+    await expect(page.locator('article[data-offer="vertical-semiconductor"]')).toBeVisible();
+    await expect(page.locator('article[data-offer="etched"]')).toBeHidden();
+
+    // Arrow keys move between tabs.
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: /Past/ })).toBeFocused();
+    await expect(page.locator('article[data-offer="kalshi"]')).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test('a link can open a tab', async ({ page }) => {
+    await page.goto('/offerings/#past');
+    await expect(page.getByRole('tab', { name: /Past/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('article[data-offer="kalshi"]')).toBeVisible();
+    await page.evaluate(() => { location.hash = 'coming-soon'; });
+    await expect(page.getByRole('tab', { name: /Coming soon/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   test('is not indexable', async ({ page }) => {

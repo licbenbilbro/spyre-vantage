@@ -8,7 +8,7 @@ round: { type: primary, stage: "Series A", source: provided, ref: "Home page pro
 facts:
   A1: { value: "Vertical Semiconductor", source: provided, ref: "Home page prototype" }
   A3: { value: "Semiconductors · AI infrastructure", source: drafted, ref: "Home page prototype" }
-  A4: { value: closing_soon, source: provided, ref: "Home page prototype" }
+  A4: { value: coming_soon, source: provided, ref: "Spyre, Dec 20, 2026: moved to Coming soon (was closing soon in the home page prototype)" }
   A5:
     value: "An MIT spinout whose vertical GaN power chips push more power into each AI data-center rack and waste less of it as heat.\n\nInvestors can join its $120M Series A, which has a $73M CHIPS Act anchor."
     source: drafted

@@ -8,7 +8,7 @@ round: { type: primary, stage: "Growth", source: provided, ref: "Home page proto
 facts:
   A1: { value: "Project Lights", source: provided, ref: "Home page prototype", note: "Code name" }
   A3: { value: "Medical technology", source: drafted, ref: "Home page prototype" }
-  A4: { value: open, source: provided, ref: "Home page prototype" }
+  A4: { value: coming_soon, source: provided, ref: "Spyre, Dec 20, 2026: moved to Coming soon (was open in the home page prototype)" }
   A5:
     value: "Makes an FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses.\n\nInvestors can join its $30M–$40M growth round at a $52.5M pre-money valuation."
     source: drafted

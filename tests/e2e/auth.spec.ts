@@ -39,8 +39,11 @@ test.describe('member view', () => {
 
   test('shows only offers published to members', async ({ page }) => {
     await page.goto('/offerings/');
-    await expect(page.locator('article.card')).toHaveCount(1);
+    await expect(page.locator('article.card')).toHaveCount(2);
     await expect(page.locator('article[data-offer="etched"]')).toBeVisible();
+    // Kalshi: a past card, with no link for members either.
+    await expect(page.locator('article[data-offer="kalshi"]')).toContainText('This offering has closed');
+    await expect(page.locator('article[data-offer="kalshi"] a')).toHaveCount(0);
   });
 
   test('page drafts show the card only, and the page is not found', async ({ page }) => {
