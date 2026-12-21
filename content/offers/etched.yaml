@@ -62,9 +62,9 @@ facts:
   A3: { value: "AI infrastructure · Inference", source: drafted, ref: "Spyre copy review, Dec 2026" }
   A4: { value: closing_soon, source: provided, ref: "Sponsor's note, Dec 2026" }
   A5:
-    value: "Builds complete AI inference systems (chips, racks and software) and is shipping to customers, starting with Jane Street. Up to $100M of its next round at $40B pre-money, through a long-time trusted investor."
+    value: "Builds complete AI inference systems (its own chips, racks and software) and is shipping to customers, starting with Jane Street. A long-time Etched investor secured up to $100M of the Series D at a $40B pre-money valuation and is offering it through its SPV."
     source: drafted
-    ref: "Home page prototype"
+    ref: "Spyre, Dec 20, 2026 (company, then access); access from B7, B5 and the round confirmed Dec 9"
   A6:
     value:
       - { label: "Pre-money", value: "$40B" }

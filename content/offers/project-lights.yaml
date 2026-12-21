@@ -10,9 +10,9 @@ facts:
   A3: { value: "Medical technology", source: drafted, ref: "Home page prototype" }
   A4: { value: open, source: provided, ref: "Home page prototype" }
   A5:
-    value: "An FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses. $11M revenue run rate, growing 70% a year."
+    value: "Makes an FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses. Investors can join its $30M–$40M growth round at a $52.5M pre-money valuation."
     source: drafted
-    ref: "Home page prototype"
+    ref: "Spyre, Dec 20, 2026 (company, then access); figures from the home page prototype. Vehicle and sponsor not yet given"
   A6:
     value:
       - { label: "Stage", value: "Growth" }

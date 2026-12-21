@@ -40,9 +40,9 @@ facts:
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
   A4: { value: open, source: drafted, ref: "Assumed; confirm" }
   A5:
-    value: "An off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all."
+    value: "Develops an off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all. Up to $10M of its $90M Series A is available through an SPV co-managed by Pacific Bridge NY and Spyre Vantage Club."
     source: drafted
-    ref: "From the memo"
+    ref: "Spyre, Dec 20, 2026 (company, then access); access from B2, B7 and B9"
   A6:
     value:
       - { label: "Stage", value: "Series A" }
