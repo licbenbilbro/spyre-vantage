@@ -20,8 +20,9 @@ cover:
   photo: "/covers/adventris.jpg"
   cardPosition: "70% 50%"
   heroPosition: "78% 50%"
+  logo: { src: "/covers/adventris-logo-white.png", alt: "Adventris Pharmaceuticals", scale: 1.5 }
   source: provided
-  ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026, cover image"
+  ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026: cover image and white logo"
 publishedAt: "2026-11-23"
 badge: auto
 tags:

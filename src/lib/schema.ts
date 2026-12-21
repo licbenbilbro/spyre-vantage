@@ -634,7 +634,7 @@ export const Offer = z
         photo: z.string().regex(/^\/covers\/[a-z0-9-]+\.(jpg|png|webp)$/),
         cardPosition: z.string().default('50% 50%'),
         heroPosition: z.string().default('50% 50%'),
-        logo: z.object({ src: z.string().regex(/^\/covers\/[a-z0-9-]+\.svg$/), alt: z.string() }).strict().optional(),
+        logo: z.object({ src: z.string().regex(/^\/covers\/[a-z0-9-]+\.(svg|png)$/), alt: z.string(), scale: z.number().min(0.5).max(2).default(1) }).strict().optional(),
         source: SourceTag,
         ref: z.string().optional(),
       })
