@@ -55,7 +55,7 @@ facts:
   B3: { value: "Series A preferred stock; 1x liquidation preference", source: provided, ref: "Adventris 10-pager (Nov 3, 2026) p. 1; Series A term sheet, Type of Securities" }
   B4: { value: 1.0737, source: provided, ref: "SPV memo v16" }
   B5: { value: { usd: 141000000, basis: post, display: "$51M pre-money / $141M post-money" }, source: provided, ref: "SPV memo v16" }
-  B6: { source: missing, note: "No prior priced round given; ~$12.5M raised to date. Comparables used instead" }
+  B6: { value: "$22M seed round valuation", source: provided, ref: "Spyre, Dec 20, 2026", note: "Pre- or post-money not stated; no step-up against the Series A shown" }
   B7: { value: { display: "Up to $10M, through Pacific Bridge NY", usd: 10000000 }, source: provided, ref: "SPV memo v16; s17" }
   B8:
     value:
@@ -383,6 +383,7 @@ content:
         - summary: "Read more: how to read these comparisons"
           paragraphs:
             - "**Pre- and post-money.** Pre-money ($51M) is the agreed value before new investment; post-money ($141M) adds the new $90M. The page compares post-money with other companies' sale prices."
+            - "**Seed round reference.** $22M seed round valuation, against $51M pre-money and $141M post-money for this Series A."
           parts:
             - heading: "Why the comparisons differ"
               bullets:

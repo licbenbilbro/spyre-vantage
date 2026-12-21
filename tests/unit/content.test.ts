@@ -36,12 +36,13 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   const r = assess(adv);
 
   // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
-  it('counts 42 provided / 0 researched / 5 drafted / 5 missing / 3 N/A', () => {
-    expect(r.counts).toEqual({ provided: 42, researched: 0, drafted: 5, missing: 5, na: 3 });
+  // Dec 20, 2026: B6 (reference valuation) is now provided: the $22M seed round valuation.
+  it('counts 43 provided / 0 researched / 5 drafted / 4 missing / 3 N/A', () => {
+    expect(r.counts).toEqual({ provided: 43, researched: 0, drafted: 5, missing: 4, na: 3 });
   });
 
   it('lists the Required facts still missing', () => {
-    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['B6', 'C6']);
+    expect(r.requiredMissing.map((x) => x.def.id)).toEqual(['C6']);
   });
 
   it('stays a draft until those are supplied', () => {
