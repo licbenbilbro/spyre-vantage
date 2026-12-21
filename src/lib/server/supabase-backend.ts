@@ -11,7 +11,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -283,6 +283,31 @@ export class SupabaseBackend implements Backend {
       questions: r.questions ?? '',
       legalVersion: r.legal_version ?? '',
       source: r.source ?? 'member',
+    }));
+  }
+
+  async getNotify(viewer: Viewer): Promise<string[]> {
+    const { data, error } = await this.sb.from('offer_notify').select('offer_slug').eq('member_id', viewer.memberId);
+    if (error) throw new Error(`notify lookup failed: ${error.message}`);
+    return (data as { offer_slug: string }[]).map((r) => r.offer_slug);
+  }
+
+  async setNotify(_viewer: Viewer, offer: string, on: boolean) {
+    const { error } = await this.sb.rpc('set_offer_notify', { p_offer: offer, p_on: on });
+    if (error) {
+      if (error.message.includes('rate_limited')) throw new RateLimitedError();
+      throw new Error(`set_offer_notify failed: ${error.message}`);
+    }
+  }
+
+  async exportNotify(_viewer: Viewer, offer: string): Promise<NotifyRow[]> {
+    const { data, error } = await this.sb.rpc('export_notify', { p_offer: offer });
+    if (error) throw new Error(`export_notify failed: ${error.message}`);
+    return (data as Record<string, string | null>[]).map((r) => ({
+      name: r.name ?? '',
+      email: r.email ?? '',
+      role: r.role ?? '',
+      requestedAt: r.requested_at ?? '',
     }));
   }
 }

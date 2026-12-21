@@ -24,6 +24,15 @@ const GROUPS: { id: Group; hash: string; title: string; note: string; empty: str
   { id: 'past', hash: 'past', title: 'Past', note: 'Offerings that have closed.', empty: 'No past offerings yet.' },
 ];
 const grouped = GROUPS.map((g) => ({ ...g, offers: offers.filter((o) => groupOf(o) === g.id) }));
+/** Notify me (Dec 21, 2026): the Coming soon offers this viewer asked to hear about. If the list can't be read, show every button off. */
+const notifying = new Set<string>(
+  grouped.some((g) => g.id === 'coming' && g.offers.length)
+    ? await Astro.locals.backend.getNotify(viewer).catch((e: unknown) => {
+        console.error('[notify] lookup failed', e instanceof Error ? e.message : e);
+        return [] as string[];
+      })
+    : [],
+);
 // The headline with its accent words in gold gradient text (site.yaml headlineAccent).
 const hl = site.home.headline;
 const accentAt = site.home.headlineAccent ? hl.indexOf(site.home.headlineAccent) : -1;
@@ -56,7 +65,7 @@ const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!
             <div class="ghead"><h3 id={`g-${g.id}`}>{g.title}</h3><p class="meta">{g.note}</p></div>
             {g.offers.length ? (
               <div class="grid">
-                {g.offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} preview={isReviewerOf(o, viewer)} />)}
+                {g.offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} preview={isReviewerOf(o, viewer)} notify={notifying.has(o.slug)} />)}
               </div>
             ) : <p class="meta">{g.empty}</p>}
           </section>

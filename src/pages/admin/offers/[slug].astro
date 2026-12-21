@@ -1,21 +1,23 @@
 ---
 /**
  * /admin/offers/{slug}: staff only. One offer's activity on screen: who has looked (page views),
- * the addresses entered at the share page's email gate, and expressions of interest. The same data
+ * the addresses entered at the share page's email gate, expressions of interest (offers with a page),
+ * and who asked to be notified when it opens (Notify me, Dec 21, 2026). The same data
  * as the CSV downloads; each list loaded here is recorded in the audit log like a download (CS-9).
  */
 import Base from '../../../layouts/Base.astro';
 import Footer from '../../../components/Footer.astro';
-import { allOffers } from '../../../lib/offers';
-import type { InterestExportRow, PageViewRow, ShareAccessRow } from '../../../lib/server/backend';
+import { allOffers, groupOf } from '../../../lib/offers';
+import type { InterestExportRow, NotifyRow, PageViewRow, ShareAccessRow } from '../../../lib/server/backend';
 
 export const prerender = false;
 
 const viewer = Astro.locals.viewer!;
 const offer = (await allOffers()).find((o) => o.slug === Astro.params.slug);
-if (!offer?.page) return new Response('Not found', { status: 404 });
+if (!offer || (!offer.page && groupOf(offer) !== 'coming')) return new Response('Not found', { status: 404 });
 const name = offer.facts.A1.value ?? offer.slug;
-const gated = !!offer.share?.gate;
+const hasPage = offer.page;
+const gated = hasPage && !!offer.share?.gate;
 const { backend } = Astro.locals;
 
 async function load<T>(what: string, fn: () => Promise<T[]>): Promise<T[] | null> {
@@ -26,11 +28,14 @@ async function load<T>(what: string, fn: () => Promise<T[]>): Promise<T[] | null
     return null;
   }
 }
-const [views, emails, interest] = await Promise.all([
-  load<PageViewRow>('page views', () => backend.exportPageViews(viewer, offer.slug)),
+const [views, emails, interest, notify] = await Promise.all([
+  hasPage ? load<PageViewRow>('page views', () => backend.exportPageViews(viewer, offer.slug)) : Promise.resolve([] as PageViewRow[]),
   gated ? load<ShareAccessRow>('share page emails', () => backend.exportShareAccess(viewer, offer.slug)) : Promise.resolve([] as ShareAccessRow[]),
-  load<InterestExportRow>('interest', () => backend.exportInterest(viewer, offer.slug)),
+  hasPage ? load<InterestExportRow>('interest', () => backend.exportInterest(viewer, offer.slug)) : Promise.resolve([] as InterestExportRow[]),
+  load<NotifyRow>('notify', () => backend.exportNotify(viewer, offer.slug)),
 ]);
+/** Shown while the offer is Coming soon, and afterwards whenever anyone asked. */
+const showNotify = groupOf(offer) === 'coming' || !notify || notify.length > 0;
 
 const when = (iso: string) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '—');
 const people = views ? new Set(views.filter((r) => r.role !== 'staff').map((r) => r.email)).size : 0;
@@ -41,17 +46,37 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
     <div class="wrap">
       <span class="eyebrow">Spyre staff</span>
       <h1>{name}: activity</h1>
-      <p class="lede">Who has looked at the {name} page, and who has responded. Times are US Eastern. Opening this page is recorded in the audit log, like a download.</p>
+      <p class="lede">{hasPage ? `Who has looked at the ${name} page, and who has responded.` : `Who has asked to hear when ${name} opens.`} Times are US Eastern. Opening this page is recorded in the audit log, like a download.</p>
       <p><a href="/admin">← Staff tools</a></p>
 
       <ul class="tiles" aria-label="Summary">
-        <li><b>{views ? people : '—'}</b><span>People who looked (staff excluded)</span></li>
-        <li><b>{views ? totalViews : '—'}</b><span>Page views (staff excluded)</span></li>
+        {hasPage && <li><b>{views ? people : '—'}</b><span>People who looked (staff excluded)</span></li>}
+        {hasPage && <li><b>{views ? totalViews : '—'}</b><span>Page views (staff excluded)</span></li>}
         {gated && <li><b>{emails ? emails.length : '—'}</b><span>Share page emails</span></li>}
-        <li><b>{interest ? interest.length : '—'}</b><span>Expressions of interest</span></li>
+        {hasPage && <li><b>{interest ? interest.length : '—'}</b><span>Expressions of interest</span></li>}
+        {showNotify && <li><b>{notify ? notify.length : '—'}</b><span>Asked to be notified</span></li>}
       </ul>
 
-      <section aria-labelledby="h-views">
+      {showNotify && (
+        <section aria-labelledby="h-notify">
+          <div class="hd"><h2 id="h-notify">Notify me requests</h2><a href={`/admin/notify/${offer.slug}.csv`} download>Download CSV</a></div>
+          <p class="note">Members who pressed Notify me on the Coming soon card. The site does not email them: tell them when the offering opens.</p>
+          {!notify ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : notify.length === 0 ? <p class="none">Nobody has asked yet.</p> : (
+            <div class="scroll" tabindex="0" role="region" aria-label="Notify me requests">
+              <table>
+                <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Asked</th></tr></thead>
+                <tbody>
+                  {notify.map((r) => (
+                    <tr class:list={[r.role === 'staff' && 'staff']}><td>{r.name || '—'}</td><td class="em">{r.email}</td><td>{r.role || '—'}</td><td>{when(r.requestedAt)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {hasPage && <section aria-labelledby="h-views">
         <div class="hd"><h2 id="h-views">Page views</h2><a href={`/admin/page-views/${offer.slug}.csv`} download>Download CSV</a></div>
         <p class="note">One row per person and site. Share page views are counted from Dec 10, 2026.</p>
         {!views ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : views.length === 0 ? <p class="none">No views yet.</p> : (
@@ -66,7 +91,7 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
       {gated && (
         <section aria-labelledby="h-emails">
@@ -87,7 +112,7 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
         </section>
       )}
 
-      <section aria-labelledby="h-int">
+      {hasPage && <section aria-labelledby="h-int">
         <div class="hd"><h2 id="h-int">Expressions of interest</h2><a href={`/admin/interest/${offer.slug}.csv`} download>Download CSV</a></div>
         {!interest ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : interest.length === 0 ? <p class="none">No responses yet.</p> : (
           <div class="scroll" tabindex="0" role="region" aria-label="Expressions of interest">
@@ -101,7 +126,7 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
             </table>
           </div>
         )}
-      </section>
+      </section>}
     </div>
   </main>
   <Footer variant="home" />

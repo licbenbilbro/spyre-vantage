@@ -27,8 +27,8 @@ test.describe('sign-in gate', () => {
     await page.goto(OFFER);
     await expect(page).toHaveURL(/\/sign-in\?next=/);
     await page.getByRole('button', { name: 'Continue as a member' }).click();
-    // Adventris is a draft, so the member is signed in but gets the 404 page.
-    await expect(page.locator('h1')).toHaveText('Page not found');
+    // Adventris is published (Dec 21, 2026), so the member lands on its page.
+    await expect(page.locator('main[data-offer-page="adventris"]')).toBeVisible();
     await page.goto('/offerings/');
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   });
@@ -39,8 +39,10 @@ test.describe('member view', () => {
 
   test('shows only offers published to members', async ({ page }) => {
     await page.goto('/offerings/');
-    await expect(page.locator('article.card')).toHaveCount(2);
+    await expect(page.locator('article.card')).toHaveCount(3);
     await expect(page.locator('article[data-offer="etched"]')).toBeVisible();
+    await expect(page.locator('article[data-offer="adventris"]')).toBeVisible();
+    await expect(page.locator('article[data-offer="adventris"] .staffnote')).toHaveCount(0);
     // Kalshi: a past card, with no link for members either.
     await expect(page.locator('article[data-offer="kalshi"]')).toContainText('This offering has closed');
     await expect(page.locator('article[data-offer="kalshi"] a')).toHaveCount(0);
@@ -55,9 +57,10 @@ test.describe('member view', () => {
   });
 
   test('draft offer pages are not found', async ({ page }) => {
-    const res = await page.goto(OFFER);
+    // Etched's page is still a page draft (staff only).
+    const res = await page.goto('/offerings/etched/');
     expect(res?.status()).toBe(404);
-    expect((await page.request.get('/api/interest?offer=adventris')).status()).toBe(404);
+    expect((await page.request.get('/api/interest?offer=etched')).status()).toBe(404);
   });
 
   test('cannot export interest or open staff tools', async ({ page }) => {

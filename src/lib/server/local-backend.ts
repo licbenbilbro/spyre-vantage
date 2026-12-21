@@ -17,7 +17,7 @@ import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -34,12 +34,17 @@ const store = {
   signIns: [] as { entered: string; email: string | null; outcome: string; at: number }[],
   tokens: new Map<string, { email: string; at: number }>(),
   joined: new Map<string, { confirmedAt: number; termsVersion: string | null; termsAt: number | null }>(),
+  /** Notify me: key `${memberId}:${offer}`. */
+  notify: new Map<string, { memberId: string; offer: string; name: string; email: string; role: string; at: number }>(),
 };
 
 const COOKIE_OPTS = { path: '/', httpOnly: true, sameSite: 'lax' as const, maxAge: 60 * 60 * 24 * 30 };
 const ONE_HOUR = 60 * 60 * 1000;
-/** STAND-IN reviewer list (fictional address), like public.offer_reviewers: sign in as this address to preview Adventris. */
-const STANDIN_REVIEWERS: Record<string, string[]> = { 'reviewer@example.com': ['adventris'] };
+/**
+ * STAND-IN reviewer list (fictional address), like public.offer_reviewers: sign in as this address to preview
+ * Etched's page draft. (Adventris until Dec 21, 2026, when it was published to all members.)
+ */
+const STANDIN_REVIEWERS: Record<string, string[]> = { 'reviewer@example.com': ['etched'] };
 
 export class LocalBackend implements Backend {
   readonly kind = 'local' as const;
@@ -274,6 +279,28 @@ export class LocalBackend implements Backend {
       }))
       .concat(guests)
       .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
+  }
+
+  async getNotify(viewer: Viewer): Promise<string[]> {
+    return [...store.notify.values()].filter((n) => n.memberId === viewer.memberId).map((n) => n.offer);
+  }
+
+  async setNotify(viewer: Viewer, offer: string, on: boolean) {
+    const since = Date.now() - ONE_HOUR;
+    if (store.audit.filter((a) => a.memberId === viewer.memberId && a.action.startsWith('notify_') && a.at > since).length >= 30) throw new RateLimitedError();
+    const key = `${viewer.memberId}:${offer}`;
+    if (on && !store.notify.has(key)) store.notify.set(key, { memberId: viewer.memberId, offer, name: viewer.fullName, email: viewer.email.toLowerCase(), role: viewer.role, at: Date.now() });
+    if (!on) store.notify.delete(key);
+    store.audit.push({ memberId: viewer.memberId, action: on ? 'notify_on' : 'notify_off', offer, at: Date.now() });
+  }
+
+  async exportNotify(viewer: Viewer, offer: string): Promise<NotifyRow[]> {
+    if (viewer.role !== 'staff') throw new Error('forbidden');
+    store.audit.push({ memberId: viewer.memberId, action: 'admin_export', offer, at: Date.now() });
+    return [...store.notify.values()]
+      .filter((n) => n.offer === offer)
+      .sort((a, b) => b.at - a.at)
+      .map((n) => ({ name: n.name, email: n.email, role: n.role, requestedAt: new Date(n.at).toISOString() }));
   }
 
   /** Test helper: events this stand-in member has sent (served only by the stand-in at /api/events). */

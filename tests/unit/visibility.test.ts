@@ -12,11 +12,11 @@ const viewer = (role: Viewer['role'], reviewOffers: string[] = []): Viewer => ({
 });
 
 describe('offer reviewers', () => {
-  const adventris = bySlug('adventris');
+  // A draft copy: Adventris itself was published on Dec 21, 2026.
+  const adventris: Offer = { ...bySlug('adventris'), draft: true };
   const etched = bySlug('etched');
 
   it('a reviewer sees the draft offer they are listed for, with its full page', () => {
-    expect(adventris.draft).toBe(true);
     const r = viewer('member', ['adventris']);
     expect(isReviewerOf(adventris, r)).toBe(true);
     expect(canSee(adventris, r)).toBe(true);

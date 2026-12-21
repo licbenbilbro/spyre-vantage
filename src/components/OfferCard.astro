@@ -4,9 +4,12 @@ import Cover from './Cover.astro';
 import { inline } from '../lib/inline';
 import { STATUS_LABELS } from '../lib/schema';
 import { offerHref, showNewBadge, isHiddenFromMembers, hasPageFor, groupOf, dealLabel } from '../lib/offers';
-/** preview: a reviewer's early look at an offer not yet released to members. */
-interface Props { offer: Offer; staff: boolean; preview?: boolean }
-const { offer, staff, preview = false } = Astro.props;
+/**
+ * preview: a reviewer's early look at an offer not yet released to members.
+ * notify: on a Coming soon card, whether this viewer has asked to hear when it opens (Dec 21, 2026).
+ */
+interface Props { offer: Offer; staff: boolean; preview?: boolean; notify?: boolean }
+const { offer, staff, preview = false, notify = false } = Astro.props;
 const f = offer.facts;
 const href = hasPageFor(offer, { role: staff ? 'staff' : 'member', reviewOffers: preview ? [offer.slug] : [] }) ? offerHref(offer) : undefined;
 const isNew = showNewBadge(offer);
@@ -20,7 +23,7 @@ const deal = dealLabel(offer);
  */
 const status = f.A4.value;
 const alerts = [...(isNew ? ['New'] : []), ...(status === 'closing_soon' || status === 'oversubscribed' ? [STATUS_LABELS[status]] : [])];
-const noLink = group === 'past' ? 'This offering has closed' : group === 'coming' ? 'Opening soon' : 'Offer page coming soon';
+const noLink = group === 'past' ? 'This offering has closed' : 'Offer page coming soon';
 ---
 <article class="card" data-offer={offer.slug}>
   {href ? (
@@ -44,10 +47,59 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
       </dl>
     </div>
     <div class="go">
-      {href ? <a class="btn-gold" href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a> : <small>{noLink}</small>}
+      {group === 'coming' ? (
+        /* Notify me: a plain form (works without JavaScript); the script below sends it in place. Both states are in the page. */
+        <form class="notify" method="post" action="/api/notify" data-notify>
+          <input type="hidden" name="offer" value={offer.slug} />
+          <input type="hidden" name="on" value={notify ? '0' : '1'} />
+          <button type="submit" class="btn-gold" data-when="off" hidden={notify}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.2 16h15.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.2 15a2.2 2.2 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Notify me<span class="sr-only"> when {name} opens</span>
+          </button>
+          <span class="done" data-when="on" hidden={!notify}>
+            <span class="tick" aria-hidden="true">✓</span><span>We'll let you know when it opens.</span>
+            <button type="submit" class="off">Turn off<span class="sr-only"> notifications for {name}</span></button>
+          </span>
+          <span class="sr-only" role="status" data-status></span>
+          <span class="err" role="alert" data-error></span>
+        </form>
+      ) : href ? (
+        <a class="btn-gold" href={href}>View offer <span aria-hidden="true">→</span><span class="sr-only">: {name}</span></a>
+      ) : <small>{noLink}</small>}
     </div>
   </div>
 </article>
+<script>
+  // Notify me: send the form in place and flip the card between its two states.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-notify]')) {
+    const offer = (form.elements.namedItem('offer') as HTMLInputElement).value;
+    const onField = form.elements.namedItem('on') as HTMLInputElement;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const err = form.querySelector<HTMLElement>('[data-error]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const on = onField.value === '1';
+      const buttons = [...form.querySelectorAll('button')];
+      buttons.forEach((b) => (b.disabled = true));
+      err.textContent = '';
+      try {
+        const res = await fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ offer, on }) });
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) throw new Error(body.error ?? 'Could not save that. Please try again.');
+        onField.value = on ? '0' : '1';
+        form.querySelector<HTMLElement>('[data-when="off"]')!.hidden = on;
+        form.querySelector<HTMLElement>('[data-when="on"]')!.hidden = !on;
+        status.textContent = on ? "Done. We'll let you know when it opens." : 'Notifications turned off.';
+        buttons.forEach((b) => (b.disabled = false));
+        // Keep focus on the control that replaced the one just pressed.
+        form.querySelector<HTMLButtonElement>(on ? '[data-when="on"] button' : '[data-when="off"]')!.focus();
+      } catch (x) {
+        err.textContent = x instanceof Error ? x.message : 'Could not save that. Please try again.';
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    });
+  }
+</script>
 <style>
   /* White to cream, rounded, as thespyre.com's cards. */
   .card { position: relative; background: linear-gradient(var(--card), var(--cream)); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgb(60 35 10 / 0.04); }
@@ -75,6 +127,15 @@ const noLink = group === 'past' ? 'This offering has closed' : group === 'coming
   .go { margin-top: auto; }
   /* The metallic gold of the offer page's Express soft interest button (.btn-gold in global.css). */
   .go a { font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--tap); padding: 12px 22px; }
+  .notify { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .notify .btn-gold { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 12px 22px; }
+  .notify [hidden] { display: none !important; }
+  .done { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: var(--tap); font-size: 15px; font-weight: 600; }
+  .tick { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-light); color: var(--black); font-size: 13px; }
+  .off { appearance: none; background: none; border: 0; padding: 10px 4px; min-height: var(--tap); font: inherit; font-size: 14px; font-weight: 400; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .off:hover { color: var(--ink); }
+  .err { font-size: 14px; color: #a33; }
+  .err:empty { display: none; }
   .go small { font-size: 14px; color: var(--mute); min-height: var(--tap); display: inline-flex; align-items: center; }
   @media (max-width: 520px) { dd { font-size: 15px; } }
 </style>

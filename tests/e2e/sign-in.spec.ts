@@ -153,26 +153,23 @@ test('the check-email, confirm and Terms pages have no serious accessibility vio
 });
 
 test.describe('offer reviewers (Dec 17, 2026)', () => {
-  // The stand-in lists the fictional reviewer@example.com for Adventris (a draft), like public.offer_reviewers.
+  // The stand-in lists the fictional reviewer@example.com for Etched (a page draft), like public.offer_reviewers.
   const signInAs = (ctx: BrowserContext, email: string) =>
     setCookies(ctx, { vc_dev_email: email, vc_dev_member: `stub-${email}`, vc_dev_terms: '2026-12-07-draft', vc_dev_signed_in_at: String(Date.now()) });
 
-  test('a reviewer previews their draft offer, and nothing staff-only', async ({ page, context }) => {
+  test('a reviewer previews their draft page, and nothing staff-only', async ({ page, context }) => {
     await signInAs(context, 'reviewer@example.com');
     await page.goto('/offerings/');
-    const card = page.locator('[data-offer="adventris"]');
-    await expect(card.locator('.staffnote')).toHaveText('Preview — not yet released to members');
-    await page.goto('/offerings/adventris');
-    await expect(page.locator('main[data-offer-page="adventris"]')).toBeVisible();
+    await expect(page.locator('[data-offer="etched"]').getByRole('link', { name: /View offer/ })).toBeVisible();
+    await page.goto('/offerings/etched');
+    await expect(page.locator('main[data-offer-page="etched"]')).toBeVisible();
     expect((await page.request.get('/admin', { maxRedirects: 0 })).status()).not.toBe(200);
-    // Etched's page is a page draft: staff only, so a reviewer of another offer gets a 404.
-    expect((await page.request.get('/offerings/etched')).status()).toBe(404);
   });
 
-  test('a member who is not listed cannot see the draft', async ({ page, context }) => {
+  test('a member who is not listed cannot open the draft page', async ({ page, context }) => {
     await signInAs(context, 'someone.else@example.com');
     await page.goto('/offerings/');
-    await expect(page.locator('[data-offer="adventris"]')).toHaveCount(0);
-    expect((await page.request.get('/offerings/adventris')).status()).toBe(404);
+    await expect(page.locator('[data-offer="etched"]').getByRole('link')).toHaveCount(0);
+    expect((await page.request.get('/offerings/etched')).status()).toBe(404);
   });
 });

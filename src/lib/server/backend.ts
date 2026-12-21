@@ -74,6 +74,14 @@ export interface InterestExportRow {
   source: string;
 }
 
+/** One row of the staff list of members who asked to hear when a Coming soon offer opens. */
+export interface NotifyRow {
+  name: string;
+  email: string;
+  role: string;
+  requestedAt: string;
+}
+
 /** What was typed on the sign-in form. email is the lower-cased address when it is valid, else null. */
 export interface SignInInput {
   entered: string;
@@ -139,6 +147,12 @@ export interface Backend {
   logPageView(viewer: Viewer, offer: string): Promise<void>;
   /** IF-14: staff only, and logged (CS-9). */
   exportInterest(viewer: Viewer, offer: string): Promise<InterestExportRow[]>;
+  /** Notify me (Dec 21, 2026): the Coming soon offers this viewer asked to hear about. */
+  getNotify(viewer: Viewer): Promise<string[]>;
+  /** Turns Notify me on or off for one offer; rate-limited (RateLimitedError). The caller checks the offer is Coming soon. */
+  setNotify(viewer: Viewer, offer: string, on: boolean): Promise<void>;
+  /** Staff only: who asked to hear about one offer, newest first. Logged (CS-9). */
+  exportNotify(viewer: Viewer, offer: string): Promise<NotifyRow[]>;
 }
 
 export interface RequestContext {

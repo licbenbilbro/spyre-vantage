@@ -10,9 +10,9 @@
 # calculator, the Problem / Company / Deal / Market sections, seven risks and 18 sources. Those
 # are tagged with the ref "Approved page, Dec 14, 2026".
 #
-# draft: true because Required facts are still missing (npm run report adventris).
+# Dec 21, 2026: approved; visible to all members (Ben Bilbrough).
 slug: adventris
-draft: true
+draft: false
 page: true
 sortOrder: 2
 round: { type: primary, stage: "Series A", source: provided, ref: "SPV memo v16" }
@@ -38,7 +38,7 @@ facts:
   A1: { value: "Adventris", source: provided, ref: "SPV memo v16", note: "Legal name: Adventris Pharmaceuticals" }
   A2: { value: "https://www.adventris.com/", source: provided, ref: "Ben Bilbrough (Spyre), Dec 17, 2026" }
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
-  A4: { value: open, source: drafted, ref: "Assumed; confirm" }
+  A4: { value: open, source: provided, ref: "Ben Bilbrough, Dec 21, 2026: approved and open to all members" }
   A5:
     value: "Adventris is building an off-the-shelf mRNA vaccine designed to stop cancer before it comes back, by teaching the immune system to destroy cells carrying KRAS mutations, the driver behind most pancreatic cancers.\n\nSpyre Vantage Club and Pacific Bridge NY are co-sponsoring an SPV for up to $10M of its $90M Series A."
     source: drafted

@@ -57,6 +57,36 @@ test.describe('home', () => {
     await expect(page.getByRole('tab', { name: /Coming soon/ })).toHaveAttribute('aria-selected', 'true');
   });
 
+  test('notify me: a Coming soon card remembers the request, and staff see it', async ({ page }) => {
+    await page.goto('/offerings/#coming-soon');
+    const card = page.locator('article[data-offer="project-lights"]');
+    await expect(card.getByRole('button', { name: 'Notify me when Project Lights opens' })).toBeVisible();
+    await expect(card.getByRole('link')).toHaveCount(0);
+    await card.getByRole('button', { name: /Notify me/ }).click();
+    await expect(card).toContainText("We'll let you know when it opens.");
+    await expect(card.getByRole('button', { name: /Turn off/ })).toBeFocused();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await page.reload();
+    await expect(card).toContainText("We'll let you know when it opens.");
+    await expect(card.getByRole('button', { name: /Notify me/ })).toBeHidden();
+
+    await page.goto('/admin/offers/project-lights');
+    await expect(page.locator('section[aria-labelledby="h-notify"] table')).toContainText('alex.morgan@example.com');
+
+    await page.goto('/offerings/#coming-soon');
+    await card.getByRole('button', { name: /Turn off/ }).click();
+    await expect(card.getByRole('button', { name: /Notify me/ })).toBeVisible();
+  });
+
+  test('notify me is only for Coming soon offers', async ({ page }) => {
+    await page.goto('/offerings/');
+    const res = await page.request.post('/api/notify', { data: { offer: 'etched', on: true } });
+    expect(res.status()).toBe(400);
+    const res2 = await page.request.post('/api/notify', { data: { offer: 'project-lights', on: 'yes' } });
+    expect(res2.status()).toBe(400);
+  });
+
   test('is not indexable', async ({ page }) => {
     await page.goto('/offerings/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
