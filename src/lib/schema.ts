@@ -105,7 +105,7 @@ export const Facts = z
     A3: fact(z.string()),
     A4: fact(Status),
     A5: fact(z.string().max(320)),
-    A6: fact(z.array(LabelValue).length(3)),
+    A6: fact(z.array(LabelValue).min(3).max(4)), // Dec 20, 2026: four standard figures (post-money, allocation, minimum, wire by)
     A7: fact(z.string()),
     A8: fact(isoDate),
     // B. Deal terms and structure

@@ -62,16 +62,18 @@ facts:
   A3: { value: "AI infrastructure · Inference", source: drafted, ref: "Spyre copy review, Dec 2026" }
   A4: { value: closing_soon, source: provided, ref: "Sponsor's note, Dec 2026" }
   A5:
-    value: "Builds complete AI inference systems (its own chips, racks and software) and is shipping to customers, starting with Jane Street. A long-time Etched investor secured up to $100M of the Series D at a $40B pre-money valuation and is offering it through its SPV."
+    value: "Nvidia's GPUs dominated the AI training era; Etched, the first startup since ChatGPT to ship a chip, is rebuilding the whole compute stack for the next one, AI inference.\n\nA long-time Etched investor secured up to $100M of the Series D at a $40B pre-money valuation and is offering it through its SPV."
     source: drafted
-    ref: "Spyre, Dec 20, 2026 (company, then access); access from B7, B5 and the round confirmed Dec 9"
+    ref: "Spyre, Dec 20, 2026: company sentence from the hero headline and lede; access from B7, B5 and the round confirmed Dec 9"
   A6:
     value:
-      - { label: "Pre-money", value: "$40B" }
-      - { label: "Allocation", value: "Up to $100M of ~$500M raise" }
-      - { label: "Wire by", value: "Dec 24" }
-    source: provided
-    ref: "Sponsor's note, Dec 2026; Spyre copy review, Dec 2026"
+      - { label: "Post-money", value: "~$40.5B" }
+      - { label: "Allocation", value: "Up to $100M" }
+      - { label: "Minimum", value: "$1M" }
+      - { label: "Wire by", value: "Dec 24, 2026" }
+    source: drafted
+    ref: "Standard card figures (Spyre, Dec 20, 2026): B7, B11, B12. Post-money derived: $40B pre-money (being finalized) plus the ~$500M round"
+    note: "Post-money not stated by the sponsor; derived from B5 and B2"
   A7: { value: "The Etched team with a Sohu server rack, with the Etched wordmark", source: provided, ref: "Etched media and brand assets, Dec 2026" }
   A8: { value: "2026-12-09", source: provided, ref: "Spyre copy review 2 applied, Dec 9, 2026" }
 

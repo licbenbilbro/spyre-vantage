@@ -40,16 +40,17 @@ facts:
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
   A4: { value: open, source: drafted, ref: "Assumed; confirm" }
   A5:
-    value: "Develops an off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all. Up to $10M of its $90M Series A is available through an SPV co-managed by Pacific Bridge NY and Spyre Vantage Club."
+    value: "Adventris is building an off-the-shelf mRNA vaccine designed to stop cancer before it comes back, by teaching the immune system to destroy cells carrying KRAS mutations, the driver behind most pancreatic cancers.\n\nSpyre Vantage Club and Pacific Bridge NY are co-sponsoring an SPV for up to $10M of its $90M Series A."
     source: drafted
-    ref: "Spyre, Dec 20, 2026 (company, then access); access from B2, B7 and B9"
+    ref: "Spyre, Dec 20, 2026: both sentences from the hero headline and lede"
   A6:
     value:
-      - { label: "Stage", value: "Series A" }
       - { label: "Post-money", value: "$141M" }
+      - { label: "Allocation", value: "Up to $10M" }
       - { label: "Minimum", value: "$250K" }
+      - { label: "Wire by", value: "Jan 29, 2027" }
     source: provided
-    ref: "SPV memo v16"
+    ref: "Standard card figures (Spyre, Dec 20, 2026): B5, B7, B11, B12"
   A7: { value: "An immune cell, the cover image of the company's corporate overview", source: provided, ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026" }
   A8: { value: "2026-12-16", source: provided, ref: "Copy changes from Spyre, Dec 16, 2026" }
 

@@ -71,6 +71,13 @@ describe('home page groups (Dec 20, 2026)', () => {
     }
   });
 
+  it('active cards show the four standard figures and a company sentence, then an access sentence', () => {
+    for (const o of offers.filter((x) => groupOf(x) === 'active')) {
+      expect((o.facts.A6.value ?? []).map((x) => x.label), o.slug).toEqual(['Post-money', 'Allocation', 'Minimum', 'Wire by']);
+      expect((o.facts.A5.value ?? '').split(/\n\s*\n/), o.slug).toHaveLength(2);
+    }
+  });
+
   it('labels the deal as a secondary or as a funding round with its stage', () => {
     expect(dealLabel(bySlug('etched'))).toBe('Series D funding round');
     expect(dealLabel(bySlug('adventris'))).toBe('Series A funding round');

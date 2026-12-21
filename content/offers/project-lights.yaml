@@ -10,16 +10,18 @@ facts:
   A3: { value: "Medical technology", source: drafted, ref: "Home page prototype" }
   A4: { value: open, source: provided, ref: "Home page prototype" }
   A5:
-    value: "Makes an FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses. Investors can join its $30M–$40M growth round at a $52.5M pre-money valuation."
+    value: "Makes an FDA-approved imaging agent that lights up cancer during surgery, so surgeons can see what the naked eye misses.\n\nInvestors can join its $30M–$40M growth round at a $52.5M pre-money valuation."
     source: drafted
     ref: "Spyre, Dec 20, 2026 (company, then access); figures from the home page prototype. Vehicle and sponsor not yet given"
   A6:
     value:
-      - { label: "Stage", value: "Growth" }
-      - { label: "Round size", value: "$30M–$40M" }
-      - { label: "Pre-money", value: "$52.5M" }
-    source: provided
-    ref: "Home page prototype"
+      - { label: "Post-money", value: "$82.5M–$92.5M" }
+      - { label: "Allocation", value: "To be confirmed" }
+      - { label: "Minimum", value: "To be confirmed" }
+      - { label: "Wire by", value: "To be confirmed" }
+    source: drafted
+    ref: "Standard card figures (Spyre, Dec 20, 2026). Post-money derived from the prototype: $52.5M pre-money plus the $30M–$40M round"
+    note: "Allocation, minimum and wire date not yet given"
   A7: { value: "Glowing tissue lit by a surgical probe", source: drafted }
   A8: { source: missing, note: "Date the card facts were last checked" }
   H3: { value: members, source: provided, ref: "Home page prototype" }

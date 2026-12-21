@@ -38,7 +38,7 @@ export const FACTS: FactDef[] = [
   { id: 'A3', group: 'A', name: 'Sector', whatWeNeed: 'One or two words, e.g. "Biotech · Cancer vaccines"', appearsIn: 'Card label, hero label', need: R, cardOnly: true },
   { id: 'A4', group: 'A', name: 'Status', whatWeNeed: 'Open, Closing soon, Oversubscribed or Pending legal review', appearsIn: 'Card', need: R, cardOnly: true },
   { id: 'A5', group: 'A', name: 'Card pitch', whatWeNeed: 'One or two sentences on the company and the deal', appearsIn: 'Card', need: R, cardOnly: true },
-  { id: 'A6', group: 'A', name: 'Card figures', whatWeNeed: 'Three headline numbers, e.g. valuation, minimum, deadline', appearsIn: 'Card', need: R, cardOnly: true },
+  { id: 'A6', group: 'A', name: 'Card figures', whatWeNeed: 'Four standard figures: post-money valuation, allocation, minimum, wire-by date', appearsIn: 'Card', need: R, cardOnly: true },
   { id: 'A7', group: 'A', name: 'Cover picture', whatWeNeed: 'Subject for the card and hero illustration', appearsIn: 'Card, hero', need: R, cardOnly: true },
   { id: 'A8', group: 'A', name: 'Last updated', whatWeNeed: 'Date the facts were last checked', appearsIn: 'Hero label, home page', need: R, cardOnly: true },
 
