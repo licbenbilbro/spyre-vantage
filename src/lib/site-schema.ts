@@ -12,15 +12,13 @@ export const Site = z
         /** For people who signed themselves up and have not given a name. */
         welcomeEyebrowNoName: z.string(),
         headline: z.string(),
-        /** Words of the headline shown in gold gradient text, e.g. "direct from the source". */
+        /** Words of the headline shown in gold gradient text, e.g. "groundbreaking companies". */
         headlineAccent: z.string().optional(),
         subhead: z.string(),
-        vantagePointLabel: z.string(),
         offeringsHeading: z.string(),
         reportsBand: z.object({ heading: z.string(), text: z.string(), button: z.string() }).strict(),
       })
       .strict(),
-    benefits: z.array(z.object({ title: z.string(), text: z.string() }).strict()).length(4),
     footerDisclaimer: z.string(),
     interestNotice: z.string(),
     offerDisclaimer: z.string(),
