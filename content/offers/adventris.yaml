@@ -81,7 +81,7 @@ facts:
   C3: { value: "ADV8121, preclinical; first patient targeted for 2H 2027", source: provided, ref: "SPV memo v16; s8" }
   C4: { value: "About 80% of pancreatic cancer patients relapse despite surgery and chemotherapy", source: provided, ref: "SPV memo v16; s3" }
   C5: { value: "Three steps: deliver, train, clear", source: drafted, ref: "From the memo" }
-  C6: { source: missing, note: "Not covered on the page" }
+  C6: { value: "Adventris is pre-revenue. As with most early biotech companies, Spyre expects the most likely outcome to be a sale to a larger drugmaker; one of this round's co-leads is a pharma company's venture arm, though no one has committed to buy. An IPO, followed by an attempt to bring a product to market and earn revenue, is a backup path.", source: provided, ref: "Spyre, Dec 20, 2026", note: "Shown in the Returns Read more" }
   C7: { value: "Exclusive Johns Hopkins license to a first-generation KRAS vaccine", source: provided, ref: "SPV memo v16" }
   C8:
     value:
@@ -437,6 +437,7 @@ content:
         - summary: "Read more: what's already counted, and what an exit depends on"
           paragraphs:
             - "**What is already counted.** The $141M post-money value assumes the full $90M is invested. The later installments are priced the same ($1.0737 a share), and the 15% employee option pool is already inside the $141M, so both are already reflected in your ownership percentage. The calculator's 30% is a separate assumption for future rounds; raising more than the $90M would add to it."
+            - "**The likely path.** Adventris is pre-revenue. As with most early biotech companies, Spyre expects the most likely outcome to be a sale to a larger drugmaker; one of this round's co-leads is a pharma company's venture arm, though no one has committed to buy. An IPO, followed by an attempt to bring a product to market and earn revenue, is a backup path."
             - "**What an exit depends on.** Mainly the trial results at the time and whether a buyer is interested then. The company's plan puts early human data in 2028, an early randomized signal in 2029 and mature randomized data in 2H 2030, the first exit window. These are company targets."
       showComparables: false
       feeOptions:
