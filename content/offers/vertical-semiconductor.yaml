@@ -4,21 +4,24 @@ slug: vertical-semiconductor
 draft: true
 page: false
 sortOrder: 5
+round: { type: primary, stage: "Series A", source: provided, ref: "Home page prototype" }
 facts:
   A1: { value: "Vertical Semiconductor", source: provided, ref: "Home page prototype" }
   A3: { value: "Semiconductors · AI infrastructure", source: drafted, ref: "Home page prototype" }
   A4: { value: closing_soon, source: provided, ref: "Home page prototype" }
   A5:
-    value: "An MIT spinout whose vertical GaN power chips push more power into each AI data-center rack and waste less of it as heat."
+    value: "An MIT spinout whose vertical GaN power chips push more power into each AI data-center rack and waste less of it as heat.\n\nInvestors can join its $120M Series A, which has a $73M CHIPS Act anchor."
     source: drafted
-    ref: "Home page prototype"
+    ref: "Spyre, Dec 20, 2026 (company, then access); figures from the home page prototype. Vehicle and sponsor not yet given"
   A6:
     value:
-      - { label: "Stage", value: "Series A" }
-      - { label: "Round size", value: "$120M" }
-      - { label: "CHIPS Act anchor", value: "$73M" }
-    source: provided
-    ref: "Home page prototype"
+      - { label: "Post-money", value: "To be confirmed" }
+      - { label: "Allocation", value: "To be confirmed" }
+      - { label: "Minimum", value: "To be confirmed" }
+      - { label: "Wire by", value: "To be confirmed" }
+    source: drafted
+    ref: "Standard card figures (Spyre, Dec 20, 2026)"
+    note: "Valuation, allocation, minimum and wire date not yet given"
   A7: { value: "Vertical power chips on a gold rail", source: drafted }
   A8: { source: missing, note: "Date the card facts were last checked" }
   H3: { value: members, source: provided, ref: "Home page prototype" }

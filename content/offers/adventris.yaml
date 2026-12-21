@@ -15,8 +15,16 @@ slug: adventris
 draft: true
 page: true
 sortOrder: 2
+round: { type: primary, stage: "Series A", source: provided, ref: "SPV memo v16" }
+cover:
+  photo: "/covers/adventris.jpg"
+  cardPosition: "70% 50%"
+  heroPosition: "78% 50%"
+  logo: { src: "/covers/adventris-logo-white.png", alt: "Adventris Pharmaceuticals", scale: 1.5 }
+  source: provided
+  ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026: cover image and white logo"
 publishedAt: "2026-11-23"
-badge: auto
+badge: new   # Spyre, Dec 20, 2026: show the New label (moved from Etched)
 tags:
   sector: biotech
   stage: series-a
@@ -32,17 +40,18 @@ facts:
   A3: { value: "Biotech · Cancer vaccines", source: drafted, ref: "From the memo" }
   A4: { value: open, source: drafted, ref: "Assumed; confirm" }
   A5:
-    value: "An off-the-shelf mRNA vaccine designed to stop KRAS-driven cancers from coming back after surgery, and one day from forming at all."
+    value: "Adventris is building an off-the-shelf mRNA vaccine designed to stop cancer before it comes back, by teaching the immune system to destroy cells carrying KRAS mutations, the driver behind most pancreatic cancers.\n\nSpyre Vantage Club and Pacific Bridge NY are co-sponsoring an SPV for up to $10M of its $90M Series A."
     source: drafted
-    ref: "From the memo"
+    ref: "Spyre, Dec 20, 2026: both sentences from the hero headline and lede"
   A6:
     value:
-      - { label: "Stage", value: "Series A" }
       - { label: "Post-money", value: "$141M" }
+      - { label: "Allocation", value: "Up to $10M" }
       - { label: "Minimum", value: "$250K" }
+      - { label: "Wire by", value: "Jan 29, 2027" }
     source: provided
-    ref: "SPV memo v16"
-  A7: { value: "Immune cells attacking KRAS-mutant cells", source: drafted }
+    ref: "Standard card figures (Spyre, Dec 20, 2026): B5, B7, B11, B12"
+  A7: { value: "An immune cell, the cover image of the company's corporate overview", source: provided, ref: "Adventris Corporate Overview (non-confidential), Nov 3, 2026" }
   A8: { value: "2026-12-16", source: provided, ref: "Copy changes from Spyre, Dec 16, 2026" }
 
   # B. Deal terms and structure

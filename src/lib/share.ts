@@ -9,6 +9,7 @@
 import type { Offer, Share } from './schema';
 import { allOffers } from './offers';
 import { unbrand } from './unbrand';
+import { isActive } from './visibility';
 import { env as setting } from './server/config';
 
 export { unbrand };
@@ -45,7 +46,7 @@ export async function sharedOffer(slug: string | undefined): Promise<(Offer & { 
   if (!slug) return undefined;
   const offer = (await allOffers()).find((o) => o.slug === slug);
   if (!offer?.content || !offer.share || !offer.page) return undefined;
-  const status = offer.facts.A4.value;
-  if (status === 'closed' || status === 'archived') return undefined;
+  // Like members, share page visitors see only Active offers.
+  if (!isActive(offer)) return undefined;
   return unbrand(offer as Offer & { share: Share });
 }

@@ -54,7 +54,7 @@ const side = !v || h.layout === 'side';
         <figcaption>{v.title}</figcaption>
       </figure>
     ) : (
-      <figure class="art" {...(h.illustrationLabel ? { role: 'img', 'aria-label': h.illustrationLabel } : { 'aria-hidden': 'true' })}><Cover slug={offer.slug} variant="hero" /></figure>
+      <figure class="art" {...(h.illustrationLabel ? { role: 'img', 'aria-label': h.illustrationLabel } : { 'aria-hidden': 'true' })}><Cover slug={offer.slug} variant="hero" cover={offer.cover} /></figure>
     )}
   </div>
   {v && !side && (

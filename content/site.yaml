@@ -20,25 +20,15 @@ stubMember:
 home:
   welcomeEyebrow: "Welcome back, {firstName}"
   welcomeEyebrowNoName: "Welcome to Vantage Club"
-  headline: "Vetted private opportunities, direct from the source."
-  headlineAccent: "direct from the source"
-  subhead: "Every deal we share has been reviewed by independent experts, comes straight from the company or its lead investor, and is structured so members can actually get in."
-  vantagePointLabel: "Your Vantage Point"
+  # Spyre, Dec 20, 2026. The "Your Vantage Point" benefits panel was removed the same day.
+  headline: "Vetted investment opportunities in groundbreaking companies, sourced from verified partners."
+  headlineAccent: "groundbreaking companies"
+  subhead: "As a Spyre Vantage Club member, you get timely, transparent access to insider deals that you may not hear about otherwise."
   offeringsHeading: "Current offerings"
   reportsBand:
     heading: "Already invested?"
     text: "Your quarterly company updates and position summaries are in Reports."
     button: "View reports"
-
-benefits:
-  - title: "Independently vetted"
-    text: "Outside sector experts review and verify every opportunity before it reaches you."
-  - title: "Direct from the source"
-    text: "Allocations come from the company or its lead investor, with their approval. One vehicle, one set of fees."
-  - title: "A seat you can count on"
-    text: "First look at new deals, pro-rata rights in follow-on rounds, and lower minimums through pooled investment."
-  - title: "Quarterly reporting"
-    text: "Clear quarterly updates on how each company is progressing and where your investment stands."
 
 footerDisclaimer: >-
   Opportunities shown are available only to members who are accredited investors and are offered solely

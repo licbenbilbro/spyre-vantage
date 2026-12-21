@@ -2,9 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
 import OfferCard from '../../components/OfferCard.astro';
-import Benefits from '../../components/Benefits.astro';
 import { getSite, fill } from '../../lib/site';
-import { visibleOffers, countLine, isReviewerOf } from '../../lib/offers';
+import { visibleOffers, countLine, isReviewerOf, groupOf, type Group } from '../../lib/offers';
 import { formatDate } from '../../lib/format';
 
 export const prerender = false;
@@ -13,12 +12,18 @@ const site = getSite();
 const viewer = Astro.locals.viewer!;
 const offers = await visibleOffers(viewer);
 const c = countLine(offers);
-const count = `${c.open} open ${c.open === 1 ? 'opportunity' : 'opportunities'}${c.review ? ` · ${c.review} in review` : ''} · Updated ${formatDate(c.updated)}`;
+const count = `${c.active} active${c.coming ? ` · ${c.coming} coming soon` : ''}${c.past ? ` · ${c.past} past` : ''} · Updated ${formatDate(c.updated)}`;
+/** Offers grouped Active, Coming soon, Past (Dec 20, 2026). Only Active offers open a full page for members. */
+const GROUPS: { id: Group; title: string; note: string; empty?: string }[] = [
+  { id: 'active', title: 'Active', note: 'Open for expressions of interest.', empty: 'No active offerings right now.' },
+  { id: 'coming', title: 'Coming soon', note: 'A preview of what is next. Full details open when the offering does.' },
+  { id: 'past', title: 'Past', note: 'Offerings that have closed.' },
+];
+const grouped = GROUPS.map((g) => ({ ...g, offers: offers.filter((o) => groupOf(o) === g.id) })).filter((g) => g.offers.length || g.empty);
 // The headline with its accent words in gold gradient text (site.yaml headlineAccent).
 const hl = site.home.headline;
 const accentAt = site.home.headlineAccent ? hl.indexOf(site.home.headlineAccent) : -1;
 const accent = accentAt >= 0 ? [hl.slice(0, accentAt), site.home.headlineAccent!, hl.slice(accentAt + site.home.headlineAccent!.length)] : null;
-const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review'] : []), 'Oversubscribed'].join(' · ');
 ---
 <Base title="Offerings" nav="offerings">
   <main id="main">
@@ -26,7 +31,7 @@ const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review
       <div class="wrap">
         <span class="eyebrow">{viewer.firstName ? fill(site.home.welcomeEyebrow, { firstName: viewer.firstName }) : site.home.welcomeEyebrowNoName}</span>
         <h1>{accent ? <>{accent[0]}<span class="gold-text">{accent[1]}</span>{accent[2]}</> : hl}</h1>
-        <Benefits />
+        <p class="sub">{site.home.subhead}</p>
       </div>
     </section>
 
@@ -34,12 +39,17 @@ const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review
       <div class="wrap">
         <div class="head">
           <div><h2 id="offerings-h">{site.home.offeringsHeading}</h2><p class="meta">{count}</p></div>
-          <p class="key">Status key: {statusKey}</p>
         </div>
-        <div class="grid">
-          {offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} preview={isReviewerOf(o, viewer)} />)}
-        </div>
-        {offers.length === 0 && <p class="meta">No open offerings right now.</p>}
+        {grouped.map((g) => (
+          <section class="group" aria-labelledby={`g-${g.id}`}>
+            <div class="ghead"><h3 id={`g-${g.id}`}>{g.title}</h3><p class="meta">{g.note}</p></div>
+            {g.offers.length ? (
+              <div class="grid">
+                {g.offers.map((o) => <OfferCard offer={o} staff={viewer.role === 'staff'} preview={isReviewerOf(o, viewer)} />)}
+              </div>
+            ) : <p class="meta">{g.empty}</p>}
+          </section>
+        ))}
       </div>
     </section>
 
@@ -53,13 +63,17 @@ const statusKey = ['Open', 'Closing soon', ...(c.review ? ['Pending legal review
   <Footer variant="home" />
 </Base>
 <style>
+  .sub { font-size: 18px; color: var(--mute); margin-top: 18px; max-width: 58ch; }
   .wrap { max-width: var(--wrap-home); }
   .band { padding: clamp(40px, 5vw, 72px) var(--side); }
   .welcome { border-bottom: 1px solid var(--line); }
-  h1 { font-size: clamp(34px, 4.6vw, 50px); max-width: 17ch; margin-top: 14px; line-height: 1.1; }
+  h1 { font-size: clamp(34px, 4.6vw, 50px); max-width: 24ch; margin-top: 14px; line-height: 1.1; text-wrap: balance; }
   .head { display: flex; justify-content: space-between; align-items: end; gap: 10px 24px; flex-wrap: wrap; margin-bottom: 24px; }
   .head h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
-  .meta, .key { font-size: 14px; color: var(--mute); margin: 0; }
+  .meta { font-size: 14px; color: var(--mute); margin: 0; }
+  .group + .group { margin-top: clamp(36px, 4vw, 56px); }
+  .ghead { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .ghead h3 { font-size: 21px; margin: 0; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .rep { border-top: 1px solid var(--line); }
   .rep .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

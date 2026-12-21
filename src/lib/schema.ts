@@ -38,13 +38,14 @@ const fact = <T extends z.ZodTypeAny>(value: T) =>
     // An absent fact counts as Missing, so the report always accounts for all 55.
     .default({ source: 'missing' } as never);
 
-export const STATUSES = ['open', 'closing_soon', 'pending_legal_review', 'oversubscribed', 'closed', 'archived'] as const;
+export const STATUSES = ['open', 'closing_soon', 'oversubscribed', 'coming_soon', 'pending_legal_review', 'closed', 'archived'] as const;
 export const Status = z.enum(STATUSES);
 export type Status = z.infer<typeof Status>;
 
 export const STATUS_LABELS: Record<Status, string> = {
   open: 'Open',
   closing_soon: 'Closing soon',
+  coming_soon: 'Coming soon',
   pending_legal_review: 'Pending legal review',
   oversubscribed: 'Oversubscribed',
   closed: 'Closed',
@@ -104,7 +105,7 @@ export const Facts = z
     A3: fact(z.string()),
     A4: fact(Status),
     A5: fact(z.string().max(320)),
-    A6: fact(z.array(LabelValue).length(3)),
+    A6: fact(z.array(LabelValue).min(3).max(4)), // Dec 20, 2026: four standard figures (post-money, allocation, minimum, wire by)
     A7: fact(z.string()),
     A8: fact(isoDate),
     // B. Deal terms and structure
@@ -620,8 +621,33 @@ export const Offer = z
      */
     pageDraft: z.boolean().default(false),
     sortOrder: z.number().optional(),
+    /**
+     * What is being sold, shown on the home card's deal summary: a secondary sale, or a funding round
+     * and its stage (e.g. "Series D"). Sourced like a fact. See dealLabel() in visibility.ts.
+     */
+    /**
+     * A real photo in place of the drawn cover (Dec 20, 2026): a file in public/covers/, how to crop it
+     * (CSS object-position, for the card and for the hero), and an optional logo laid over it.
+     */
+    cover: z
+      .object({
+        photo: z.string().regex(/^\/covers\/[a-z0-9-]+\.(jpg|png|webp)$/),
+        cardPosition: z.string().default('50% 50%'),
+        heroPosition: z.string().default('50% 50%'),
+        logo: z.object({ src: z.string().regex(/^\/covers\/[a-z0-9-]+\.(svg|png)$/), alt: z.string(), scale: z.number().min(0.5).max(2).default(1) }).strict().optional(),
+        source: SourceTag,
+        ref: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+    round: z
+      .object({ type: z.enum(['secondary', 'primary']), stage: z.string().min(1).optional(), source: SourceTag, ref: z.string().optional() })
+      .strict()
+      .refine((r) => r.type === 'secondary' || !!r.stage, { message: 'A funding round needs its stage, e.g. "Series A"' })
+      .optional(),
     publishedAt: isoDate.optional(),
-    badge: z.enum(['auto', 'none']).default('auto'),
+    /** "New" badge: auto = for 21 days after publishedAt; new = always (until changed); none = never. */
+    badge: z.enum(['auto', 'new', 'none']).default('auto'),
     tags: Tags.partial().optional(),
     facts: Facts,
     content: Page.optional(),
