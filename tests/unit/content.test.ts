@@ -36,7 +36,7 @@ describe('Adventris readiness matches the Offer Publishing Form', () => {
   const r = assess(adv);
 
   // Dec 14, 2026: B13 (commitment deadline) is now provided, from the approved page's key dates.
-  // Dec 20, 2026: B6 (reference valuation) is now provided: the $22M seed round valuation.
+  // Dec 20, 2026: B6 (reference valuation) is now provided: the $22M seed post-money valuation.
   it('counts 43 provided / 0 researched / 5 drafted / 4 missing / 3 N/A', () => {
     expect(r.counts).toEqual({ provided: 43, researched: 0, drafted: 5, missing: 4, na: 3 });
   });
