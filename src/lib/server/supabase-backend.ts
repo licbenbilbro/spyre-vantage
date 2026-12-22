@@ -11,7 +11,7 @@ import type { EmailOtpType, SupabaseClient } from '@supabase/supabase-js';
 import { sessionExpired, type Viewer } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { env, isSecureContext } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type ActivitySummaryRow, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface InterestRow {
   offer_slug: string;
@@ -298,6 +298,19 @@ export class SupabaseBackend implements Backend {
       if (error.message.includes('rate_limited')) throw new RateLimitedError();
       throw new Error(`set_offer_notify failed: ${error.message}`);
     }
+  }
+
+  async activitySummary(_viewer: Viewer): Promise<ActivitySummaryRow[]> {
+    const { data, error } = await this.sb.rpc('activity_summary');
+    if (error) throw new Error(`activity_summary failed: ${error.message}`);
+    return (data as Record<string, string | number | null>[]).map((r) => ({
+      offer: String(r.slug ?? ''),
+      people: Number(r.people ?? 0),
+      views: Number(r.views ?? 0),
+      shareEmails: Number(r.share_emails ?? 0),
+      interest: Number(r.interest_count ?? 0),
+      notify: Number(r.notify_count ?? 0),
+    }));
   }
 
   async exportNotify(_viewer: Viewer, offer: string): Promise<NotifyRow[]> {

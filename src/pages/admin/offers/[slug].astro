@@ -47,7 +47,7 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
       <span class="eyebrow">Spyre staff</span>
       <h1>{name}: activity</h1>
       <p class="lede">{hasPage ? `Who has looked at the ${name} page, and who has responded.` : `Who has asked to hear when ${name} opens.`} Times are US Eastern. Opening this page is recorded in the audit log, like a download.</p>
-      <p><a href="/admin">← Staff tools</a></p>
+      <p><a href="/admin">← Staff reports</a></p>
 
       <ul class="tiles" aria-label="Summary">
         {hasPage && <li><b>{views ? people : '—'}</b><span>People who looked (staff excluded)</span></li>}

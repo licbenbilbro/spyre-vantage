@@ -430,3 +430,42 @@ describe('offer reviewers (Dec 17, 2026)', () => {
     expect(await db.query(`insert into public.offer_reviewers (email, offer_slug) values ('Mixed@Example.com', 'adventris')`).catch((e: Error) => e.message)).toMatch(/check constraint/);
   });
 });
+
+describe('notify me and staff totals (Dec 21, 2026)', () => {
+  const notify = (uid: string | null, offer: string, on: boolean) =>
+    as(uid, () => db.query(`select public.set_offer_notify($1, $2)`, [offer, on])).then(() => 'ok', (e: Error) => e.message);
+
+  it('a member turns it on once and off again; members see their own rows, staff see who asked', async () => {
+    expect(await notify(ALEX, 'lights', true)).toBe('ok');
+    expect(await notify(ALEX, 'lights', true)).toBe('ok');
+    expect((await as(ALEX, () => db.query(`select 1 from public.offer_notify`))).rows).toHaveLength(1);
+    expect((await as(STAFF, () => db.query<{ email: string }>(`select * from public.export_notify('lights')`))).rows.map((r) => r.email)).toEqual(['alex@example.com']);
+    expect(await notify(ALEX, 'lights', false)).toBe('ok');
+    expect((await as(STAFF, () => db.query(`select * from public.export_notify('lights')`))).rows).toHaveLength(0);
+  });
+
+  it('refuses anonymous callers, direct writes and members reading the list', async () => {
+    expect(await notify(null, 'lights', true)).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`insert into public.offer_notify (member_id, offer_slug) values ('${ALEX}', 'lights')`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+    expect(await as(ALEX, () => db.query(`select * from public.export_notify('lights')`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+  });
+
+  it('totals match what is stored, leave staff views out, and are staff only', async () => {
+    // A fresh offer: 2 member views, 1 staff view, 2 share views by 1 address, 2 gate entries by 1 address, 1 guest response, 1 notify.
+    await db.exec(`
+      insert into public.audit_log (member_id, action, offer_slug) values
+        ('${ALEX}', 'page_view', 'totals'), ('${ALEX}', 'page_view', 'totals'), ('${STAFF}', 'page_view', 'totals');
+      insert into public.share_views (offer_slug, email) values ('totals', 'guest@example.com'), ('totals', 'guest@example.com');
+      insert into public.share_access (offer_slug, email) values ('totals', 'guest@example.com'), ('totals', 'guest@example.com');
+      insert into public.guest_interest (offer_slug, name, email, amount_band, legal_version) values ('totals', 'Guest', 'guest@example.com', '$1M', 'v1');
+      insert into public.offer_notify (member_id, offer_slug) values ('${ALEX}', 'totals');
+    `);
+    const logged = () => db.query<{ n: number }>(`select count(*)::int as n from public.audit_log`).then((r) => r.rows[0]!.n);
+    const before = await logged();
+    const rows = (await as(STAFF, () => db.query<Record<string, unknown>>(`select * from public.activity_summary() where slug = 'totals'`))).rows;
+    expect(rows.map((r) => [r.people, r.views, r.share_emails, r.interest_count, r.notify_count].map(Number))).toEqual([[2, 4, 1, 1, 1]]);
+    expect(await logged()).toBe(before);
+    expect(await as(ALEX, () => db.query(`select * from public.activity_summary()`).catch((e: Error) => e.message))).toMatch(/forbidden/);
+    expect(await as(null, () => db.query(`select * from public.activity_summary()`).catch((e: Error) => e.message))).toMatch(/permission denied/);
+  });
+});

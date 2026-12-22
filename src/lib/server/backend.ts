@@ -82,6 +82,18 @@ export interface NotifyRow {
   requestedAt: string;
 }
 
+/** One offer's totals on the Staff reports page. The same counts as its activity page; no personal data. */
+export interface ActivitySummaryRow {
+  offer: string;
+  /** Distinct addresses that looked, on either site, staff excluded. */
+  people: number;
+  /** Their page views. */
+  views: number;
+  shareEmails: number;
+  interest: number;
+  notify: number;
+}
+
 /** What was typed on the sign-in form. email is the lower-cased address when it is valid, else null. */
 export interface SignInInput {
   entered: string;
@@ -153,6 +165,8 @@ export interface Backend {
   setNotify(viewer: Viewer, offer: string, on: boolean): Promise<void>;
   /** Staff only: who asked to hear about one offer, newest first. Logged (CS-9). */
   exportNotify(viewer: Viewer, offer: string): Promise<NotifyRow[]>;
+  /** Staff only: totals for every offer with activity. Counts only, so not logged. */
+  activitySummary(viewer: Viewer): Promise<ActivitySummaryRow[]>;
 }
 
 export interface RequestContext {

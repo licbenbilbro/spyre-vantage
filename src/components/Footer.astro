@@ -6,6 +6,8 @@ const { variant = 'home', note } = Astro.props;
 const site = getSite();
 const disclaimer = fill(site.footerDisclaimer, { brokerDealer: site.company.brokerDealer, managerEntity: site.company.managerEntity });
 const year = new Date().getFullYear();
+/** Link to the staff reports (/admin): signed-in staff only. The middleware also returns 404 there to anyone else. */
+const staff = Astro.locals.viewer?.role === 'staff';
 ---
 <footer class:list={[variant]}>
   <div class="wrap">
@@ -13,13 +15,16 @@ const year = new Date().getFullYear();
       <>
         <Logo variant="compact" />
         <p class="disc">{disclaimer}</p>
-        <div>© {year} {site.company.name} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></div>
+        <div>© {year} {site.company.name} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>{staff && <> · <a href="/admin">Staff reports</a></>}</div>
       </>
     ) : (
       <div class="row">
         <Logo variant="compact" />
         <span>{note}</span>
-        <a href="/offerings">← Back to all offerings</a>
+        <span class="links">
+          {staff && <a href="/admin">Staff reports</a>}
+          <a href="/offerings">← Back to all offerings</a>
+        </span>
       </div>
     )}
   </div>
@@ -34,5 +39,6 @@ const year = new Date().getFullYear();
   a:focus-visible { outline-color: var(--gold-light); }
   .offer { font-size: 14px; padding: 32px var(--side); }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .links { display: inline-flex; flex-wrap: wrap; gap: 0 24px; }
   .row a { min-height: var(--tap); display: inline-flex; align-items: center; }
 </style>

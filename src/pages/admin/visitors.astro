@@ -23,7 +23,7 @@ const counts = rows.reduce<Record<string, number>>((m, r) => ((m[r.status] = (m[
       <span class="eyebrow">Spyre staff</span>
       <h1>Visitors</h1>
       <p class="lede">Every address entered on the sign-in form, valid or not, and every member. Times are US Eastern.</p>
-      <p><a href="/admin/visitors.csv" download>Download as CSV</a> · <a href="/admin">Staff tools</a></p>
+      <p><a href="/admin/visitors.csv" download>Download as CSV</a> · <a href="/admin">Staff reports</a></p>
       {failed ? <p class="msg" role="alert">The visitor list could not be loaded. Please try again.</p> : (
         <>
           <p class="sum">{rows.length} {rows.length === 1 ? 'address' : 'addresses'}{Object.entries(counts).map(([k, n]) => ` · ${n} ${k.toLowerCase()}`)}</p>

@@ -63,6 +63,14 @@ test.describe('member view', () => {
     expect((await page.request.get('/api/interest?offer=etched')).status()).toBe(404);
   });
 
+  test('no staff reports link in the footer', async ({ page }) => {
+    for (const path of ['/offerings/', OFFER]) {
+      await page.goto(path);
+      await expect(page.locator('footer')).toBeVisible();
+      await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+    }
+  });
+
   test('cannot export interest or open staff tools', async ({ page }) => {
     expect((await page.request.get('/admin/interest/adventris.csv')).status()).toBe(404);
     expect((await page.request.get('/admin')).status()).toBe(404);

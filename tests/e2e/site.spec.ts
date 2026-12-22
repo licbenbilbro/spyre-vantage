@@ -87,6 +87,38 @@ test.describe('home', () => {
     expect(res2.status()).toBe(400);
   });
 
+  test('staff get a link to the staff reports in the footer, on the home and offer pages', async ({ page }) => {
+    for (const path of ['/offerings/', OFFER]) {
+      await page.goto(path);
+      await expect(page.locator('footer').getByRole('link', { name: 'Staff reports' })).toHaveAttribute('href', '/admin');
+    }
+    await page.locator('footer').getByRole('link', { name: 'Staff reports' }).click();
+    await expect(page.locator('h1')).toHaveText('Staff reports');
+  });
+
+  test('staff reports: totals for every offer in one table, matching the activity page', async ({ page, browser }) => {
+    // A member looks at Adventris, so its totals are at least one.
+    const member = await browser.newContext();
+    await member.addCookies([{ name: 'vc_dev_role', value: 'member', url: 'http://localhost:' + new URL(test.info().project.use.baseURL!).port }]);
+    expect((await member.request.get(test.info().project.use.baseURL + OFFER)).status()).toBe(200);
+    await member.close();
+
+    await page.goto('/admin');
+    const table = page.getByRole('region', { name: 'Activity by offer' });
+    await expect(table.getByRole('columnheader')).toHaveText(['Offer', 'People who looked', 'Page views', 'Share page emails', 'Interest', 'Notify me', 'Download CSV']);
+    const adv = table.locator('tr[data-offer="adventris"]');
+    expect(Number(await adv.locator('td').nth(0).textContent())).toBeGreaterThanOrEqual(1);
+    expect(Number(await adv.locator('td').nth(1).textContent())).toBeGreaterThanOrEqual(1);
+    // Active, and nobody asked before it opened: no Notify me count or download.
+    await expect(adv.locator('td').nth(4)).toHaveText('—');
+    await expect(adv.getByRole('link', { name: /notify me/ })).toHaveCount(0);
+    const lights = table.locator('tr[data-offer="project-lights"]');
+    await expect(lights.locator('td').nth(4)).toHaveText(/^\d+$/);
+    await expect(lights.getByRole('link', { name: 'Project Lights: notify me (CSV)' })).toHaveAttribute('href', '/admin/notify/project-lights.csv');
+    expect(await seriousViolations(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
   test('is not indexable', async ({ page }) => {
     await page.goto('/offerings/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

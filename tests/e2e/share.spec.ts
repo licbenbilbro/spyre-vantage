@@ -14,6 +14,8 @@ async function enter(page: Page, email = 'reader@example.com') {
   await page.getByLabel('Email address').fill(email);
   await page.getByRole('button', { name: 'View the opportunity' }).click();
   await expect(page.locator('h1')).toContainText(HEADLINE);
+  // The buttons work once the page's scripts have run, which is before the load event.
+  await page.waitForLoadState('load');
 }
 
 test.describe('share page', () => {

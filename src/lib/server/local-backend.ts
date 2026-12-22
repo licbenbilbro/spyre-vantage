@@ -17,7 +17,7 @@ import { sessionExpired, type Viewer, type Role } from '../session';
 import type { EventInput, InterestRecord } from '../interest';
 import { getSite } from '../site';
 import { env } from './config';
-import { RateLimitedError, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
+import { RateLimitedError, type ActivitySummaryRow, type Backend, type GuestInterestSave, type InterestExportRow, type InterestSave, type NotifyRow, type PageViewRow, type RequestContext, type ShareAccessRow, type ShareAccessSave, type SignInInput, type SignInResult, type VisitorRow } from './backend';
 
 interface StoredInterest extends InterestRecord {
   memberId: string;
@@ -292,6 +292,29 @@ export class LocalBackend implements Backend {
     if (on && !store.notify.has(key)) store.notify.set(key, { memberId: viewer.memberId, offer, name: viewer.fullName, email: viewer.email.toLowerCase(), role: viewer.role, at: Date.now() });
     if (!on) store.notify.delete(key);
     store.audit.push({ memberId: viewer.memberId, action: on ? 'notify_on' : 'notify_off', offer, at: Date.now() });
+  }
+
+  async activitySummary(viewer: Viewer): Promise<ActivitySummaryRow[]> {
+    if (viewer.role !== 'staff') throw new Error('forbidden');
+    const rows = new Map<string, ActivitySummaryRow>();
+    const row = (offer: string) => {
+      const r = rows.get(offer) ?? { offer, people: 0, views: 0, shareEmails: 0, interest: 0, notify: 0 };
+      rows.set(offer, r);
+      return r;
+    };
+    const looked = new Set<string>();
+    const look = (offer: string, email: string) => {
+      row(offer).views++;
+      if (!looked.has(`${offer}|${email}`)) row(offer).people++;
+      looked.add(`${offer}|${email}`);
+    };
+    for (const a of store.audit) if (a.action === 'page_view' && a.email && a.role !== 'staff') look(a.offer, a.email);
+    for (const v of store.views) look(v.offer, v.email);
+    for (const k of new Set(store.access.map((a) => `${a.offer}|${a.email}`))) row(k.slice(0, k.indexOf('|'))).shareEmails++;
+    for (const i of store.interest.values()) row(i.offer).interest++;
+    for (const g of store.guests) row(g.offer).interest++;
+    for (const n of store.notify.values()) row(n.offer).notify++;
+    return [...rows.values()];
   }
 
   async exportNotify(viewer: Viewer, offer: string): Promise<NotifyRow[]> {
