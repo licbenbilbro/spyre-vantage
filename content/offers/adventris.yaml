@@ -500,7 +500,7 @@ content:
         - { term: "Company", detail: "Adventris Pharmaceuticals, Baltimore, MD (founded 2022; Y Combinator W23)", facts: [A1, C1] }
         - { term: "Round", detail: "$90M Series A, co-led by a leading specialist life-sciences VC and the venture arm of a top global pharmaceutical company; released to the company in milestone-based tranches", facts: [B2] }
         - { term: "Valuation", detail: "$51M pre-money / $141M post-money, fully diluted ($1.0737 per share)", facts: [B4, B5] }
-        - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures (~$12.5M raised to date)", facts: [C9, D3] }
+        - { term: "Prior investors", detail: "Y Combinator, Refactor Capital, Johns Hopkins Technology Ventures, Blackbird BioVentures, Riverine Ventures (~$12.5M raised to date)", facts: [C9, D3] }
         - { term: "Allocation", detail: "Up to $10M, through Pacific Bridge NY", facts: [B7] }
         - { term: "Vehicle", detail: "An SPV co-managed by Pacific Bridge NY and Spyre Vantage Club. Pacific Bridge NY leads the company relationship and the SPV's formation and documents; each firm looks after the investors it introduces.", facts: [B8, B9] }
         - { term: "Fees and carry", detail: "5% management fee; 20% carry with a 10% hurdle", facts: [B10] }
