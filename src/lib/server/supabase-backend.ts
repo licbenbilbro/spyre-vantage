@@ -256,6 +256,9 @@ export class SupabaseBackend implements Backend {
       views: Number(r.views ?? 0),
       firstView: String(r.first_view ?? ''),
       lastView: String(r.last_view ?? ''),
+      fromMain: Number(r.from_main ?? 0),
+      fromDirect: Number(r.from_direct ?? 0),
+      firstFrom: String(r.first_from ?? ''),
     }));
   }
 

@@ -239,10 +239,19 @@ export class LocalBackend implements Backend {
         r.views++;
         if (iso < r.firstView) r.firstView = iso;
         if (iso > r.lastView) r.lastView = iso;
-      } else rows.set(k, { email, source, role, views: 1, firstView: iso, lastView: iso });
+      } else rows.set(k, { email, source, role, views: 1, firstView: iso, lastView: iso, fromMain: 0, fromDirect: 0, firstFrom: '' });
     };
     for (const a of store.audit) if (a.action === 'page_view' && a.offer === offer && a.email) add(a.email, 'members site', a.role ?? 'member', a.at);
     for (const v of store.views) if (v.offer === offer) add(v.email, 'share page', '', v.at);
+    const emails = new Map(store.audit.filter((a) => a.email).map((a) => [a.memberId, a.email!]));
+    for (const e of store.events.filter((e) => e.name === 'offer_view_start' && e.offer === offer && e.props.referrer).sort((a, b) => a.at.localeCompare(b.at))) {
+      const r = rows.get(`members site|${emails.get(e.memberId)}`);
+      if (!r) continue;
+      const main = e.props.referrer === 'home_card';
+      if (main) r.fromMain++;
+      else r.fromDirect++;
+      r.firstFrom ||= main ? 'main' : 'direct';
+    }
     store.audit.push({ memberId: viewer.memberId, action: 'admin_export', offer, at: Date.now() });
     return [...rows.values()].sort((a, b) => b.lastView.localeCompare(a.lastView));
   }

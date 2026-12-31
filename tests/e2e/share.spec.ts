@@ -70,7 +70,7 @@ test.describe('share page', () => {
     // Who has looked: both share-page openings (entry and reload), and a members-site view.
     await staff.request.get('/offerings/etched/');
     const views = await (await staff.request.get('/admin/page-views/etched.csv')).text();
-    expect(views.split('\r\n')[0]).toContain('"Email","Where","Role","Views","First view","Last view"');
+    expect(views.split('\r\n')[0]).toContain('"Email","Where","Role","Views","First view","Last view","First arrived by","From main page","By direct link"');
     const line = views.split('\r\n').find((l) => l.startsWith('"gate.visitor@example.com"'))!;
     expect(line).toContain('"share page"');
     expect(Number(line.split(',')[3]!.replace(/"/g, ''))).toBeGreaterThanOrEqual(2);

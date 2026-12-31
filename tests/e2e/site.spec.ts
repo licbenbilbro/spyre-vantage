@@ -119,6 +119,25 @@ test.describe('home', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
+  test('staff reports: how people arrived at an offer', async ({ page }) => {
+    // The stand-in viewer is staff: one visit from the main page, one by direct link.
+    const seen = () => page.waitForResponse((r) => r.url().endsWith('/api/events') && r.status() === 204);
+    await page.goto('/offerings');
+    let sent = seen();
+    await page.locator('a[href="/offerings/adventris"]').first().click();
+    await expect(page).toHaveURL(/\/offerings\/adventris$/);
+    await sent;
+    sent = seen();
+    await page.goto(OFFER);
+    await sent;
+    await page.goto('/admin/offers/adventris');
+    const table = page.getByRole('region', { name: 'Page views' });
+    await expect(table.getByRole('columnheader')).toHaveText(['Email', 'Where', 'Role', 'Views', 'How they arrived', 'First view', 'Last view']);
+    await expect(table.getByRole('row', { name: /alex\.morgan@example\.com/ })).toContainText(/Main page \d+.* · Direct link \d+/);
+    expect(await seriousViolations(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
   test('is not indexable', async ({ page }) => {
     await page.goto('/offerings/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

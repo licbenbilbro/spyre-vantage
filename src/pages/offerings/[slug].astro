@@ -58,12 +58,10 @@ const name = offer.facts.A1.value ?? offer.slug;
 
 <script>
   import { setOffer, startViewTracking, track, watchSections } from '../../scripts/track';
+  import { classifyReferrer } from '../../lib/arrival';
   const main = document.querySelector<HTMLElement>('[data-offer-page]')!;
   setOffer(main.dataset.offerPage!);
-  const ref = document.referrer;
-  const referrer = !ref ? 'direct' : new URL(ref).pathname === '/offerings' ? 'home_card' : new URL(ref).origin === location.origin ? 'internal' : 'external';
-  const utm = new URLSearchParams(location.search).get('utm_source');
-  startViewTracking(utm === 'email' ? 'email' : referrer);
+  startViewTracking(classifyReferrer(document.referrer, location.origin, new URLSearchParams(location.search).get('utm_source')));
   watchSections([...document.querySelectorAll<HTMLElement>('section[data-section]')]);
   for (const d of document.querySelectorAll<HTMLDetailsElement>('details[data-panel]')) {
     d.addEventListener('toggle', () => {

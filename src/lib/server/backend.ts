@@ -58,6 +58,11 @@ export interface PageViewRow {
   views: number;
   firstView: string;
   lastView: string;
+  /** Recorded visits from the main page, and by any other route (see lib/arrival.ts). */
+  fromMain: number;
+  fromDirect: number;
+  /** The first recorded visit: "main", "direct", or empty. */
+  firstFrom: string;
 }
 
 export interface InterestExportRow {
