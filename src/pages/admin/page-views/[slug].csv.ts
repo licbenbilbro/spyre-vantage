@@ -4,6 +4,7 @@
  */
 import type { APIRoute } from 'astro';
 import { allOffers } from '../../../lib/offers';
+import { firstRoute } from '../../../lib/arrival';
 import { toCsv } from '../../../lib/server/csv';
 
 export const prerender = false;
@@ -21,8 +22,8 @@ export const GET: APIRoute = async ({ locals, params }) => {
     return new Response('Export failed', { status: 503 });
   }
   const csv = toCsv(
-    ['Email', 'Where', 'Role', 'Views', 'First view', 'Last view'],
-    rows.map((r) => [r.email, r.source, r.role, r.views, r.firstView, r.lastView]),
+    ['Email', 'Where', 'Role', 'Views', 'First view', 'Last view', 'First arrived by', 'From main page', 'By direct link'],
+    rows.map((r) => [r.email, r.source, r.role, r.views, r.firstView, r.lastView, firstRoute(r), r.fromMain, r.fromDirect]),
   );
   const stamp = new Date().toISOString().slice(0, 10);
   return new Response(csv, {

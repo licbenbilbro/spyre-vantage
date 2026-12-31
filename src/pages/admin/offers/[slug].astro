@@ -8,6 +8,7 @@
 import Base from '../../../layouts/Base.astro';
 import Footer from '../../../components/Footer.astro';
 import { allOffers, groupOf } from '../../../lib/offers';
+import { arrivalText } from '../../../lib/arrival';
 import type { InterestExportRow, NotifyRow, PageViewRow, ShareAccessRow } from '../../../lib/server/backend';
 
 export const prerender = false;
@@ -78,14 +79,14 @@ const totalViews = views ? views.filter((r) => r.role !== 'staff').reduce((n, r)
 
       {hasPage && <section aria-labelledby="h-views">
         <div class="hd"><h2 id="h-views">Page views</h2><a href={`/admin/page-views/${offer.slug}.csv`} download>Download CSV</a></div>
-        <p class="note">One row per person and site. Share page views are counted from Dec 10, 2026.</p>
+        <p class="note">One row per person and site. Share page views are counted from Dec 10, 2026. “Main page” means they clicked through from the offerings page; “Direct link” means they opened a link to this offer, even if they had to sign in first.</p>
         {!views ? <p class="msg" role="alert">This list could not be loaded. Please try again.</p> : views.length === 0 ? <p class="none">No views yet.</p> : (
           <div class="scroll" tabindex="0" role="region" aria-label="Page views">
             <table>
-              <thead><tr><th scope="col">Email</th><th scope="col">Where</th><th scope="col">Role</th><th scope="col" class="n">Views</th><th scope="col">First view</th><th scope="col">Last view</th></tr></thead>
+              <thead><tr><th scope="col">Email</th><th scope="col">Where</th><th scope="col">Role</th><th scope="col" class="n">Views</th><th scope="col">How they arrived</th><th scope="col">First view</th><th scope="col">Last view</th></tr></thead>
               <tbody>
                 {views.map((r) => (
-                  <tr class:list={[r.role === 'staff' && 'staff']}><td class="em">{r.email}</td><td>{r.source}</td><td>{r.role || '—'}</td><td class="n">{r.views}</td><td>{when(r.firstView)}</td><td>{when(r.lastView)}</td></tr>
+                  <tr class:list={[r.role === 'staff' && 'staff']}><td class="em">{r.email}</td><td>{r.source}</td><td>{r.role || '—'}</td><td class="n">{r.views}</td><td>{arrivalText(r)}</td><td>{when(r.firstView)}</td><td>{when(r.lastView)}</td></tr>
                 ))}
               </tbody>
             </table>

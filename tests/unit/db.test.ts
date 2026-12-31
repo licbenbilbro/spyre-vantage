@@ -390,6 +390,26 @@ describe('page views for staff (Dec 10, 2026)', () => {
     expect(Number(member.views)).toBeGreaterThanOrEqual(2);
   });
 
+  it('shows how each person arrived: main page, direct link, and which came first (Dec 31, 2026)', async () => {
+    const start = (referrer: string | null, at: string) => ({ name: 'offer_view_start', offer: 'routes', session: 's', at, props: referrer ? { referrer } : {} });
+    const visit = (uid: string, events: unknown[]) =>
+      as(uid, async () => {
+        for (const _ of events) await db.query(`select public.log_page_view('routes')`);
+        await db.query(`select public.record_events($1::jsonb)`, [JSON.stringify(events)]);
+      });
+    // Alex: a direct link that went through sign-in, then twice from the main page. Sent out of order.
+    await visit(ALEX, [start('home_card', '2026-12-02T10:00:00Z'), start('internal', '2026-12-01T10:00:00Z'), start('home_card', '2026-12-03T10:00:00Z')]);
+    // Sam: one visit from the main page and one whose route was not recorded.
+    await visit(SAM, [start('home_card', '2026-12-02T10:00:00Z'), start(null, '2026-12-01T10:00:00Z')]);
+    await as(null, () => db.query(`select public.log_share_view('routes', 'looker@example.com', null)`));
+    type Row = { email: string; views: number; from_main: number; from_direct: number; first_from: string | null };
+    const rows = (await as(STAFF, () => db.query<Row>(`select * from public.export_page_views('routes')`))).rows;
+    const pick = (email: string) => rows.filter((r) => r.email === email).map((r) => [Number(r.views), Number(r.from_main), Number(r.from_direct), r.first_from]);
+    expect(pick('alex@example.com')).toEqual([[3, 2, 1, 'direct']]);
+    expect(pick('sam@example.com')).toEqual([[2, 1, 0, 'main']]);
+    expect(pick('looker@example.com')).toEqual([[1, 0, 0, null]]);
+  });
+
   it('nobody but staff can read it, and nobody can write it directly', async () => {
     expect(await as(null, () => db.query(`select 1 from public.share_views`).catch((e: Error) => e.message))).toMatch(/permission denied/);
     expect((await as(ALEX, () => db.query(`select 1 from public.share_views`))).rows).toHaveLength(0);
